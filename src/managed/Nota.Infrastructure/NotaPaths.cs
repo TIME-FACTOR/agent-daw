@@ -6,15 +6,17 @@
 // NotaEngine.SetDataDir (nota_set_data_dir); the engine itself never infers
 // platform paths — besides this value only NOTA_DATA_DIR (tests) is honoured.
 // Platform conventions:
-//   macOS   -> ~/Library/Application Support/Nota   (unchanged from the mac-only era)
-//   Windows -> %APPDATA%\Nota                       (Roaming AppData)
-//   Linux   -> $XDG_CONFIG_HOME/nota or ~/.config/nota (lowercase, XDG style)
+//   macOS   -> ~/Library/Application Support/Agent DAW
+//   Windows -> %APPDATA%\Agent DAW                      (Roaming AppData)
+//   Linux   -> $XDG_CONFIG_HOME/agent-daw or ~/.config/agent-daw (lowercase, XDG style)
+// A data folder from before the Agent DAW name (".../Nota", ".config/nota") is moved over on
+// the first start (BrandMigration).
 
 namespace Nota.Infrastructure;
 
 public static class NotaPaths
 {
-    /// <summary>The per-user Nota data root, created if missing.</summary>
+    /// <summary>The per-user data root, created if missing.</summary>
     public static string DataDir { get; } = ResolveDataDir();
 
     /// <summary>User home directory.</summary>
@@ -37,19 +39,21 @@ public static class NotaPaths
         else if (OperatingSystem.IsWindows())
         {
             // %APPDATA% == Roaming AppData; on Windows SpecialFolder.ApplicationData maps here.
-            root = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Nota");
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            root = BrandMigration.DataRoot(Path.Combine(appData, BrandMigration.DataFolder),
+                                           Path.Combine(appData, BrandMigration.LegacyDataFolder));
         }
         else if (OperatingSystem.IsMacOS())
         {
-            // Preserve the exact mac-only path so existing installs keep their data.
-            root = Path.Combine(Home, "Library", "Application Support", "Nota");
+            var support = Path.Combine(Home, "Library", "Application Support");
+            root = BrandMigration.DataRoot(Path.Combine(support, BrandMigration.DataFolder),
+                                           Path.Combine(support, BrandMigration.LegacyDataFolder));
         }
         else
         {
             var xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             var baseDir = string.IsNullOrEmpty(xdg) ? Path.Combine(Home, ".config") : xdg;
-            root = Path.Combine(baseDir, "nota");
+            root = BrandMigration.DataRoot(Path.Combine(baseDir, "agent-daw"), Path.Combine(baseDir, "nota"));
         }
 
         try { Directory.CreateDirectory(root); } catch { /* best-effort */ }

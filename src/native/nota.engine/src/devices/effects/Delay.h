@@ -89,7 +89,7 @@ class Delay : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Delay"; }
+    const char* displayName() const override { return "Delay"; }
     int32_t builtinKind() const override { return 3; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

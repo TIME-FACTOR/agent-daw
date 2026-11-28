@@ -47,7 +47,7 @@ case "$target" in
   github)
     en="$(body en)"
     cat <<EOF
-🎛 **Nota ${version} is out**
+🎛 **Agent DAW ${version} is out**
 
 ${en}
 
@@ -57,21 +57,21 @@ ${en}
 
 | System | File |
 |---|---|
-| macOS, Apple Silicon | \`Nota-*-arm64.dmg\` |
-| macOS, Intel | \`Nota-*-x86_64.dmg\` |
-| Windows | \`Nota-Setup-*-x64.exe\` (\`-arm64\` for Windows on ARM) |
-| Linux | \`Nota-*-x86_64.AppImage\` (\`-aarch64\` for ARM) |
+| macOS, Apple Silicon | \`Agent-DAW-*-arm64.dmg\` |
+| macOS, Intel | \`Agent-DAW-*-x86_64.dmg\` |
+| Windows | \`Agent-DAW-Setup-*-x64.exe\` (\`-arm64\` for Windows on ARM) |
+| Linux | \`Agent-DAW-*-x86_64.AppImage\` (\`-aarch64\` for ARM) |
 
-**First launch:** Nota isn't signed with a paid certificate yet. On **macOS**, if it says Apple could not verify Nota, open **System Settings → Privacy & Security** and click **Open Anyway** — [step-by-step guide](https://github.com/nota-daw/nota#opening-nota-on-macos). On **Windows**, click **More info → Run anyway** in SmartScreen.
+**First launch:** Agent DAW isn't signed with a paid certificate yet. On **macOS**, if it says Apple could not verify Agent DAW, open **System Settings → Privacy & Security** and click **Open Anyway** — [step-by-step guide](https://github.com/nota-daw/nota#opening-nota-on-macos). On **Windows**, click **More info → Run anyway** in SmartScreen.
 EOF
     ;;
   post-en)
     en="$(body en summary)"
-    printf '🎛 **Nota %s is out**\n\n%s\n\nDownload: %s\n' "$version" "$en" "$release_url"
+    printf '🎛 **Agent DAW %s is out**\n\n%s\n\nDownload: %s\n' "$version" "$en" "$release_url"
     ;;
   post-ru)
     ru="$(body ru summary)"
-    printf '🎛 **Вышла Nota %s**\n\n%s\n\nСкачать: %s\n' "$version" "$ru" "$release_url"
+    printf '🎛 **Вышел Agent DAW %s**\n\n%s\n\nСкачать: %s\n' "$version" "$ru" "$release_url"
     ;;
   *)
     echo "error: unknown target '$target' (github | post-en | post-ru)" >&2

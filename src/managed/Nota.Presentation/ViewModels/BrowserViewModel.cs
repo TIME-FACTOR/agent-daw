@@ -1355,7 +1355,7 @@ public sealed partial class BrowserViewModel : ObservableObject
         try
         {
             foreach (var dir in Directory.EnumerateDirectories(root)
-                         .Where(d => d.EndsWith(".nota", StringComparison.OrdinalIgnoreCase)))
+                         .Where(d => Nota.Application.ProjectBundle.IsBundle(d)))
             {
                 var modified = Nota.Application.Browser.ProjectDates.Modified(dir);
                 rows.Add(new BrowserItem

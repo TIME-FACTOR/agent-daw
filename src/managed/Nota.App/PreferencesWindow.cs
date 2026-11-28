@@ -1078,6 +1078,10 @@ public sealed partial class PreferencesWindow : NotaWindow
             modes.Add(btn);
             strip.Children.Add(btn);
         }
+        // Agent DAW: a fourth way to choose — wear what Agent One wears (AgentOneLink).
+        var matchAgentOne = new ToggleButton { Classes = { "seg" }, FontSize = 11, Content = Loc.T("preferences.match_agent_one") };
+        strip.Children.Add(matchAgentOne);
+        var matchNote = new TextBlock { Classes = { "Caption" }, Foreground = TextSecondary, TextWrapping = TextWrapping.Wrap, MaxWidth = 560 };
         var segmented = new Border { Classes = { "segmented" }, HorizontalAlignment = HorizontalAlignment.Left, Child = strip };
 
         var fallbackNote = new TextBlock { Classes = { "Caption" }, Foreground = NotaPalette.Warning, TextWrapping = TextWrapping.Wrap, MaxWidth = 560 };
@@ -1092,7 +1096,16 @@ public sealed partial class PreferencesWindow : NotaWindow
                 (NotaThemeService.WornTheme is { } worn ? (NotaThemes.Find(worn.Id) ?? worn).Name : NotaThemes.Default.Name));
             fallbackNote.IsVisible = missing is not null;
             var mode = Appearance.ModeOf(c, (NotaThemes.Find(c.Single) ?? NotaThemes.Default).IsDark);
-            for (int i = 0; i < modes.Count; i++) modes[i].IsChecked = i == (int)mode;
+            bool matching = AgentOneLink.Enabled;
+            for (int i = 0; i < modes.Count; i++) modes[i].IsChecked = !matching && i == (int)mode;
+            matchAgentOne.IsChecked = matching;
+            var said = matching ? AgentOneLink.Current : null;
+            var saidId = said?.ThemeId(NotaThemes.IsBuiltIn);
+            matchNote.Text = !matching ? ""
+                : said is null ? Loc.T("preferences.match_agent_one_waiting")
+                : saidId is null ? Loc.F("preferences.match_agent_one_unknown", said.Look ?? said.Skin)
+                : Loc.F("preferences.match_agent_one_wearing", (NotaThemes.Find(saidId) ?? NotaThemes.Default).Name);
+            matchNote.IsVisible = matching;
             bool follow = mode == AppearanceMode.FollowSystem;
             // The labels change text and ink, never size: the row in use reads one step up.
             darkLabel.Text = follow ? Loc.T("preferences.in_dark_mode") : Loc.T("preferences.dark");
@@ -1106,6 +1119,7 @@ public sealed partial class PreferencesWindow : NotaWindow
 
         void Commit(AppearanceChoice choice)
         {
+            AgentOneLink.SetEnabled(false);   // a choice made here wins over Agent One's
             var single = NotaThemes.Find(choice.Single) ?? NotaThemes.Default;
             Appearance.Store(settings.Current, choice, single.IsDark);
             settings.Save();
@@ -1118,6 +1132,10 @@ public sealed partial class PreferencesWindow : NotaWindow
             var mode = (AppearanceMode)i;   // the keys are in AppearanceMode order
             modes[i].Click += (_, _) => Commit(Appearance.WithMode(NotaThemeService.Choice, mode));
         }
+        matchAgentOne.Click += (_, _) => { AgentOneLink.SetEnabled(true); Show(); };
+        void OnMatched() => Dispatcher.UIThread.Post(Show);
+        segmented.AttachedToVisualTree += (_, _) => AgentOneLink.Matched += OnMatched;
+        segmented.DetachedFromVisualTree += (_, _) => AgentOneLink.Matched -= OnMatched;
         darkCards.SelectionChanged += (_, _) =>
         {
             if (!loading && darkCards.SelectedItem is NotaColourTheme t) Commit(Appearance.WithPick(NotaThemeService.Choice, t.Id, isDark: true));
@@ -1131,7 +1149,7 @@ public sealed partial class PreferencesWindow : NotaWindow
         var panel = new StackPanel
         {
             Spacing = 10,
-            Children = { segmented, fallbackNote, darkLabel, darkCards, lightLabel, lightCards, ThemesFolderRow() },
+            Children = { segmented, matchNote, fallbackNote, darkLabel, darkCards, lightLabel, lightCards, ThemesFolderRow() },
         };
         if (ThemeProblems() is { } problems) panel.Children.Add(problems);
         return (panel, Show);

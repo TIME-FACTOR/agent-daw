@@ -957,7 +957,7 @@ public sealed partial class NotaEngine
         var dir = System.IO.Path.GetDirectoryName(path);
         if (dir is null || !string.Equals(System.IO.Path.GetFileName(dir), "samples", StringComparison.OrdinalIgnoreCase)) return false;
         var bundle = System.IO.Path.GetDirectoryName(dir);
-        return bundle is not null && bundle.EndsWith(".nota", StringComparison.OrdinalIgnoreCase);
+        return Nota.Application.ProjectBundle.IsBundle(bundle);
     }
 
     public string SampleSource(long sampleId)

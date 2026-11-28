@@ -27,6 +27,9 @@ public static class Appearance
 {
     public const string StudioDark = "studio-dark";
     public const string StudioLight = "studio-light";
+    /// <summary>Agent DAW wears Agent One's own skins unless the person picks another theme.</summary>
+    public const string DefaultDark = "agent-one";
+    public const string DefaultLight = "daylight";
     /// <summary>The <see cref="Settings.ColourTheme"/> value that means "follow the OS".</summary>
     public const string System = "system";
 
@@ -37,18 +40,23 @@ public static class Appearance
         if (string.IsNullOrEmpty(stored))
             stored = s.Theme switch
             {
-                AppTheme.Light => StudioLight,
+                AppTheme.Light => Fallback(known, DefaultLight, StudioLight),
                 AppTheme.System => System,
-                _ => StudioDark,
+                _ => Fallback(known, DefaultDark, StudioDark),
             };
 
-        string dark = known.TryGetValue(s.SystemDarkTheme ?? "", out var d) && d ? s.SystemDarkTheme! : StudioDark;
-        string light = known.TryGetValue(s.SystemLightTheme ?? "", out var l) && !l ? s.SystemLightTheme! : StudioLight;
+        string dark = known.TryGetValue(s.SystemDarkTheme ?? "", out var d) && d ? s.SystemDarkTheme! : Fallback(known, DefaultDark, StudioDark);
+        string light = known.TryGetValue(s.SystemLightTheme ?? "", out var l) && !l ? s.SystemLightTheme! : Fallback(known, DefaultLight, StudioLight);
 
         if (stored == System) return new AppearanceChoice(true, dark, dark, light);
-        string single = known.ContainsKey(stored) ? stored : StudioDark;
+        string single = known.ContainsKey(stored) ? stored : Fallback(known, DefaultDark, StudioDark);
         return new AppearanceChoice(false, single, dark, light);
     }
+
+    // The Agent One default when it is installed, the Studio theme otherwise (tests that list only
+    // the Studio themes).
+    private static string Fallback(IReadOnlyDictionary<string, bool> known, string preferred, string studio) =>
+        known.ContainsKey(preferred) ? preferred : studio;
 
     /// <summary>The page's mode for a choice: following the system, or the kind of the
     /// single theme.</summary>

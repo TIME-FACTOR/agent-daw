@@ -18,6 +18,16 @@ public interface IEngineDispatch
 public interface IArrangementRefresh
 {
     void Refresh();
+
+    /// <summary>Zoom the Arrangement so the whole song fits the window (Agent DAW).</summary>
+    void FitSong() { }
+
+    /// <summary>Select a track as a header click does; the device panel follows (Agent DAW).</summary>
+    void SelectTrack(int trackId) { }
+
+    /// <summary>Save the open project as a new .agentdaw bundle at a full path; null when refused
+    /// (relative path, or something already there). Agent DAW.</summary>
+    Task<string?> SaveProjectAs(string path) => Task.FromResult<string?>(null);
 }
 
 /// <summary>One learned MIDI mapping, flattened for the MCP tools.</summary>
@@ -96,6 +106,19 @@ public interface IProjectVersionsAccess
     Task<bool> SwitchToVersionAsync(string versionId);
     /// <summary>A tool changed the history directly (a label, note or star): redraw the History tab.</summary>
     void NotifyHistoryChanged();
+
+    // Agent DAW: the File menu's Save, Open and New for the project tools. The tool has already
+    // refused when there are unsaved changes; these never show a dialog.
+
+    /// <summary>Save the open project in place (File → Save). False when it has never been saved
+    /// (save_project_as names it) or the save failed.</summary>
+    Task<bool> SaveAsync() => Task.FromResult(false);
+
+    /// <summary>Open a project bundle (File → Open). False when it could not be opened.</summary>
+    Task<bool> OpenAsync(string bundlePath) => Task.FromResult(false);
+
+    /// <summary>Start a new project from the default template (File → New).</summary>
+    Task<bool> NewAsync() => Task.FromResult(false);
 }
 
 /// <summary>The project key (lives on the app's transport, not in the engine), for the

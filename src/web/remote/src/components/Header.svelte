@@ -13,10 +13,10 @@
   const sub = $derived.by(() => {
     if (!t) return app.proj ? 'No track to play' : 'Connecting…';
     const others = (app.who[String(t.id)] ?? []).join(', ');
-    return t.dev + (app.proj?.follow ? ' · following Nota' : '') + (others ? ` · with ${others}` : '');
+    return t.dev + (app.proj?.follow ? ' · following Agent DAW' : '') + (others ? ` · with ${others}` : '');
   });
 
-  // The readout animates between Nota's messages (bar.beat), off one rAF loop.
+  // The readout animates between Agent DAW’s messages (bar.beat), off one rAF loop.
   let pos = $state('1.1');
   $effect(() => {
     let raf = 0;
@@ -48,19 +48,19 @@
 
   async function fullscreen() {
     if (!(await toggleFullscreen()))
-      app.showToast('This browser can’t hide its bars. Share → Add to Home Screen opens Nota Remote full-screen.');
+      app.showToast('This browser can’t hide its bars. Share → Add to Home Screen opens Agent DAW Remote full-screen.');
   }
 
   function play() {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     app.send({ t: app.tp.play ? 'stop' : 'play' });
   }
   function stop() {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     app.send({ t: 'stop' });
   }
   function rec() {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     app.record();
   }
 </script>

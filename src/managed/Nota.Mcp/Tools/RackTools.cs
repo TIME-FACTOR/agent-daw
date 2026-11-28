@@ -75,7 +75,7 @@ public sealed class RackTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     [McpServerTool(Name = "remove_rack_chain"), Description("Remove a chain from the rack by index.")]
     public Task<bool> RemoveRackChain(int trackId, int chain) => Mutate(() => E.RackRemoveChain(trackId, chain));
 
-    [McpServerTool(Name = "set_chain_instrument"), Description("Replace a chain's instrument with another built-in kind (17 = Nota Mosaic; 4 = a Drum Rack, in an Instrument Rack chain only: racks nest one level).")]
+    [McpServerTool(Name = "set_chain_instrument"), Description("Replace a chain's instrument with another built-in kind (17 = Mosaic; 4 = a Drum Rack, in an Instrument Rack chain only: racks nest one level).")]
     public Task<bool> SetChainInstrument(int trackId, int chain, int instrumentKind)
         => Mutate(() => E.RackSetChainInstrument(trackId, chain, instrumentKind));
 

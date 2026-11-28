@@ -50,8 +50,8 @@ bool MidiOutput::open(const std::string& uid) {
         }
     }
     if (!impl_->dest) return false;
-    if (MIDIClientCreate(CFSTR("Nota Out"), nullptr, nullptr, &impl_->client) != noErr) return false;
-    if (MIDIOutputPortCreate(impl_->client, CFSTR("Nota Out"), &impl_->port) != noErr) return false;
+    if (MIDIClientCreate(CFSTR("Agent DAW Out"), nullptr, nullptr, &impl_->client) != noErr) return false;
+    if (MIDIOutputPortCreate(impl_->client, CFSTR("Agent DAW Out"), &impl_->port) != noErr) return false;
     return true;
 }
 

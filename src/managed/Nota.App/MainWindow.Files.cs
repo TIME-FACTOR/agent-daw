@@ -89,7 +89,7 @@ public partial class MainWindow
             {
                 Title = Loc.F("main.files.export_master_to", ext.ToUpperInvariant()),
                 DefaultExtension = ext,
-                SuggestedFileName = $"Nota Export.{ext}",
+                SuggestedFileName = $"Agent DAW Export.{ext}",
                 FileTypeChoices = new[]
                 {
                     new FilePickerFileType(Loc.F("main.files.audio", ext.ToUpperInvariant())) { Patterns = new[] { $"*.{ext}" } }
@@ -163,11 +163,10 @@ public partial class MainWindow
     {
         string title = Loc.F("main.files.nota", ProjectDisplayName());
         Title = title;
-        // macOS: the frameless header's caption is the project's name; the OS window title keeps
-        // the app too, for the Dock and window switcher. Windows: the caption is the window title
-        // itself, "Nota — My song" — with the menu row gone it is where the app is named (#518).
+        // The frameless header's caption is the project's name; the AGENT DAW wordmark at its left
+        // names the app. The OS window title keeps both, for the Dock, taskbar and window switcher.
         // (Linux shows the native frame, whose title is Title.)
-        DocTitleText.Text = OperatingSystem.IsWindows() ? title : ProjectDisplayName();
+        DocTitleText.Text = ProjectDisplayName();
     }
 
     /// <summary>A crash-recovery snapshot to offer on open (set by App at launch). M7-7.</summary>
@@ -180,6 +179,14 @@ public partial class MainWindow
         if (_vm is null) return;
         if (!await ConfirmLeaveChangesAsync(Loc.T("common.new_project"),
                 Loc.T("main.files.save_your_changes_before_starting"))) return;
+        StartNewProject();
+    }
+
+    /// <summary>File → New after the unsaved-changes question (also the MCP new_project tool,
+    /// which refuses first when there are unsaved changes).</summary>
+    private void StartNewProject()
+    {
+        if (_vm is null) return;
         _links.Clear();    // no live-freeze links (cleared first: stale ids must not hit the new graph)
         Engine.Reset();
         // Reset transport to defaults (these setters drive the engine + UI).
@@ -335,17 +342,17 @@ public partial class MainWindow
     /// <summary>Saves the project (prompting for a location when unnamed or Save As) and
     /// records a version in its history, with <paramref name="note"/> if given.
     /// Returns true only if the bundle was actually written.</summary>
-    private async Task<bool> DoSaveAsync(bool saveAs, string? note = null)
+    private async Task<bool> DoSaveAsync(bool saveAs, string? note = null, string? target = null)
     {
         if (_vm is null) return false;
         // Notes still being placed in the piano roll overwrite what they cover now, so a saved
         // project never keeps them stacked (specs/007-midi-note-editing).
         _editorRoll?.SettlePlacement();
 
-        string? dir = _projectPath;
-        if (saveAs || dir is null)
+        string? dir = target ?? _projectPath;
+        if (target is null && (saveAs || dir is null))
         {
-            dir = await PickProjectPathAsync(Loc.T("main.files.save_nota_project"), "Untitled.nota");
+            dir = await PickProjectPathAsync(Loc.T("main.files.save_nota_project"), "Untitled" + ProjectBundle.Extension);
             if (dir is null) return false;
         }
 
@@ -385,7 +392,17 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Asks where to put a new <c>.nota</c> bundle. Null if the panel was dismissed.</summary>
+    /// <summary>Save As to a path an agent named (MCP save_project_as): an .agentdaw bundle that
+    /// does not exist yet, so nothing is overwritten. Returns the path, or null when refused.</summary>
+    internal async Task<string?> SaveProjectAsAsync(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !System.IO.Path.IsPathFullyQualified(path)) return null;
+        if (!path.EndsWith(ProjectBundle.Extension, StringComparison.OrdinalIgnoreCase)) path += ProjectBundle.Extension;
+        if (System.IO.Directory.Exists(path) || System.IO.File.Exists(path)) return null;
+        return await DoSaveAsync(saveAs: true, target: path) ? path : null;
+    }
+
+    /// <summary>Asks where to put a new <c>.agentdaw</c> bundle. Null if the panel was dismissed.</summary>
     private async Task<string?> PickProjectPathAsync(string title, string suggestedName)
     {
         Activate();
@@ -393,16 +410,16 @@ public partial class MainWindow
         {
             Title = title,
             SuggestedStartLocation = _vm is null ? null : await FolderAsync(_vm.Settings.ResolvedProjectsFolder()),   // #309
-            DefaultExtension = "nota",
+            DefaultExtension = ProjectBundle.Extension.TrimStart('.'),
             SuggestedFileName = suggestedName,
             FileTypeChoices = new[]
             {
-                new FilePickerFileType(Loc.T("main.files.nota_project")) { Patterns = new[] { "*.nota" } }
+                new FilePickerFileType(Loc.T("main.files.nota_project")) { Patterns = new[] { "*" + ProjectBundle.Extension, "*" + ProjectBundle.LegacyExtension } }
             },
         });
         var chosen = file?.TryGetLocalPath();
         if (chosen is null) return null;
-        if (!chosen.EndsWith(".nota", StringComparison.OrdinalIgnoreCase)) chosen += ".nota";
+        if (!ProjectBundle.IsBundle(chosen)) chosen += ProjectBundle.Extension;
         // The save panel may drop an empty placeholder file at the path; the
         // bundle is a folder, so clear it before writing.
         if (System.IO.File.Exists(chosen)) System.IO.File.Delete(chosen);

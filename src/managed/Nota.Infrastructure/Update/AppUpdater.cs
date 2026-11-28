@@ -27,8 +27,8 @@ namespace Nota.Infrastructure;
 
 public sealed partial class AppUpdater : IAppUpdater
 {
-    public const string ReleasesPage = "https://github.com/nota-daw/nota/releases";
-    private const string LatestApi = "https://api.github.com/repos/nota-daw/nota/releases/latest";
+    public const string ReleasesPage = "https://github.com/TIME-FACTOR/agent-daw/releases";
+    private const string LatestApi = "https://api.github.com/repos/TIME-FACTOR/agent-daw/releases/latest";
 
     /// <summary>How the prepared build gets installed.</summary>
     public enum InstallKind { MacBundle, WindowsInstaller, AppImage }
@@ -63,7 +63,7 @@ public sealed partial class AppUpdater : IAppUpdater
         _http = handler is null ? new HttpClient() : new HttpClient(handler);
         _http.Timeout = Timeout.InfiniteTimeSpan;   // big download; each request has its own token
         // GitHub's API rejects requests without a User-Agent.
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"Nota/{runningVersion}");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"AgentDAW/{runningVersion}");
     }
 
     /// <summary>The installed app this process would replace, or null when it can't.</summary>
@@ -162,7 +162,7 @@ public sealed partial class AppUpdater : IAppUpdater
         if (os == OSPlatform.OSX)
             match = n => n.EndsWith(arm ? "-arm64.dmg" : "-x86_64.dmg", StringComparison.OrdinalIgnoreCase);
         else if (os == OSPlatform.Windows)
-            match = n => n.StartsWith("Nota-Setup-", StringComparison.OrdinalIgnoreCase)
+            match = n => n.StartsWith("Agent-DAW-Setup-", StringComparison.OrdinalIgnoreCase)
                          && n.EndsWith(arm ? "-arm64.exe" : "-x64.exe", StringComparison.OrdinalIgnoreCase);
         else if (os == OSPlatform.Linux)
             match = n => n.EndsWith(arm ? "-aarch64.AppImage" : "-x86_64.AppImage", StringComparison.OrdinalIgnoreCase);
@@ -212,7 +212,7 @@ public sealed partial class AppUpdater : IAppUpdater
         {
             case InstallKind.MacBundle:
                 progress?.Report(new StoreProgress(-1, Loc.T("update.app_updater.preparing_the_update")));
-                var staged = Path.Combine(_updatesDir, $"Nota-{release.Version}.app");
+                var staged = Path.Combine(_updatesDir, $"Agent-DAW-{release.Version}.app");
                 await Task.Run(() => StageMacBundle(file, staged, release.Version), ct).ConfigureAwait(false);
                 TryDelete(file);
                 _pending = new Pending(InstallKind.MacBundle, staged, _target!, release.Version);

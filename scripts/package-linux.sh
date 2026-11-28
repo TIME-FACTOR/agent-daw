@@ -11,7 +11,7 @@
 # so it works in containers without FUSE.
 #
 # Usage: scripts/package-linux.sh [x64|arm64]   (default: host arch)
-# Output: dist/Nota-<version>-<arch>.AppImage
+# Output: dist/Agent-DAW-<version>-<arch>.AppImage
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -54,8 +54,8 @@ RID="linux-${ARCH}"
 # never reuses/clobbers a dev build/ cache configured for another OS.
 NATIVE="src/native/nota.engine/build-linux-${ARCH}"
 PUB="$(pwd)/dist/publish-${ARCH}"
-APPDIR="dist/Nota.AppDir"
-OUT="dist/Nota-${VERSION}-${AI_ARCH}.AppImage"
+APPDIR="dist/Agent-DAW.AppDir"
+OUT="dist/Agent-DAW-${VERSION}-${AI_ARCH}.AppImage"
 
 echo "==> Building native engine (${ARCH}, PulseAudio/ALSA + RtMidi/ALSA)…"
 # Guard against a build dir left configured for a different arch (e.g. reused across
@@ -109,8 +109,8 @@ cp assets/icons/linux/nota-256.png "${APPDIR}/nota.png"
 cat > "${APPDIR}/nota.desktop" <<'DESK'
 [Desktop Entry]
 Type=Application
-Name=Nota
-Comment=Nota digital audio workstation
+Name=Agent DAW
+Comment=Agent DAW digital audio workstation
 Exec=Nota.App
 Icon=nota
 Categories=AudioVideo;Audio;

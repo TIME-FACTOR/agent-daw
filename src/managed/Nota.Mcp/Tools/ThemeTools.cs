@@ -44,7 +44,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
         Problem[] Problems, Warning[] Warnings);
 
     public sealed record SaveResult(ValidationResult Validation, bool Saved,
-        [property: Description("The file written in Nota's themes folder")] string? File, string? Reason);
+        [property: Description("The file written in Agent DAW's themes folder")] string? File, string? Reason);
 
     public sealed record TryOnResult(ValidationResult Validation, bool Wearing);
 
@@ -57,7 +57,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
         v.Warnings.Select(w => new Warning(w.Kind, w.Pairing, w.Tokens.ToArray(), w.Measured, w.Minimum, w.Message)).ToArray());
 
     [McpServerTool(Name = "list_themes"), Description(
-        "List Nota's colour themes (skins): the built-ins and the user themes in the themes folder, with kind, warnings, "
+        "List Agent DAW's colour themes (skins): the built-ins and the user themes in the themes folder, with kind, warnings, "
         + "typeface and roundness; which one is worn now (and whether it is a try-on); the stored Appearance choice, with "
         + "the look (\"new\" or \"classic\"); and "
         + "the theme files that could not be loaded, with the reason.")]
@@ -66,15 +66,15 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     [McpServerTool(Name = "get_theme"), Description(
         "Read one theme's file (JSON text, tokens in catalogue order). Use a built-in as the template for a new skin: "
         + "change the id and name, then the colours (and, in formatVersion 2, font and radius). With look \"classic\" a "
-        + "built-in comes back in its classic palette (Nota 0.59's colours) — a start for a classic skin.")]
+        + "built-in comes back in its classic palette (Agent DAW 0.59's colours) — a start for a classic skin.")]
     public async Task<string> GetTheme(
         [Description("Theme id from list_themes, e.g. studio-dark")] string id,
         [Description("\"new\" (default): the file as it is; \"classic\": a built-in's classic palette")] string? look = null) =>
-        await Read(() => themes.GetFile(id, look)) ?? throw new ArgumentException($"No theme '{id}' — see list_themes.");
+        await Read(() => themes.GetFile(id, look)) ?? throw ToolGuards.Arg($"No theme '{id}' — see list_themes.");
 
     [McpServerTool(Name = "set_look"), Description(
-        "Switch Nota's look and store it, as Preferences → Appearance → Look does: \"new\" (the current look) or "
-        + "\"classic\" (Nota 0.59's colours, tighter corners and values in Geist Mono, over any theme; a user skin keeps "
+        "Switch Agent DAW's look and store it, as Preferences → Appearance → Look does: \"new\" (the current look) or "
+        + "\"classic\" (Agent DAW 0.59's colours, tighter corners and values in Geist Mono, over any theme; a user skin keeps "
         + "what it sets). Live, no restart. Returns the look and the theme worn.")]
     public async Task<LookResult> SetLook([Description("\"new\" or \"classic\"")] string look)
     {
@@ -91,7 +91,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     public Task<ThemeCatalogue> GetThemeCatalogue() => Read(themes.Catalogue);
 
     [McpServerTool(Name = "list_system_fonts"), Description(
-        "The font families installed on this computer — a skin's font.family must be one of them, or Nota uses its own Geist.")]
+        "The font families installed on this computer — a skin's font.family must be one of them, or Agent DAW uses its own Geist.")]
     public async Task<string[]> ListSystemFonts() => (await Read(themes.SystemFonts)).ToArray();
 
     [McpServerTool(Name = "validate_theme"), Description(
@@ -101,7 +101,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
         Result(await Read(() => themes.Validate(theme)));
 
     [McpServerTool(Name = "preview_theme"), Description(
-        "Render how Nota looks in a theme: one PNG per part of the app (overview, top-bar, arrangement, mixer, device-rack, "
+        "Render how Agent DAW looks in a theme: one PNG per part of the app (overview, top-bar, arrangement, mixer, device-rack, "
         + "piano-roll, browser, preferences, menu, dialog), from a fixed sample project, offscreen — the user's window does "
         + "not change and nothing is saved. Takes a few seconds. The first content block is the validation as JSON; then, "
         + "per part, its name and description followed by the image. An invalid theme returns only the validation. " + Format)]
@@ -132,7 +132,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     }
 
     [McpServerTool(Name = "save_theme"), Description(
-        "Save a valid theme as a user theme (<id>.json in Nota's themes folder); it appears in Preferences → Appearance "
+        "Save a valid theme as a user theme (<id>.json in Agent DAW's themes folder); it appears in Preferences → Appearance "
         + "at once. Refused for an invalid theme, a built-in's id, or an existing user theme unless overwrite is true. "
         + "Saving does not wear it — call apply_theme. " + Format)]
     public async Task<SaveResult> SaveTheme(
@@ -150,7 +150,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     public async Task<WornResult> ApplyTheme([Description("Theme id from list_themes")] string id)
     {
         var error = await Read(() => themes.Apply(id));
-        if (error is not null) throw new ArgumentException(error);
+        if (error is not null) throw ToolGuards.Arg(error);
         return new WornResult(id);
     }
 
@@ -163,7 +163,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
         return new TryOnResult(Result(v), wearing);
     }
 
-    [McpServerTool(Name = "revert_try_on"), Description("End a try-on: Nota wears the stored theme again. Does nothing without a try-on.")]
+    [McpServerTool(Name = "revert_try_on"), Description("End a try-on: Agent DAW wears the stored theme again. Does nothing without a try-on.")]
     public async Task<WornResult> RevertTryOn() => new(await Read(themes.RevertTryOn));
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

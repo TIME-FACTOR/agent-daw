@@ -202,7 +202,7 @@ class Keys final : public Instrument {
     Keys();
 
     int32_t kind() const override { return 16; }
-    const char* displayName() const override { return "Nota Keys"; }
+    const char* displayName() const override { return "Keys"; }
 
     void setSampleRate(double sr) override {
         pendingRate_.store(sr > 0 ? sr : 44100.0, std::memory_order_relaxed);

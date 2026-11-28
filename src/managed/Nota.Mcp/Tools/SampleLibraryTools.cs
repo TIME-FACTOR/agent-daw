@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the sample file is checked first, and a refusal says why.
 //
 // MCP tools — the analysed sample library (the browser's Files tab): find loops and one-shots
 // by tempo, key and name, ask what a file is, find sounds like one, and read / set the project
@@ -52,26 +53,27 @@ public sealed class SampleLibraryTools(
             "loop" or "loops" => SampleKind.Loop,
             "one-shot" or "oneshot" or "one-shots" or "hit" => SampleKind.OneShot,
             "" => SampleKind.Unknown,
-            var other => throw new ArgumentException($"Unknown kind \"{other}\" — use loop or one-shot."),
+            var other => throw ToolGuards.Arg($"Unknown kind \"{other}\" — use loop or one-shot."),
         };
         MusicalKey? mk = null;
         if (!string.IsNullOrWhiteSpace(key) && (mk = MusicalKey.Parse(key)) is null)
-            throw new ArgumentException($"Can't read the key \"{key}\" — try \"Am\", \"C\", \"F# minor\".");
+            throw ToolGuards.Arg($"Can't read the key \"{key}\" — try \"Am\", \"C\", \"F# minor\".");
         var hits = index.Search(new SampleFilter(k, bpmMin, bpmMax, mk), text, Math.Clamp(limit, 1, 500));
         var (done, total) = index.Progress;
         return new SearchResult(hits.Select(Of).ToArray(), total - done);
     }
 
     [McpServerTool(Name = "get_sample_info"), Description(
-        "What Nota knows about an audio file: loop or one-shot, tempo, key, length. Analyses it now if the library index hasn't.")]
+        "What Agent DAW knows about an audio file: loop or one-shot, tempo, key, length. Analyses it now if the library index hasn't.")]
     public async Task<LibrarySample> GetSampleInfo(string path)
-        => await Task.Run(() => index.GetOrAnalyze(path)) is { } s ? Of(s) : throw new ArgumentException($"Can't decode \"{path}\".");
+        => await Task.Run(() => index.GetOrAnalyze(ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles))) is { } s ? Of(s)
+            : throw ToolGuards.Refuse($"Can't decode \"{path}\".");
 
     [McpServerTool(Name = "find_similar_samples"), Description(
         "Samples in the library that sound most like the given file (timbre: spectrum, brightness, noisiness, attack, length), "
         + "closest first. A loop is matched with loops, a hit with hits.")]
     public async Task<LibrarySample[]> FindSimilarSamples(string path, int count = 20)
-        => (await Task.Run(() => index.Similar(path, Math.Clamp(count, 1, 200)))).Select(h => Of(h.Info)).ToArray();
+        => (await Task.Run(() => index.Similar(ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles), Math.Clamp(count, 1, 200)))).Select(h => Of(h.Info)).ToArray();
 
     [McpServerTool(Name = "get_project_key"), Description("The project key (\"Am\", \"Eb\"), or null when none is set.")]
     public Task<string?> GetProjectKey() => Read(() => MusicalKey.FromCode(projectKey.KeyCode)?.Short);
@@ -83,7 +85,7 @@ public sealed class SampleLibraryTools(
     {
         MusicalKey? mk = null;
         if (!string.IsNullOrWhiteSpace(key) && (mk = MusicalKey.Parse(key)) is null)
-            throw new ArgumentException($"Can't read the key \"{key}\" — try \"Am\", \"C\", \"F# minor\".");
+            throw ToolGuards.Arg($"Can't read the key \"{key}\" — try \"Am\", \"C\", \"F# minor\".");
         return Read(() => { projectKey.KeyCode = mk?.Code ?? -1; return mk?.Short; });
     }
 }

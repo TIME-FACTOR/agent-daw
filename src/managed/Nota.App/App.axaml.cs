@@ -60,6 +60,7 @@ public partial class App : Avalonia.Application
         services.AddSingleton<IPresetLibrary, PresetLibrary>();
         services.AddSingleton<IProjectStore, ProjectStore>();
         services.AddSingleton<IProjectHistory>(_ => new ProjectHistory(AppInfo.Version));
+        services.AddSingleton<ICollaborationPort, CollaborationService>(); // AGENT DAW local collaboration contract (P0-7)
         services.AddSingleton<IPresetStore, PresetStore>();
         services.AddSingleton<Nota.Application.Articulations.IArticulationLibrary>(_ => new Nota.Infrastructure.Articulations.ArticulationLibraryStore());   // specs/085
         services.AddSingleton<IFactoryPresets, FactoryPresetCatalog>();
@@ -321,7 +322,7 @@ public partial class App : Avalonia.Application
         foreach (var item in menu.Items.OfType<NativeMenuItem>())
             item.Header = item.Header switch
             {
-                "About Nota" => Loc.T("common.about_nota"),
+                "About Agent DAW" => Loc.T("common.about_nota"),
                 "Check for updates…" => Loc.T("common.check_for_updates"),
                 "Settings…" => Loc.T("app.settings"),
                 var other => other,

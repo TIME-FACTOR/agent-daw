@@ -22,7 +22,7 @@ public sealed class ProjectDocument
 {
     /// <summary>Bumped on breaking format changes; older builds refuse newer files.</summary>
     public int FormatVersion { get; set; } = ProjectService.CurrentFormatVersion;
-    public string App { get; set; } = "Nota";
+    public string App { get; set; } = "Agent DAW";
     public TransportDto Transport { get; set; } = new();
     /// <summary>Set by the v33 → v34 migration (specs/099) when a #568 tempo point lay outside
     /// 20–300 BPM and was limited: the app tells the user once. Never written back.</summary>
@@ -129,6 +129,7 @@ public sealed class TransportDto
 
 public sealed class TrackDto
 {
+    public string? Id { get; set; }           // stable id, 32 lowercase hex (AGENT DAW P0); absent in older files
     public int Type { get; set; }             // 0 = audio, 1 = instrument, 2 = return, 3 = group
     public string? Name { get; set; }
     public float Volume { get; set; } = 1.0f;
@@ -435,6 +436,7 @@ public sealed class SamplerDto
 /// bundle-relative path into <c>samples/</c>.</summary>
 public sealed class AudioClipDto
 {
+    public string? Id { get; set; }           // stable id (AGENT DAW P0); absent in older files
     public string Sample { get; set; } = "";
     public string? Name { get; set; }
     public bool Active { get; set; } = true;   // clip deactivate / key 0 (v17); default true = plays
@@ -562,6 +564,7 @@ public sealed class DeviceDto
 
 public sealed class MidiClipDto
 {
+    public string? Id { get; set; }           // stable id (AGENT DAW P0); absent in older files
     public string? Name { get; set; }
     public bool Active { get; set; } = true;   // clip deactivate / key 0 (v17); default true = plays
     public double StartBeat { get; set; }
@@ -609,6 +612,7 @@ public sealed class SlotTakeLengthDto
 
 public sealed class SessionSlotDto
 {
+    public string? Id { get; set; }           // stable id of the slot's clip, MIDI or audio (AGENT DAW P0)
     public int Scene { get; set; }
     public double LengthBeats { get; set; } = 4.0;
     public NoteDto[] Notes { get; set; } = System.Array.Empty<NoteDto>();

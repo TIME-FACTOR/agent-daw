@@ -463,7 +463,7 @@ internal static class ControllerTests
             "profile: LED feedback bytes; pads are never claimed");
 
         var (p2, w2) = ProfileLoader.Load(With("\"format\": 1", "\"format\": 2"), "f2.json", ProfileOrigin.User);
-        yield return (p2 is null && w2.Count == 1 && w2[0].Contains("newer Nota"), "profile: a newer format is refused with a reason");
+        yield return (p2 is null && w2.Count == 1 && w2[0].Contains("newer Agent DAW"), "profile: a newer format is refused with a reason");
 
         var (p3, w3) = ProfileLoader.Load(Example.Replace("\"match\": {", "\"nomatch\": {"), "nm.json", ProfileOrigin.User);
         yield return (p3 is null && w3[0].StartsWith("nm.json:"), "profile: no \"match\" → skipped, the file is named");

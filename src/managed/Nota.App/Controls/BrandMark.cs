@@ -1,62 +1,133 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the Agent One symbol and the AGENT DAW wordmark.
 //
-// The Nota mark drawn as geometry, so it follows the Graphite / Paper variant: a raised
-// tile holding a knob — a 270° track, a brass arc over its first part and an Ink 1 needle.
-// Proportions come from the start-screen mockup (a 52-unit glyph set at 40 in a 56 tile).
+// The symbol is one white PNG (assets/brand/agent-one-symbol.png) used as an opacity mask over a
+// theme brush, so it is ink on every theme and follows a live switch without a rebuild. The
+// wordmark is live text in Michroma — the face of the Agent One wordmark — never an image.
 
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 
 namespace Nota.App;
 
-internal sealed class BrandMark : Control
+/// <summary>The Agent One symbol in a theme brush.</summary>
+internal sealed class AgentOneSymbol : Control
 {
-    private const double TileSize = 56, TileRadius = 12, GlyphSize = 40, Units = 52;
-    private const double R = 17, Stroke = 5;
-    private const double StartDeg = 135, TrackSweep = 270, ValueSweep = 167.5, NeedleDeg = 32, NeedleLen = 16;
+    private static Bitmap? _mask;
+    private static bool _loaded;
 
-    public BrandMark()
+    public static readonly StyledProperty<IBrush?> FillProperty =
+        AvaloniaProperty.Register<AgentOneSymbol, IBrush?>(nameof(Fill));
+
+    static AgentOneSymbol() => AffectsRender<AgentOneSymbol>(FillProperty);
+
+    public AgentOneSymbol(double size = 16)
     {
-        Width = TileSize;
-        Height = TileSize;
+        Width = size;
+        Height = size;
+    }
+
+    /// <summary>The brush the symbol is drawn in; the heading ink when unset.</summary>
+    public IBrush? Fill { get => GetValue(FillProperty); set => SetValue(FillProperty, value); }
+
+    private static Bitmap? Mask()
+    {
+        if (_loaded) return _mask;
+        _loaded = true;
+        try
+        {
+            using var s = AssetLoader.Open(new Uri("avares://Nota.App/Assets/agent-one-symbol.png"));
+            _mask = new Bitmap(s);
+        }
+        catch { /* decorative: the wordmark still reads without it */ }
+        return _mask;
     }
 
     public override void Render(DrawingContext ctx)
     {
-        var tile = new Rect(0.5, 0.5, TileSize - 1, TileSize - 1);
-        ctx.DrawRectangle(NotaPalette.SurfaceCard, new Pen(NotaPalette.BorderDefault, 1), new RoundedRect(tile, TileRadius));
+        if (Mask() is not { } mask) return;
+        var rect = new Rect(Bounds.Size);
+        using (ctx.PushOpacityMask(new ImageBrush(mask) { Stretch = Stretch.Uniform }, rect))
+            ctx.FillRectangle(Fill ?? NotaPalette.TextHeading, rect);
+    }
+}
 
-        double k = GlyphSize / Units;
-        var c = new Point(TileSize / 2, TileSize / 2);
-        double r = R * k;
+/// <summary>"AGENT DAW" set in Michroma.</summary>
+internal static class BrandWordmark
+{
+    public const string Text = "AGENT DAW";
 
-        ctx.DrawGeometry(null, RoundPen(NotaPalette.TrackOff, Stroke * k), Arc(c, r, StartDeg, TrackSweep));
-        ctx.DrawGeometry(null, RoundPen(NotaPalette.Accent, Stroke * k), Arc(c, r, StartDeg, ValueSweep));
+    public static TextBlock Create(double size, IBrush? brush = null) => new()
+    {
+        Text = Text,
+        FontFamily = NotaFonts.BrandFamily,
+        FontSize = size,
+        FontWeight = FontWeight.Normal,
+        LetterSpacing = size * 0.08,
+        Foreground = brush ?? NotaPalette.TextHeading,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
 
-        // Needle: straight up from the centre, turned clockwise.
-        double a = (NeedleDeg - 90) * Math.PI / 180;
-        var tip = new Point(c.X + Math.Cos(a) * NeedleLen * k, c.Y + Math.Sin(a) * NeedleLen * k);
-        ctx.DrawLine(RoundPen(NotaPalette.TextPrimary, Stroke * k), c, tip);
+    /// <summary>The wordmark inside <paramref name="maxWidth"/>: on two lines ("AGENT" over "DAW")
+    /// when <paramref name="stacked"/>, and scaled down, never up, when it still would not fit, so
+    /// the name is never clipped in a narrow column.</summary>
+    public static Control Fitted(double size, double maxWidth, bool stacked, IBrush? brush = null)
+    {
+        Control mark;
+        if (stacked)
+        {
+            var lines = new StackPanel { Spacing = Math.Round(size * 0.18) };
+            foreach (var word in Text.Split(' '))
+            {
+                var line = Create(size, brush);
+                line.Text = word;
+                lines.Children.Add(line);
+            }
+            mark = lines;
+        }
+        else mark = Create(size, brush);
+        return new Viewbox
+        {
+            Stretch = Stretch.Uniform,
+            StretchDirection = StretchDirection.DownOnly,
+            MaxWidth = Math.Max(1, maxWidth),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = mark,
+        };
     }
 
-    private static Pen RoundPen(IBrush brush, double w) => new(brush, w) { LineCap = PenLineCap.Round };
-
-    // Clockwise arc in screen angles (0° = 3 o'clock).
-    private static StreamGeometry Arc(Point c, double r, double startDeg, double sweepDeg)
+    /// <summary>The symbol and the wordmark side by side, for the title bar.</summary>
+    public static StackPanel Lockup(double symbol, double text, IBrush? brush = null)
     {
-        static Point At(Point c, double r, double deg)
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Math.Round(symbol * 0.5), VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(new AgentOneSymbol(symbol) { Fill = brush, VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(Create(text, brush));
+        return row;
+    }
+}
+
+/// <summary>The app mark on the welcome, About and splash screens: the Agent One symbol on a
+/// raised tile.</summary>
+internal sealed class BrandMark : Border
+{
+    public BrandMark(double size = 56)
+    {
+        Width = size;
+        Height = size;
+        CornerRadius = new CornerRadius(size * 12 / 56);
+        BorderThickness = new Thickness(1);
+        Background = NotaPalette.SurfaceCard;
+        BorderBrush = NotaPalette.BorderDefault;
+        Child = new AgentOneSymbol(Math.Round(size * 0.62))
         {
-            double t = deg * Math.PI / 180;
-            return new Point(c.X + Math.Cos(t) * r, c.Y + Math.Sin(t) * r);
-        }
-        var g = new StreamGeometry();
-        using var s = g.Open();
-        s.BeginFigure(At(c, r, startDeg), false);
-        s.ArcTo(At(c, r, startDeg + sweepDeg), new Size(r, r), 0, sweepDeg > 180, SweepDirection.Clockwise);
-        s.EndFigure(false);
-        return g;
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
     }
 }

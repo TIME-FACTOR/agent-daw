@@ -97,7 +97,7 @@ internal static class ArticulationFileTests
         yield return (Read("{ not json").Messages.Any(x => x.Severity == ImportSeverity.Error) && !Read("{ not json").Succeeded,
             "articulations: a file that isn't JSON is refused");
         yield return (!Read("""{"format":"something-else"}""").Succeeded && !Read("[1,2,3]").Succeeded,
-            "articulations: JSON that isn't a Nota map is refused by its format field");
+            "articulations: JSON that isn't a Agent DAW map is refused by its format field");
         var newer = Read("""{"format":"nota-articulation-map","version":99}""");
         yield return (!newer.Succeeded && newer.Messages.Any(x => x.Text.Contains("newer")), "articulations: a map from a newer version is refused, not half read");
         var deep = new StringBuilder("{\"format\":\"nota-articulation-map\",\"metadata\":");

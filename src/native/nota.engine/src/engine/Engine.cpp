@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 
 namespace nota {
@@ -90,7 +92,7 @@ bool Engine::start() {
     for (int i = 0; i < 2000 && rendersInFlight_.load(std::memory_order_seq_cst) > 0; ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     if (rendersInFlight_.load(std::memory_order_seq_cst) > 0) {
-        audioFallbackReason_ = "a plug-in stopped responding inside the audio callback — restart Nota";
+        audioFallbackReason_ = "a plug-in stopped responding inside the audio callback — restart Agent DAW";
         return false;
     }
     bool ok = backend_->start([this](float* main, float* cue, int32_t n) { render(main, cue, n); }, bc);
@@ -811,6 +813,7 @@ std::shared_ptr<Track> Engine::cloneTrack(const Track& t) const {
     nt->articulationTable = t.articulationTable;                     // articulation map (shared, immutable)
     nt->articulationMapJson = t.articulationMapJson;
     for (int b = 0; b < kMaxReturns; ++b) nt->setSend(b, t.send(b)); // M6-1: send levels
+    nt->uid = t.uid;     // stable identity survives every clone (Uid.h)
     nt->clips = t.clips;
     nt->takes = t.takes; // take lanes (specs/067) — buffers shared
     nt->midiClips = t.midiClips;
@@ -885,6 +888,94 @@ bool Engine::setRenderThreads(int n) {
     if (isRunning()) return false; // the audio thread may be inside dispatch()
     pool_ = std::make_unique<AudioThreadPool>(n < 0 ? -1 : n);
     return true;
+}
+
+// Stable identities (Uid.h). Runs on every publish, message thread only.
+//   1. Tracks the playing graph shares are the audio thread's: never touched, but their ids are
+//      registered first so a copy can never take one.
+//   2. In every other track, a null id is minted and an id already seen (a duplicated or pasted
+//      clip, a split's right half, a duplicated track) is re-minted. First occurrence keeps it.
+// Session slots hold their clip as `midi` / `audio`; only a slot that has a clip gets ids.
+namespace {
+template <class F> void forEachClipUid(Track& t, F&& f) {
+    for (auto& c : t.clips) f(c.uid);
+    for (auto& c : t.midiClips) f(c.uid);
+    for (auto& s : t.sessionSlots) {
+        if (!s.hasClip) continue;
+        f(s.midi.uid);
+        f(s.audio.uid);
+    }
+}
+} // namespace
+
+void Engine::settleUids(Graph& g) {
+    // Tracks the playing graph holds, by pointer: one pass here, O(1) per lookup below.
+    std::unordered_set<const Track*> held;
+    std::unordered_map<int32_t, const Track*> oldById;
+    if (authoring_) {
+        held.reserve(authoring_->tracks.size() + 1);
+        oldById.reserve(authoring_->tracks.size());
+        for (const auto& old : authoring_->tracks) { held.insert(old.get()); oldById[old->id()] = old.get(); }
+        if (authoring_->masterTrack) { held.insert(authoring_->masterTrack.get()); oldById[kMasterTrackId] = authoring_->masterTrack.get(); }
+    }
+    auto playing = [&](const std::shared_ptr<Track>& t) { return t && held.count(t.get()) != 0; };
+    std::vector<std::shared_ptr<Track>> all;
+    all.reserve(g.tracks.size() + 1);
+    for (auto& t : g.tracks) all.push_back(t);
+    if (g.masterTrack) all.push_back(g.masterTrack);
+    std::vector<Track*> fresh; // tracks this publish may write to
+    for (auto& t : all)
+        if (t && !playing(t)) fresh.push_back(t.get());
+    if (fresh.empty()) return;
+
+    // Track ids: O(tracks) every time.
+    {
+        std::unordered_set<Uid, Uid::Hash> seen;
+        for (auto& t : all)
+            if (t && playing(t) && !t->uid.isNull()) seen.insert(t->uid);
+        for (Track* t : fresh)
+            if (t->uid.isNull() || !seen.insert(t->uid).second) {
+                t->uid = mintUid();
+                seen.insert(t->uid);
+            }
+    }
+
+    // Clip ids. A clip id that the same track already held in the previous snapshot can only be
+    // duplicated inside this track, so the common edits (rename, move, notes) cost O(clips of the
+    // changed track). Only an id that is NEW to its track (an add, paste, cross-track move, or
+    // restore) needs a project-wide check, and only then are the other tracks scanned.
+    auto oldOf = [&](const Track& t) -> const Track* {
+        auto it = oldById.find(t.id());
+        return it == oldById.end() ? nullptr : it->second;
+    };
+    std::vector<Uid*> pending; // ids to check against the rest of the project
+    std::unordered_set<Uid, Uid::Hash> vouched; // ids in fresh tracks known not to collide
+    for (Track* t : fresh) {
+        std::unordered_set<Uid, Uid::Hash> own;
+        if (const Track* o = oldOf(*t))
+            forEachClipUid(const_cast<Track&>(*o), [&](Uid& u) { if (!u.isNull()) own.insert(u); });
+        std::unordered_set<Uid, Uid::Hash> local;
+        forEachClipUid(*t, [&](Uid& u) {
+            if (u.isNull() || !local.insert(u).second) { // missing, or a copy inside this track
+                u = mintUid();
+                local.insert(u);
+                return;
+            }
+            if (own.count(u)) vouched.insert(u);
+            else pending.push_back(&u);
+        });
+    }
+    if (pending.empty()) return;
+    std::unordered_set<Uid, Uid::Hash> taken(vouched);
+    for (auto& t : all) {
+        if (!t || !playing(t)) continue;
+        forEachClipUid(*t, [&](Uid& u) { if (!u.isNull()) taken.insert(u); });
+    }
+    for (Uid* u : pending)
+        if (!taken.insert(*u).second) {
+            *u = mintUid();
+            taken.insert(*u);
+        }
 }
 
 // A clip note sounds until the render reaches its note-off. An edit that takes a sounding note
@@ -1024,6 +1115,7 @@ void Engine::publishRaw(std::shared_ptr<Graph> g, bool restored) {
             configureTempoWarp(t->clips[i], g->tempoMap, transport_.sampleRate());
         }
     }
+    if (g) settleUids(*g); // stable ids (Uid.h): mint missing ones, re-mint copies
     if (g && authoring_ && transport_.uiIsPlaying()) releaseVanishedClipNotes(*authoring_, *g);
     authoring_ = g;
     if (g) ensureRenderScratch(g->tracks.size());

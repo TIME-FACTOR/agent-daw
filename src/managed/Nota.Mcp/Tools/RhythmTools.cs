@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the voice sample is checked first.
 //
 // MCP tools — Nota Rhythm (drum machine, instrument kind 12). Eight fixed voices (Kick, Snare,
 // Clap, Rim, Closed Hat, Open Hat, Tom, Perc), each with an internal 16-step sequencer across four
@@ -62,7 +63,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
     }
 
     [McpServerTool(Name = "get_rhythm"), Description(
-        "Snapshot of a Nota Rhythm track: current bank (the Bank param — the one edits land in and that plays next), the "
+        "Snapshot of a Rhythm track: current bank (the Bank param — the one edits land in and that plays next), the "
         + "bank playing now (differs while a Pattern-mode switch waits for the pattern start), the bank switch mode "
         + "(step|pattern) + selected voice; for a bank (default = current) each voice's name, "
         + "engine, MIDI note, source (synth|sample), loaded sample name, its ON steps (index, velocity 0..1, accent), the row "
@@ -182,7 +183,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
         float? tone = null, float? drive = null, float? level = null, float? pan = null, double? semitones = null,
         float? start = null, float? length = null, bool? reverse = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Nota Rhythm";
+        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Rhythm";
         int v = VoiceIndex(voice);
         if (v < 0) return $"error: voice '{voice}' (0..7 or kick, snare, clap, rim, ch, oh, tom, perc)";
         var ids = Ids(trackId);
@@ -225,7 +226,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
     [McpServerTool(Name = "set_rhythm_macro"), Description("Turn a Rhythm macro (0..7) to value 0..1 (drives every target), and/or rename it.")]
     public Task<string> SetRhythmMacro(int trackId, int macro, float? value = null, string? name = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Nota Rhythm";
+        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Rhythm";
         if (macro is < 0 or >= RM.Macros) return "error: macro 0..7";
         if (name is not null) E.RhythmSetMacroName(trackId, macro, name);
         if (value is { } v && Ids(trackId).TryGetValue(RM.MacroId(macro), out var pi)) PlugParam(trackId, -1, pi, Math.Clamp(v, 0f, 1f));
@@ -241,7 +242,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
     public Task<string> MapRhythmMacro(int trackId, int macro, string voice, string param, int device = -1,
         float? rangeMin = null, float? rangeMax = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Nota Rhythm";
+        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Rhythm";
         bool kit = voice.Trim().Equals("kit", StringComparison.OrdinalIgnoreCase);
         int v = kit ? -1 : VoiceIndex(voice);
         if (!kit && v < 0) return $"error: voice '{voice}'";
@@ -280,7 +281,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
     public Task<string> SetRhythmPerform(int trackId, float? swing = null, float? humanize = null, float? accent = null,
         float? glue = null, float? volume = null, [Description("step | pattern")] string? bankSwitch = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Nota Rhythm";
+        if (E.TrackInstrumentKind(trackId) != RM.Kind) return $"error: track {trackId} is not a Rhythm";
         var ids = Ids(trackId);
         void Set(string id, float? val) { if (val is { } x && ids.TryGetValue(id, out var i)) PlugParam(trackId, -1, i, Math.Clamp(x, 0f, 1f)); }
         Set("swing", swing); Set("humanize", humanize); Set("accent", accent); Set("glue", glue); Set("volume", volume);
@@ -313,6 +314,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "the sample's own pitch (0 st) and its region to the whole file.")]
     public Task<bool> LoadRhythmVoiceSample(int trackId, int voice, string path) => Mutate(() =>
     {
+        path = ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles);
         int v = Math.Clamp(voice, 0, Voices - 1);
         if (!E.SetRhythmVoiceSample(trackId, v, path)) return false;
         var ids = Ids(trackId);

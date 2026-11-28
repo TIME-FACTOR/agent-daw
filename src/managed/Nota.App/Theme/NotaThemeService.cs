@@ -84,7 +84,7 @@ internal static class NotaThemeService
     private static (SkinGeometry Geometry, FontFamily Values) WearOf(NotaColourTheme theme, Look look)
     {
         var g = Looks.Compose(theme.Geometry, look);
-        var values = g.ValuesFamily is { } name && NotaThemes.IsFontInstalled(name) ? new FontFamily(name)
+        var values = g.ValuesFamily is { } name && NotaThemes.IsFontInstalled(name) ? NotaFonts.Resolve(name)
                    : look == Look.Classic ? NotaFonts.MonoFamily : NotaFonts.UiFamily;
         return (g, values);
     }

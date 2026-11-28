@@ -409,7 +409,7 @@ class Consort final : public Instrument {
     Consort();
 
     int32_t kind() const override { return 15; }
-    const char* displayName() const override { return "Nota Consort"; }
+    const char* displayName() const override { return "Consort"; }
 
     // Deferred to the audio thread (render) so a device-rate change can't race a render.
     // The mod wheel (CC1) moves the Mod Wheel control, as a learned knob would (specs/020).

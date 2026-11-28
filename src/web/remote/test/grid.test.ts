@@ -46,7 +46,7 @@ test('a group slot reads its members', () => {
   assert.deepEqual(groupSlot([], ses, 0), { has: 0, of: 0, playing: false, bars: [] });
 });
 
-test('an older Nota without groups: every track shows, none folds', () => {
+test('an older Agent DAW without groups: every track shows, none folds', () => {
   const old: Session = { n: 1, tr: [{ id: 1, c: [[1, 4, 0]] }, { id: 3, c: [[1, 4, 0]] }, { id: 5, c: [[0, 0, 0]] }] };
   const ls = lanes(tracks.filter((x) => x.kind !== 'group'), old, new Set());
   assert.deepEqual(ls.map((l) => [l.id, l.depth, l.group]), [[1, 0, false], [3, 0, false], [5, 0, false]]);

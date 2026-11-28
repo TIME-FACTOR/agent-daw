@@ -67,7 +67,7 @@ export class App {
   via = $state<'usb' | 'wifi'>('wifi');
   /** This phone's connection id (Nota marks faders another phone holds with theirs). */
   conn = $state(0);
-  host = $state(store.get('host', 'Nota'));
+  host = $state(store.get('host', 'Agent DAW'));
   deny = $state<string | null>(null);
   everConnected = false;
 
@@ -236,7 +236,7 @@ export class App {
         break;
       case 'kicked':
         this.link = 'left';
-        this.showToast('Disconnected in Nota');
+        this.showToast('Disconnected in Agent DAW');
         break;
       case 'pong': {
         this.lastPong = Date.now();

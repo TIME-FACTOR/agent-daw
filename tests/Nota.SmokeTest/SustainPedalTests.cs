@@ -59,17 +59,17 @@ internal static class SustainPedalTests
     {
         var melodic = new (string Name, Func<NotaEngine, int> Add)[]
         {
-            ("Nota Synth", e => e.AddInstrumentTrack()),
-            ("Nota Physical", e => e.AddPhysicalSynthTrack()),
-            ("Nota Wavetable", e => e.AddWavetableSynthTrack()),
-            ("Nota Volt", e => e.AddVoltSynthTrack()),
-            ("Nota Bass", e => e.AddBassSynthTrack()),
-            ("Nota Operator", e => e.AddOperatorSynthTrack()),
-            ("Nota Grain", e => e.AddGrainSynthTrack()),
-            ("Nota Flux", e => e.AddFluxSynthTrack()),
-            ("Nota Monolith", e => e.AddMonolithTrack()),
-            ("Nota Pentad", e => e.AddPentadTrack()),
-            ("Nota Consort", e => e.AddConsortTrack()),
+            ("Synth", e => e.AddInstrumentTrack()),
+            ("Physical", e => e.AddPhysicalSynthTrack()),
+            ("Wavetable", e => e.AddWavetableSynthTrack()),
+            ("Volt", e => e.AddVoltSynthTrack()),
+            ("Bass", e => e.AddBassSynthTrack()),
+            ("Operator", e => e.AddOperatorSynthTrack()),
+            ("Grain", e => e.AddGrainSynthTrack()),
+            ("Flux", e => e.AddFluxSynthTrack()),
+            ("Monolith", e => e.AddMonolithTrack()),
+            ("Pentad", e => e.AddPentadTrack()),
+            ("Consort", e => e.AddConsortTrack()),
             ("Instrument Rack (a Synth chain)", e => { int t = e.AddInstrumentRackTrack(); e.RackAddChain(t, 0); return t; }),
         };
         foreach (var (name, add) in melodic)

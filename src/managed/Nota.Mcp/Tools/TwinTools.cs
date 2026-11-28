@@ -50,7 +50,7 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     }
 
     [McpServerTool(Name = "read_twin"), Description(
-        "Read a Nota Twin track (built-in instrument kind 18 — a 12-voice analog poly whose every sound control has a side A and "
+        "Read a Twin track (built-in instrument kind 18 — a 12-voice analog poly whose every sound control has a side A and "
         + "a side B, and Morph sweeps between them; two parts, Lower and Upper, layered or split). part 'lo' or 'up' picks the "
         + "part to read. Returns a summary, the parts' layout (Single / Layer / Split, split key, voice share, the part the "
         + "sequencer plays), the morph position, voice mode and voice count, the main "
@@ -83,19 +83,19 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
         int differing = sound.Count(s => s.Differs);
         string partName = part == "lo" ? "Lower" : "Upper";
         string layoutText = layout switch { 1 => $"Layer {lower} + {voices - lower}", 2 => $"Split at {parts.SplitKey} {lower} + {voices - lower}", _ => "Single" };
-        string summary = $"Nota Twin · {layoutText} · {partName}: {mode} · morph {G(part + ".morph") * 100:0}% · {differing} of {sound.Count} main controls differ between A and B · {routes.Length} routes";
+        string summary = $"Twin · {layoutText} · {partName}: {mode} · morph {G(part + ".morph") * 100:0}% · {differing} of {sound.Count} main controls differ between A and B · {routes.Length} routes";
         return new TwinReading(summary, Math.Round(G(part + ".morph") * 100, 1), mode, voices, E.InstrumentVoiceCount(trackId),
             parts, sound.ToArray(), routes, Guide);
     });
 
     [McpServerTool(Name = "set_twin_morph_side"), Description(
-        "Set sound controls on one morph side of a Nota Twin (kind 18), one undo step. side 'a' or 'b'; values is a list "
+        "Set sound controls on one morph side of a Twin (kind 18), one undo step. side 'a' or 'b'; values is a list "
         + "'id=value' separated by commas or semicolons, ids without the part / side prefix as read_twin's Sound rows name "
         + "them (e.g. 'ldcut=0.3, o1wave=1, aenva=0.6'), values normalized 0..1. part 'lo' (Lower) or 'up'. Returns what it "
         + "set, or an error line naming the ids it could not find.")]
     public Task<string> SetTwinMorphSide(int trackId, string side, string values, string part = "lo") => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Nota Twin";
+        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Twin";
         side = side.Trim().ToLowerInvariant();
         if (side is not ("a" or "b") || part is not ("lo" or "up")) return "error: side a | b, part lo | up";
         var at = Ids(trackId);
@@ -116,12 +116,12 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     });
 
     [McpServerTool(Name = "copy_twin_side"), Description(
-        "Copy or swap the morph sides of a Nota Twin (kind 18) part, one undo step: edit 'a_to_b', 'b_to_a' or 'swap'; part "
+        "Copy or swap the morph sides of a Twin (kind 18) part, one undo step: edit 'a_to_b', 'b_to_a' or 'swap'; part "
         + "'lo' or 'up'. Every sound control and every route depth moves; Morph, the voice settings and the routes' sources and "
         + "destinations stay.")]
     public Task<string> CopyTwinSide(int trackId, string edit, string part = "lo") => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Nota Twin";
+        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Twin";
         TwinSides.Edit? op = edit.Trim().ToLowerInvariant() switch
         {
             "a_to_b" => TwinSides.Edit.CopyAToB, "b_to_a" => TwinSides.Edit.CopyBToA, "swap" => TwinSides.Edit.Swap, _ => null,
@@ -134,7 +134,7 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     public sealed record PatternReading(int Pattern, int Length, string[] Rows, string[] MotionLanes, bool SequencerOn, string Kind);
 
     [McpServerTool(Name = "get_twin_pattern"), Description(
-        "Read one of a Nota Twin's eight sequencer patterns (pattern 1..8): its steps as text rows — notes, then ':velocity' "
+        "Read one of a Twin's eight sequencer patterns (pattern 1..8): its steps as text rows — notes, then ':velocity' "
         + "and ':gate' ('50%' or 'tie'); '.' is a rest (e.g. 'C3 E3 G3:100:50%') — its motion lanes (target param and how many "
         + "steps set it), and whether the sequencer (or the arpeggiator) is on. Null if the track isn't a Twin.")]
     public Task<PatternReading?> GetTwinPattern(int trackId, int pattern = 1) => Read<PatternReading?>(() =>
@@ -153,12 +153,12 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     });
 
     [McpServerTool(Name = "set_twin_pattern"), Description(
-        "Replace a Nota Twin sequencer pattern (1..8) with rows in get_twin_pattern's text form, one step per row (rows separated "
+        "Replace a Twin sequencer pattern (1..8) with rows in get_twin_pattern's text form, one step per row (rows separated "
         + "by newlines or '|'; 1..64 rows, the count becomes the length). Turns the sequencer on and plays that pattern when "
         + "play = true. One undo step. Returns 'pattern N: L steps' or an error naming the row it couldn't read.")]
     public Task<string> SetTwinPattern(int trackId, string rows, int pattern = 1, bool play = true) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Nota Twin";
+        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Twin";
         if (pattern is < 1 or > TwinPatterns.Patterns) return "error: pattern 1..8";
         var list = rows.Split(new[] { '\n', '|' }, StringSplitOptions.RemoveEmptyEntries).Select(r => r.Trim()).Where(r => r.Length > 0).ToList();
         string err = TwinPatterns.WritePattern(E, trackId, pattern - 1, list);
@@ -173,7 +173,7 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     });
 
     [McpServerTool(Name = "twin_pattern_to_clip"), Description(
-        "Write a Nota Twin sequencer pattern (1..8) as an ordinary MIDI clip on its track at a bar (1 = the first bar): notes, "
+        "Write a Twin sequencer pattern (1..8) as an ordinary MIDI clip on its track at a bar (1 = the first bar): notes, "
         + "velocities, gates, ties and swing; motion lanes become automation (existing automation outside the clip stays). Turns "
         + "the sequencer off. One undo step. Returns the clip index, or -1 — also when a clip would play other parts than the "
         + "sequencer does (Layer with Sequencer Target on one part; Split with the target on both parts, or a note on the other "
@@ -182,12 +182,12 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
         E.TrackInstrumentKind(trackId) != TwinMatrix.Kind ? -1 : TwinPatterns.ToClip(E, trackId, pattern - 1, Math.Max(0, startBar - 1) * 4.0));
 
     [McpServerTool(Name = "copy_twin_part"), Description(
-        "Copy or swap the two parts of a Nota Twin (kind 18), one undo step: edit 'lower_to_upper', 'upper_to_lower' or 'swap'. "
+        "Copy or swap the two parts of a Twin (kind 18), one undo step: edit 'lower_to_upper', 'upper_to_lower' or 'swap'. "
         + "The whole part moves — both morph sides, the matrix, the effects, morph and the voice settings; the layout (mode, split "
         + "key, share) stays. Set mode to Layer / Split with set_instrument_param_by_id to hear the Upper part.")]
     public Task<string> CopyTwinPart(int trackId, string edit) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Nota Twin";
+        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Twin";
         TwinParts.Edit? op = edit.Trim().ToLowerInvariant() switch
         {
             "lower_to_upper" => TwinParts.Edit.CopyLowerToUpper, "upper_to_lower" => TwinParts.Edit.CopyUpperToLower, "swap" => TwinParts.Edit.Swap, _ => null,
@@ -197,7 +197,7 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     });
 
     [McpServerTool(Name = "set_twin_route"), Description(
-        "Set a modulation route on a Nota Twin (kind 18), one undo step. source / destination are names as read_twin and the card "
+        "Set a modulation route on a Twin (kind 18), one undo step. source / destination are names as read_twin and the card "
         + "show them (case-insensitive): sources LFO 1..3, Filter env, Amp env, Mod env, Velocity, Key, Pressure, Slide, Bend, Mod "
         + "wheel, Pitch wheel, Pad X/Y/Z, Random, Macro 1..8; destinations Morph, Pitch, Osc 1 pitch, Osc 2 pitch, Vibrato, or any "
         + "sound control by its name ('Ladder Cutoff', 'Osc1 Wave', 'AmpEnv Attack'). depthA / depthB in % (−100..100; B defaults "
@@ -206,7 +206,7 @@ public sealed class TwinTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     public Task<string> SetTwinRoute(int trackId, string? source = null, string? destination = null, double depthA = 50,
         double? depthB = null, int? slot = null, bool remove = false, string part = "lo") => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Nota Twin";
+        if (E.TrackInstrumentKind(trackId) != TwinMatrix.Kind) return $"error: track {trackId} is not a Twin";
         if (part is not ("lo" or "up")) return $"error: part '{part}' — use lo or up";
         if (remove)
         {

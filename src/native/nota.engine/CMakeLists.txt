@@ -246,7 +246,7 @@ elseif(WIN32 OR (UNIX AND NOT APPLE))
         )
     endif()
 else()
-    message(FATAL_ERROR "No Nota audio/MIDI device backend for this platform yet.")
+    message(FATAL_ERROR "No Agent DAW audio/MIDI device backend for this platform yet.")
 endif()
 
 add_library(nota_engine SHARED ${NOTA_ENGINE_SOURCES})
@@ -474,10 +474,10 @@ endif()
 option(NOTA_BUILD_RENDER_PROBE "Build the hosted render-pool test VST3" ON)
 if(NOTA_BUILD_RENDER_PROBE)
     juce_add_plugin(nota-render-probe
-        COMPANY_NAME Nota
+        COMPANY_NAME "Agent One"
         PLUGIN_MANUFACTURER_CODE Nota
         PLUGIN_CODE Nrpr
-        PRODUCT_NAME "Nota Render Probe"
+        PRODUCT_NAME "Agent DAW Render Probe"
         FORMATS VST3
         IS_SYNTH TRUE
         NEEDS_MIDI_INPUT TRUE
@@ -512,12 +512,12 @@ endif()
 # (devices/instruments/Pentad.h/.cpp) in a JUCE plugin with the generic editor. Configure with
 # -DNOTA_BUILD_PENTAD_VST3=ON and build the `NotaPentad_VST3` target; the bundle lands
 # in <build>/NotaPentad_artefacts/<config>/VST3/.
-option(NOTA_BUILD_PENTAD_VST3 "Build Nota Pentad as a standalone VST3 plugin" OFF)
+option(NOTA_BUILD_PENTAD_VST3 "Build Pentad as a standalone VST3 plugin" OFF)
 if(NOTA_BUILD_PENTAD_VST3)
     juce_add_plugin(NotaPentad
-        COMPANY_NAME "Nota"
-        PRODUCT_NAME "Nota Pentad"
-        BUNDLE_ID "app.nota.pentad"
+        COMPANY_NAME "Agent One"
+        PRODUCT_NAME "Pentad"
+        BUNDLE_ID "com.agentone.pentad"
         PLUGIN_MANUFACTURER_CODE Nota
         PLUGIN_CODE Pntd
         FORMATS VST3

@@ -154,7 +154,7 @@ class Utility : public Device {
     // Writes as much of that layout as fits in maxSamples. Torn reads are fine.
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
 
-    const char* displayName() const override { return "Nota Utility"; }
+    const char* displayName() const override { return "Utility"; }
     int32_t builtinKind() const override { return 4; }
     int32_t paramCount() const override { return kNumParams; }
 

@@ -95,7 +95,7 @@ class AutoGain : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Level"; }
+    const char* displayName() const override { return "Level"; }
     int32_t builtinKind() const override { return 18; }
 
     int32_t paramCount() const override { return kNumParams; }

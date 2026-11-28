@@ -71,6 +71,7 @@ internal static class MasterTempoLaneTests
         catch (Exception ex)   // the test dispatcher runs inline: the error comes bare or wrapped in the task
         {
             var inner = ex is AggregateException agg ? agg.InnerException : ex;
+            if (inner is ModelContextProtocol.McpException { InnerException: { } why }) inner = why;   // Agent DAW: the reason reaches the agent
             refused = inner is InvalidOperationException io && io.Message.Contains("Tempo lane");
         }
         yield return (refused, "master tempo: MCP set_tempo explains that the tempo is automated");

@@ -19,7 +19,7 @@ class RenderProbe final : public juce::AudioProcessor {
         addParameter(work_ = new juce::AudioParameterInt({"work", 1}, "Work", 0, 4096, 0));
         addParameter(gain_ = new juce::AudioParameterFloat({"gain", 1}, "Gain", 0.0f, 1.0f, 0.5f));
     }
-    const juce::String getName() const override { return "Nota Render Probe"; }
+    const juce::String getName() const override { return "Agent DAW Render Probe"; }
     void prepareToPlay(double rate, int) override {
         rate_ = rate; phase_ = 0; state_ = 0.1; notes_.fill(false);
     }

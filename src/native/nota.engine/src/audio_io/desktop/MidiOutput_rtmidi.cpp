@@ -28,10 +28,10 @@ MidiOutput::~MidiOutput() {
 bool MidiOutput::open(const std::string& uid) {
     close();
     try {
-        auto out = std::make_unique<RtMidiOut>(RtMidi::UNSPECIFIED, "Nota Out");
+        auto out = std::make_unique<RtMidiOut>(RtMidi::UNSPECIFIED, "Agent DAW Out");
         for (unsigned int i = 0, n = out->getPortCount(); i < n; ++i) {
             if (out->getPortName(i) == uid) {
-                out->openPort(i, "Nota Out");
+                out->openPort(i, "Agent DAW Out");
                 impl_->out = std::move(out);
                 return true;
             }

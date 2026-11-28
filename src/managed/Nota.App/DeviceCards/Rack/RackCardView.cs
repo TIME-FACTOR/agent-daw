@@ -29,7 +29,7 @@ namespace Nota.App;
 
 internal sealed partial class RackCardView(DeviceCardContext ctx)
 {
-    private static readonly string[] RackDeviceNames = { "Nota EQ-3", "Nota EQ-8", "Nota Dynamic EQ-8", "Nota Compressor", "Nota Prism", "Nota Reverb", "Nota Chamber", "Nota Delay", "Nota Utility", "Nota Level", "Nota Lens", "Nota Ceiling", "Nota Shutter", "Nota Valve", "Nota Auto Filter", "Nota Vintage", "Nota Forge", "Nota Crush", "Nota Chorus", "Nota Flanger", "Nota Phaser", "Nota Orbit", "Nota Auto Shift", "Nota Beat Repeat", "Nota Strata", "Nota Vocoder" };
+    private static readonly string[] RackDeviceNames = { "EQ-3", "EQ-8", "Dynamic EQ-8", "Compressor", "Prism", "Reverb", "Chamber", "Delay", "Utility", "Level", "Lens", "Ceiling", "Shutter", "Valve", "Auto Filter", "Vintage", "Forge", "Crush", "Chorus", "Flanger", "Phaser", "Orbit", "Auto Shift", "Beat Repeat", "Strata", "Vocoder" };
     private static readonly int[] RackDeviceKinds = { 16, 0, 13, 1, 21, 2, 20, 3, 4, 18, 22, 14, 19, 6, 7, 8, 17, 12, 25, 23, 24, 9, 10, 11, 15, 26 };
     private static readonly IBrush RowSel = NotaPalette.Wash(NotaPalette.Accent, 0x22); // selected chain wash
 
@@ -255,7 +255,7 @@ internal sealed partial class RackCardView(DeviceCardContext ctx)
         int sel = 0;
         var kits = App.Services?.GetService(typeof(IDrumKits)) as IDrumKits;
         DeviceWindow win = null!;
-        win = new DeviceWindow("Nota Drum Rack", E.GetTrackName(T), "Drums", tickReg =>
+        win = new DeviceWindow("Drum Rack", E.GetTrackName(T), "Drums", tickReg =>
         {
             // The chain may have moved or gone under the open window: follow it, or show nothing
             // rather than drive another rack.
@@ -426,7 +426,7 @@ internal sealed partial class RackCardView(DeviceCardContext ctx)
     {
         var acc = new ChainSamplerAccess(E, T, sc);
         DeviceWindow win = null!;
-        win = new DeviceWindow("Nota Sampler", E.GetTrackName(T), _irFactory.Resolve(1, true).Subtitle, tickReg =>
+        win = new DeviceWindow("Sampler", E.GetTrackName(T), _irFactory.Resolve(1, true).Subtitle, tickReg =>
         {
             var wrap = new Border { Width = 700, Height = CardBodyH, Background = NotaPalette.BgApp, ClipToBounds = true, Child = SamplerInstrumentCard.BuildEditor(E, acc, tickReg) };
             DragDrop.SetAllowDrop(wrap, true);
@@ -479,10 +479,10 @@ internal sealed partial class RackCardView(DeviceCardContext ctx)
     {
         var f = new MenuFlyout();
         void Add(string h, int k) { var mi = new MenuItem { Header = h }; mi.Click += (_, _) => { int c = a.AddChain(k); if (c >= 0) Sel = c; _ctx.RequestRebuild(); }; f.Items.Add(mi); }
-        Add("Nota Volt", 6); Add("Nota Sampler", 1); Add("Nota Physical", 2); Add("Nota Aurora", 5);
-        Add("Nota Pendulum", 8); Add("Nota Operator", 9); Add("Nota Grain", 10); Add("Nota Flux", 11); Add("Nota Monolith", 13); Add("Nota Pentad", 14); Add("Nota Consort", 15); Add("Nota Keys", 16); Add("Nota Twin", 18);
-        Add("Nota Mosaic", 17);
-        f.Items.Add(new Separator()); Add("Nota Drum Rack", 4);   // racks nest one level (specs/041)
+        Add("Volt", 6); Add("Sampler", 1); Add("Physical", 2); Add("Aurora", 5);
+        Add("Pendulum", 8); Add("Operator", 9); Add("Grain", 10); Add("Flux", 11); Add("Monolith", 13); Add("Pentad", 14); Add("Consort", 15); Add("Keys", 16); Add("Twin", 18);
+        Add("Mosaic", 17);
+        f.Items.Add(new Separator()); Add("Drum Rack", 4);   // racks nest one level (specs/041)
         f.ShowAt(anchor, showAtPointer: true);
     }
 

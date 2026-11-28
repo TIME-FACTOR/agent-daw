@@ -25,7 +25,7 @@ public sealed partial class RemoteHub
     {
         if (NeedsControl(cmd.T) && Access() != RemoteAccess.Control)
         {
-            Toast(c, "Nota lets this phone play notes only. Change it in Settings → Remote.");
+            Toast(c, "Agent DAW lets this phone play notes only. Change it in Settings → Remote.");
             return;
         }
 

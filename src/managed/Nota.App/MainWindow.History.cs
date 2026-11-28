@@ -37,6 +37,18 @@ public partial class MainWindow : IHistoryHost, Nota.Mcp.IProjectVersionsAccess
     Task<bool> Nota.Mcp.IProjectVersionsAccess.SwitchToVersionAsync(string versionId)
         => SwitchToVersionAsync(versionId, askAboutChanges: false);
     void Nota.Mcp.IProjectVersionsAccess.NotifyHistoryChanged() => HistoryChanged?.Invoke();
+    Task<bool> Nota.Mcp.IProjectVersionsAccess.SaveAsync()
+        => _projectPath is null ? Task.FromResult(false) : DoSaveAsync(saveAs: false);
+    Task<bool> Nota.Mcp.IProjectVersionsAccess.OpenAsync(string bundlePath)
+    {
+        OpenProject(bundlePath);
+        return Task.FromResult(string.Equals(_projectPath, bundlePath, StringComparison.Ordinal));
+    }
+    Task<bool> Nota.Mcp.IProjectVersionsAccess.NewAsync()
+    {
+        StartNewProject();
+        return Task.FromResult(_projectPath is null);
+    }
 
     /// <summary>Builds the browser's History tab and keeps it in step with the project.</summary>
     private void SetUpHistoryTab()
@@ -159,7 +171,7 @@ public partial class MainWindow : IHistoryHost, Nota.Mcp.IProjectVersionsAccess
         var version = _history.Read(src).Versions.FirstOrDefault(v => v.Id == versionId);
         if (version is null) return false;
 
-        string suggested = $"{Path.GetFileNameWithoutExtension(src)} ({version.CreatedAt.LocalDateTime:yyyy-MM-dd HH.mm}).nota";
+        string suggested = $"{Path.GetFileNameWithoutExtension(src)} ({version.CreatedAt.LocalDateTime:yyyy-MM-dd HH.mm}){Nota.Application.ProjectBundle.Extension}";
         var dst = await PickProjectPathAsync(Loc.T("main.history.open_version_as_a_new"), suggested);
         if (dst is null) return false;
         if (SamePath(src, dst) || (Directory.Exists(dst) && Directory.EnumerateFileSystemEntries(dst).Any()))

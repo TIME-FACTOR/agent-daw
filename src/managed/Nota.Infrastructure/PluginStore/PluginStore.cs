@@ -42,7 +42,7 @@ public sealed class PluginStore : IPluginStore
         var env = Environment.GetEnvironmentVariable("NOTA_PLUGIN_REGISTRY");
         _platformKeys = platformKeys ?? RegistryIndex.PlatformKeys();
         _registry = new RegistryClient(indexSource ?? (string.IsNullOrEmpty(env) ? DefaultIndexUrl : env),
-                                       Path.Combine(root, "registry-index.json"), "plugin registry", "Nota-PluginStore", handler);
+                                       Path.Combine(root, "registry-index.json"), "plugin registry", "AgentDAW-PluginStore", handler);
         PluginsDir = Path.Combine(root, "VST3");
         Directory.CreateDirectory(PluginsDir);
         _installed = LoadInstalled();

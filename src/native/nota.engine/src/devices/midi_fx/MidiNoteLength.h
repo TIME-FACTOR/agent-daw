@@ -48,7 +48,7 @@ class MidiNoteLength final : public MidiDevice {
     MidiNoteLength();
 
     int32_t midiKind() const override { return 3; }
-    const char* displayName() const override { return "Nota Length"; }
+    const char* displayName() const override { return "Length"; }
 
     void setSampleRate(double sr, int32_t) override { sr_ = sr > 0 ? sr : 44100.0; }
 

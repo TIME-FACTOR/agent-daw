@@ -118,7 +118,7 @@ class Monolith final : public Instrument {
     Monolith();
 
     int32_t kind() const override { return 13; }
-    const char* displayName() const override { return "Nota Monolith"; }
+    const char* displayName() const override { return "Monolith"; }
 
     // The mod wheel (CC1) moves the Mod Wheel control, as a learned knob would (specs/020).
     void controller(int32_t ctl, float value) override;

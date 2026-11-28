@@ -37,7 +37,7 @@ public sealed class ModelStore : IModelStore
         _runtime = runtime;
         Directory.CreateDirectory(root);
         // Only the downloader is used: models are pinned in code, there is no index to fetch.
-        _http = new RegistryClient("", "", "AI models", "Nota-ModelStore", handler);
+        _http = new RegistryClient("", "", "AI models", "AgentDAW-ModelStore", handler);
     }
 
     private static string DefaultRoot()

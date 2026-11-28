@@ -104,8 +104,8 @@ public sealed class ProjectTools(IAudioEngine engine, IEngineDispatch dispatch, 
         + "with content. One undo step. Returns the sections in their new order.")]
     public Task<Section[]> MoveSection(int index, int toBoundary) => Mutate(() =>
     {
-        if (toBoundary == index || toBoundary == index + 1) throw new ArgumentException($"Section {index} is already at boundary {toBoundary}.");
-        if (!E.MoveSection(index, toBoundary)) throw new InvalidOperationException(Refusal(index, "move with its content"));
+        if (toBoundary == index || toBoundary == index + 1) throw ToolGuards.Arg($"Section {index} is already at boundary {toBoundary}.");
+        if (!E.MoveSection(index, toBoundary)) throw ToolGuards.State(Refusal(index, "move with its content"));
         return Listed();
     });
 
@@ -115,7 +115,7 @@ public sealed class ProjectTools(IAudioEngine engine, IEngineDispatch dispatch, 
         + "One undo step. Returns the sections.")]
     public Task<Section[]> DuplicateSectionWithContent(int index) => Mutate(() =>
     {
-        if (!E.DuplicateSectionWithContent(index)) throw new InvalidOperationException(Refusal(index, "be duplicated with its content"));
+        if (!E.DuplicateSectionWithContent(index)) throw ToolGuards.State(Refusal(index, "be duplicated with its content"));
         return Listed();
     });
 
@@ -124,7 +124,7 @@ public sealed class ProjectTools(IAudioEngine engine, IEngineDispatch dispatch, 
         + "move the rest of the song earlier by its length to close the gap. One undo step. Returns the remaining sections.")]
     public Task<Section[]> DeleteSectionWithContent(int index) => Mutate(() =>
     {
-        if (!E.DeleteSectionWithContent(index)) throw new InvalidOperationException(Refusal(index, "be deleted with its content"));
+        if (!E.DeleteSectionWithContent(index)) throw ToolGuards.State(Refusal(index, "be deleted with its content"));
         return Listed();
     });
 }

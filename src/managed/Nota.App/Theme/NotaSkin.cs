@@ -188,7 +188,7 @@ internal static class NotaSkin
     /// the caller re-coerces (<see cref="Reapply"/>) and repaints.</summary>
     public static bool Set(SkinGeometry geometry)
     {
-        var family = geometry.FontFamily is { } name && NotaThemes.IsFontInstalled(name) ? new FontFamily(name) : null;
+        var family = geometry.FontFamily is { } name && NotaThemes.IsFontInstalled(name) ? NotaFonts.Resolve(name) : null;
         bool changed = !_geometry.Equals(geometry) || _family?.Name != family?.Name;
         bool ownValues = geometry.ValuesFamily is { } values && NotaThemes.IsFontInstalled(values);
         changed |= ownValues != _ownValues;

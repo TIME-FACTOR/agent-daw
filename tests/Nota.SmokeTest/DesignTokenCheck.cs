@@ -208,8 +208,13 @@ internal static partial class DesignTokenCheck
         var files = expected.Where(f => !File.Exists(Path.Combine(root, "assets/fonts", f))).ToArray();
         yield return (files.Length == 0,
             files.Length == 0 ? "all four Geist and Geist Mono weights are bundled" : $"missing font files: {string.Join(", ", files)}");
+        // Agent DAW also bundles the Agent One faces (Michroma for the wordmark, the skins' and
+        // looks' typefaces), each one named in NotaFonts.Bundled.
+        var fontsSrc = File.ReadAllText(Path.Combine(root, "src/managed/Nota.App/Theme/NotaFonts.cs"));
+        var agentOne = new[] { "Michroma", "Exo2", "SpaceGrotesk", "VT323", "ShareTechMono", "Fredoka", "SpaceMono", "IBMPlexMono", "CormorantGaramond", "Oswald", "ShipporiMincho" };
         var stray = Directory.GetFiles(Path.Combine(root, "assets/fonts"), "*.ttf")
-            .Select(Path.GetFileName).Where(f => !expected.Contains(f!)).ToArray();
+            .Select(Path.GetFileName).Where(f => !expected.Contains(f!) && !agentOne.Any(a => f!.StartsWith(a + "-"))).ToArray();
+        yield return (fontsSrc.Contains("[\"Exo 2\"]") && fontsSrc.Contains("[\"Michroma\"]"), "the Agent One faces are bundled by name (NotaFonts.Bundled)");
         yield return (stray.Length == 0,
             stray.Length == 0 ? "no other typeface is bundled" : $"other font files bundled: {string.Join(", ", stray)}");
         yield return (File.Exists(Path.Combine(root, "LICENSES/OFL-1.1-Geist.txt")), "the Geist OFL licence ships with the fonts");

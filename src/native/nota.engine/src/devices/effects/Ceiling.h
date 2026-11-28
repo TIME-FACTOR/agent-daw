@@ -112,7 +112,7 @@ class Ceiling : public Device {
     }
     bool acceptsSidechain() const override { return true; }
 
-    const char* displayName() const override { return "Nota Ceiling"; }
+    const char* displayName() const override { return "Ceiling"; }
     int32_t builtinKind() const override { return 14; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

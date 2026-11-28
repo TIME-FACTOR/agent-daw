@@ -20,9 +20,9 @@ internal static class AppUpdaterTests
 {
     private static readonly string[] AssetNames =
     [
-        "Nota-1.3.0-arm64.dmg", "Nota-1.3.0-x86_64.dmg",
-        "Nota-Setup-1.3.0-x64.exe", "Nota-Setup-1.3.0-arm64.exe",
-        "Nota-1.3.0-x86_64.AppImage", "Nota-1.3.0-aarch64.AppImage",
+        "Agent-DAW-1.3.0-arm64.dmg", "Agent-DAW-1.3.0-x86_64.dmg",
+        "Agent-DAW-Setup-1.3.0-x64.exe", "Agent-DAW-Setup-1.3.0-arm64.exe",
+        "Agent-DAW-1.3.0-x86_64.AppImage", "Agent-DAW-1.3.0-aarch64.AppImage",
     ];
 
     public static IEnumerable<(bool Ok, string Label)> Run()
@@ -38,17 +38,17 @@ internal static class AppUpdaterTests
         // ---- assets ---------------------------------------------------------------------
         var assets = AssetNames.Select(n => new AppReleaseAsset(n, "https://x/" + n, 1, null)).ToList();
         string? Pick(OSPlatform os, Architecture a) => AppUpdater.PickAsset(assets, os, a)?.Name;
-        yield return (Pick(OSPlatform.OSX, Architecture.Arm64) == "Nota-1.3.0-arm64.dmg"
-                      && Pick(OSPlatform.OSX, Architecture.X64) == "Nota-1.3.0-x86_64.dmg",
+        yield return (Pick(OSPlatform.OSX, Architecture.Arm64) == "Agent-DAW-1.3.0-arm64.dmg"
+                      && Pick(OSPlatform.OSX, Architecture.X64) == "Agent-DAW-1.3.0-x86_64.dmg",
             "macOS takes the .dmg for its architecture");
-        yield return (Pick(OSPlatform.Windows, Architecture.X64) == "Nota-Setup-1.3.0-x64.exe"
-                      && Pick(OSPlatform.Windows, Architecture.Arm64) == "Nota-Setup-1.3.0-arm64.exe",
+        yield return (Pick(OSPlatform.Windows, Architecture.X64) == "Agent-DAW-Setup-1.3.0-x64.exe"
+                      && Pick(OSPlatform.Windows, Architecture.Arm64) == "Agent-DAW-Setup-1.3.0-arm64.exe",
             "Windows takes the installer for its architecture");
-        yield return (Pick(OSPlatform.Linux, Architecture.X64) == "Nota-1.3.0-x86_64.AppImage"
-                      && Pick(OSPlatform.Linux, Architecture.Arm64) == "Nota-1.3.0-aarch64.AppImage",
+        yield return (Pick(OSPlatform.Linux, Architecture.X64) == "Agent-DAW-1.3.0-x86_64.AppImage"
+                      && Pick(OSPlatform.Linux, Architecture.Arm64) == "Agent-DAW-1.3.0-aarch64.AppImage",
             "Linux takes the AppImage for its architecture");
 
-        var json = ReleaseJson("v1.3.0", [("Nota-1.3.0-arm64.dmg", "https://x/a.dmg", 42, "sha256:ABCDEF")]);
+        var json = ReleaseJson("v1.3.0", [("Agent-DAW-1.3.0-arm64.dmg", "https://x/a.dmg", 42, "sha256:ABCDEF")]);
         var rel = AppUpdater.ParseRelease(json, "1.2.0", OSPlatform.OSX, Architecture.Arm64);
         yield return (rel is { Version: "1.3.0", PageUrl: "https://github.com/nota-daw/nota/releases/tag/v1.3.0",
                                Asset: { Size: 42, Sha256: "abcdef", Url: "https://x/a.dmg" } },
@@ -107,13 +107,13 @@ internal static class AppUpdaterTests
     {
         // A macOS process path always uses '/'; build it that way on Windows too, where
         // Path.Combine would join with '\' and hide the ".app/Contents/MacOS/" marker.
-        var bundle = Path.Combine(tmp, "Apps", "Nota.app").Replace('\\', '/');
+        var bundle = Path.Combine(tmp, "Apps", "Agent DAW.app").Replace('\\', '/');
         Directory.CreateDirectory(bundle + "/Contents/MacOS");
         var exe = bundle + "/Contents/MacOS/Nota.App";
         yield return (AppUpdater.InstallTarget(OSPlatform.OSX, exe, null) == bundle,
             "macOS: the .app bundle the process runs from is the target");
-        yield return (AppUpdater.InstallTarget(OSPlatform.OSX, "/private/var/folders/x/AppTranslocation/ABC/d/Nota.app/Contents/MacOS/Nota.App", null) is null
-                      && AppUpdater.InstallTarget(OSPlatform.OSX, "/Volumes/Nota/Nota.app/Contents/MacOS/Nota.App", null) is null,
+        yield return (AppUpdater.InstallTarget(OSPlatform.OSX, "/private/var/folders/x/AppTranslocation/ABC/d/Agent DAW.app/Contents/MacOS/Nota.App", null) is null
+                      && AppUpdater.InstallTarget(OSPlatform.OSX, "/Volumes/Agent DAW/Agent DAW.app/Contents/MacOS/Nota.App", null) is null,
             "…but not a translocated copy or one running off the disk image");
         yield return (AppUpdater.InstallTarget(OSPlatform.OSX, Path.Combine(tmp, "bin", "Nota.App"), null) is null,
             "…nor a dev build outside a bundle");
@@ -141,7 +141,7 @@ internal static class AppUpdaterTests
         Directory.CreateDirectory(dir);
         var installed = Path.Combine(dir, "Nota.AppImage");
         File.WriteAllText(installed, "old build");
-        var newBuild = Path.Combine(dir, "Nota-1.3.0-x86_64.AppImage");
+        var newBuild = Path.Combine(dir, "Agent-DAW-1.3.0-x86_64.AppImage");
         File.WriteAllText(newBuild, "new build 1.3.0");
         var bytes = File.ReadAllBytes(newBuild);
         var sha = Convert.ToHexStringLower(SHA256.HashData(bytes));
@@ -185,8 +185,8 @@ internal static class AppUpdaterTests
     private static IEnumerable<(bool, string)> MacSwap(string tmp)
     {
         var dir = Path.Combine(tmp, "macswap");
-        var target = Path.Combine(dir, "Applications", "Nota.app");
-        var staged = Path.Combine(dir, "updates", "Nota-1.3.0.app");
+        var target = Path.Combine(dir, "Applications", "Agent DAW.app");
+        var staged = Path.Combine(dir, "updates", "Agent-DAW-1.3.0.app");
         Directory.CreateDirectory(target);
         Directory.CreateDirectory(staged);
         File.WriteAllText(Path.Combine(target, "version"), "old");
@@ -206,18 +206,18 @@ internal static class AppUpdaterTests
     private static IEnumerable<(bool, string)> MacFlow(string tmp)
     {
         var dir = Path.Combine(tmp, "mac");
-        var installed = Path.Combine(dir, "Applications", "Nota.app");
+        var installed = Path.Combine(dir, "Applications", "Agent DAW.app");
         Directory.CreateDirectory(Path.Combine(installed, "Contents", "MacOS"));
         var src = Path.Combine(dir, "dmgsrc");
-        Directory.CreateDirectory(Path.Combine(src, "Nota.app", "Contents", "MacOS"));
-        File.WriteAllText(Path.Combine(src, "Nota.app", "Contents", "Info.plist"), """
+        Directory.CreateDirectory(Path.Combine(src, "Agent DAW.app", "Contents", "MacOS"));
+        File.WriteAllText(Path.Combine(src, "Agent DAW.app", "Contents", "Info.plist"), """
             <?xml version="1.0" encoding="UTF-8"?>
             <plist version="1.0"><dict>
               <key>CFBundleShortVersionString</key> <string>1.3.0</string>
             </dict></plist>
             """);
-        File.WriteAllText(Path.Combine(src, "Nota.app", "Contents", "MacOS", "Nota.App"), "new binary");
-        var dmg = Path.Combine(dir, "Nota-1.3.0-arm64.dmg");
+        File.WriteAllText(Path.Combine(src, "Agent DAW.app", "Contents", "MacOS", "Nota.App"), "new binary");
+        var dmg = Path.Combine(dir, "Agent-DAW-1.3.0-arm64.dmg");
         var made = Process.Start(new ProcessStartInfo("hdiutil", ["create", "-quiet", "-volname", "Nota", "-srcfolder", src, "-format", "UDZO", dmg])
                                  { RedirectStandardOutput = true, RedirectStandardError = true })!;
         made.WaitForExit();
@@ -227,8 +227,8 @@ internal static class AppUpdaterTests
         var bytes = File.ReadAllBytes(dmg);
         var api = Path.Combine(dir, "latest.json");
         File.WriteAllText(api, ReleaseJson("v1.3.0", [
-            ("Nota-1.3.0-arm64.dmg", dmg, bytes.Length, "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes))),
-            ("Nota-1.3.0-x86_64.dmg", dmg, bytes.Length, null)]));
+            ("Agent-DAW-1.3.0-arm64.dmg", dmg, bytes.Length, "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes))),
+            ("Agent-DAW-1.3.0-x86_64.dmg", dmg, bytes.Length, null)]));
         var updates = Path.Combine(dir, "updates");
         var updater = new AppUpdater("1.2.0", api, updates, OSPlatform.OSX, Architecture.Arm64, Path.Combine(installed, "Contents", "MacOS", "Nota.App"), null);
         var release = updater.CheckAsync().GetAwaiter().GetResult();
@@ -236,11 +236,11 @@ internal static class AppUpdaterTests
         if (release is null) yield break;
 
         updater.DownloadAsync(release).GetAwaiter().GetResult();
-        var staged = Path.Combine(updates, "Nota-1.3.0.app");
+        var staged = Path.Combine(updates, "Agent-DAW-1.3.0.app");
         yield return (updater.PendingVersion == "1.3.0"
                       && File.ReadAllText(Path.Combine(staged, "Contents", "MacOS", "Nota.App")) == "new binary"
                       && !Directory.EnumerateFiles(updates, "*.dmg").Any(),
-            "the .dmg is mounted, its Nota.app copied out and the image deleted");
+            "the .dmg is mounted, its Agent DAW.app copied out and the image deleted");
 
         var wrong = new AppUpdater("1.2.0", api, updates, OSPlatform.OSX, Architecture.Arm64, Path.Combine(installed, "Contents", "MacOS", "Nota.App"), null);
         yield return (Throws(() => wrong.DownloadAsync(release with { Version = "1.4.0" })) is StoreException,

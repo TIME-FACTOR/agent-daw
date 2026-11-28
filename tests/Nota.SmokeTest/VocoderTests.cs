@@ -144,8 +144,8 @@ internal static class VocoderTests
         {
             var (e, voice, car, di) = Rig(carrierTrack: true);
             using var _ = e;
-            yield return (di >= 0 && e.DeviceName(voice, di) == "Nota Vocoder" && e.TrackDeviceBuiltinKind(voice, di) == Kind,
-                $"Nota Vocoder adds as builtin kind 26 ('{e.DeviceName(voice, di)}')");
+            yield return (di >= 0 && e.DeviceName(voice, di) == "Vocoder" && e.TrackDeviceBuiltinKind(voice, di) == Kind,
+                $"Vocoder adds as builtin kind 26 ('{e.DeviceName(voice, di)}')");
             int pc = e.DeviceParamCount(voice, di);
             var names = Enumerable.Range(0, pc).Select(i => e.DeviceParamName(voice, di, i)).ToArray();
             yield return (pc == 16 && names.Take(15).SequenceEqual(Names) && names[15] == "View", $"15 params in the contract order, then View (the card size, #531) ({string.Join(",", names)})");
@@ -415,7 +415,7 @@ internal static class VocoderTests
             double baseMs = Cost(-1, false);
             double chamber = Cost(20, false) - baseMs;
             double voc = Cost(Kind, true) - baseMs;
-            yield return (voc <= Math.Max(chamber, 1.0) * 1.1, $"32-band vocoder costs ≤ Nota Chamber ({voc:0.0} ms vs {chamber:0.0} ms per 3 s)");
+            yield return (voc <= Math.Max(chamber, 1.0) * 1.1, $"32-band vocoder costs ≤ Chamber ({voc:0.0} ms vs {chamber:0.0} ms per 3 s)");
         }
     }
 }

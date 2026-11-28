@@ -52,6 +52,7 @@
     <Compile Include="..\..\src\managed\Nota.App\Assistant\MarkdownPipeline.cs" Link="MarkdownPipeline.cs" />
     <!-- Which language of the manual the app opens (nota#539; no Avalonia inside). -->
     <Compile Include="..\..\src\managed\Nota.App\ManualLanguage.cs" Link="ManualLanguage.cs" />
+    <Compile Include="..\..\src\managed\Nota.App\ManualPages.cs" Link="ManualPages.cs" />
     <!-- Typed value entry's parser / read-out search (no Avalonia inside). -->
     <Compile Include="..\..\src\managed\Nota.App\Controls\ValueText.cs" Link="ValueText.cs" />
     <!-- Clip editor position / tempo / ruler math (specs/036; no Avalonia inside). -->

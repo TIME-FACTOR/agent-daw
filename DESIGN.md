@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms. -->
 
-# Nota design guideline
+# Agent DAW design guideline
 
-This file sets out how every part of Nota is drawn, so new screens and devices match the
+This file sets out how every part of Agent DAW is drawn, so new screens and devices match the
 rest of the app. It is the rule set the app is held to: the principles, every colour,
 size and corner, how each control and card looks, the tests that enforce some of it, the
 few accepted exceptions, and what is known to be out of step.
 
-The look comes from the **Nota style guide** agreed with the owner in October 2026
+The look comes from the **Agent DAW style guide** agreed with the owner in October 2026
 (`specs/038-style-guide/`: the requirements in `spec.md`, decisions in `research.md`). It
 redraws the app without moving or removing a control. In short: a flat grey shell so the
 track colours carry the content, depth only inside device cards, orange in three clearly
@@ -24,7 +24,7 @@ few places that still fall short, and § Enforced by tests says what a test hold
 Colour is a **theme** (§ Colour themes). Layout, type, shapes and where orange goes are the
 same in every theme; only the values change. Four themes are built in: **Studio Dark**
 (the default), **Studio Light**, and **Ember Graphite** / **Ember Paper**, the warm browns
-and brass of Nota's earlier look on the same structure.
+and brass of Agent DAW's earlier look on the same structure.
 
 **[→ Open `DESIGN.html`](DESIGN.html)** for the visual reference: every colour, the
 controls and cards drawn live from the theme files, with a theme switch.
@@ -98,12 +98,12 @@ which element carries orange. A user theme may also change the typeface and corn
 |---|---|---|
 | Studio Dark | dark | The § Colour tables |
 | Studio Light | light | The § Colour tables |
-| Ember Graphite | dark | Nota 0.52.1's dark palette by token name. Tokens added since take the role's value worked out from Ember's own grounds (seam = Ember's gutter, rule = its strong border, mute = its amber, solo = its steel blue…); the style guide's brushes take the guide's Ember starting values, kept by the step each colour has from Ember's backgrounds |
+| Ember Graphite | dark | Agent DAW 0.52.1's dark palette by token name. Tokens added since take the role's value worked out from Ember's own grounds (seam = Ember's gutter, rule = its strong border, mute = its amber, solo = its steel blue…); the style guide's brushes take the guide's Ember starting values, kept by the step each colour has from Ember's backgrounds |
 | Ember Paper | light | The same, from 0.52.1's light palette |
 
 **Appearance.** Preferences → Appearance picks a mode (**Dark**, **Light** or **Follow
 system**, a dark-mode and a light-mode theme switched with the OS), then a theme of that
-kind, each shown as a miniature Nota window in its own colours; every change is live. Old
+kind, each shown as a miniature Agent DAW window in its own colours; every change is live. Old
 settings carry over: Dark → Studio Dark, Light → Studio Light, System → follow system with
 the two Studio themes. An unknown or wrong-kind id falls back to the Studio theme of the
 kind needed (`Nota.Application.Appearance`).
@@ -117,7 +117,7 @@ washes (`AccentDim`, `AccentEdge`, `AccentMute`, `AccentSubtle`, `BorderBrass`) 
 theme's lightness — and moves the accent's lightness by the smallest step that passes the
 bar when it would fail. Orange is the theme file itself. A custom colour that no lightness
 within reach makes readable, a grey, or one that sits on a state colour is refused, never
-worn. The accented theme is what the palette, Fluent's ramp, the theme cards and Nota
+worn. The accented theme is what the palette, Fluent's ramp, the theme cards and Agent DAW
 Remote get. Where the accent goes does not change.
 
 **Adding a theme.** Add `Theme/Themes/<id>.json` with every token and append its id to
@@ -615,7 +615,7 @@ files are JSON and never go through it.
 - **Every label is sentence case**: menu items, command titles, palette headings, window
   titles, tooltips, section heads, buttons, tags: "Save as…", "Live freeze", "Export
   audio", "Recent", "Suggested · Arrangement", "Wavetable synth". Capitals stay only on
-  acronyms and units (`NotaText.Fixed`), product and device names ("Nota Aurora"), the
+  acronyms and units (`NotaText.Fixed`), product and device names ("Aurora"), the
   view names (Arrangement, Session, Modular, Mixer: "Back to Arrangement", "Show Mixer")
   and other proper nouns (Finder), and a Settings page named after "Settings: "
   ("Settings: Audio"). Data keeps its own case: preset names, engine parameter names,
@@ -1023,7 +1023,7 @@ field sits in a groove and a preset menu is raised.
   (`SurfaceRaised`; a tooltip `TooltipBg`), corner 7 (a tooltip 5), a 1 px seam ring,
   padding 4, at least 200 wide. **No blurred shadow:** Avalonia draws each popup in a
   window of its own, sized to its content, so a blur would be clipped at the popup's edge.
-- **Menu items** (the Nota `MenuItem` theme in `NotaTheme.axaml`, spec 034) are 24 tall,
+- **Menu items** (the Agent DAW `MenuItem` theme in `NotaTheme.axaml`, spec 034) are 24 tall,
   corner 6, in fixed columns that line up across a menu: icon (14, ink 3, never a tinted
   icon) · label · value · shortcut · caret. Hover or keyboard focus is a full orange fill
   with the derived ink on every part; disabled takes ink 4 and no fill. A chosen choice is
@@ -1080,7 +1080,7 @@ the mixer can live on a second screen. The command palette is the only in-window
   or removed while it is open, and a window that grows past the screen's right edge moves
   back onto it. The height stays 460.
 - **Titles are sentence case:** "Mixer", "Export audio", "Edit tags", "What's new in
-  Nota", "Connect phone".
+  Agent DAW", "Connect phone".
 
 ## Cards
 
@@ -1090,7 +1090,7 @@ colour comes from the tracks.
 ### The window
 
 ```
-┌ title 32 · "Nota", centred, on BgApp ──────────────────────────────────┐
+┌ title 32 · "Agent DAW", centred, on BgApp ──────────────────────────────────┐
 ├ toolbar 44 · views · transport · tempo · grid · tools · MIDI Remote Master │
 ├──┬──────────┬──────────────────────────────────────────────────────────┤
 │r │ browser  │ canvas (arrangement · session · modular)                 │
@@ -1111,7 +1111,7 @@ Every region is **docked**: corner 0, no gutter, separated by 1 px seams.
 - **Left rail and browser:** the rail 40 wide on `SurfaceDeep`; the browser on `Panel`,
   rows 30 and one line (a colour dot or bar, the name, metadata in ink 3 on the right);
   hover the well, selected the well with a 2 px orange tick. A built-in device's row shows
-  its short name ("Aurora", not "Nota Aurora"; search still matches the full name). The
+  its short name ("Aurora", not "Aurora"; search still matches the full name). The
   Instruments, Audio effects and MIDI effects tabs carry a row of category chips between
   the search row and the Favorites / tags row (`DeviceCategories.cs`); one chip is picked
   per tab and narrows the list; `Other` comes last and appears only when an unrecognised
@@ -1320,7 +1320,7 @@ geometry, and no icon is a typed character (`RunIcons`).
 ## Devices
 
 All 50 devices in 0.56.1 (16 instruments, 25 audio effects, 6 MIDI effects, 3 racks), and
-Nota Vocoder added since, **keep their 0.57 layouts and sizes**: the same sections in the
+Vocoder added since, **keep their 0.57 layouts and sizes**: the same sections in the
 same places, the same widths (since #531 without the status line under the body or the
 side column of upright faders and meters; the racks keep their status line). The style guide
 changes the elements inside them, not where they sit. (A full redraw of every card was
@@ -1381,7 +1381,7 @@ What the guide changes inside a card:
 - **The chain** sits tight in the Devices panel: a 6 px inset all round and 6 px between
   cards (`DeviceChainView.ChainInset`, room for the selection ring), and the panel opens at
   exactly the cards' height (seam + 32 px toolbar + insets + 260).
-- **The XL panel** (specs/085): a device that opts in (Nota EQ-8, Dynamic EQ-8, Lens, Auto Filter) shows
+- **The XL panel** (specs/085): a device that opts in (EQ-8, Dynamic EQ-8, Lens, Auto Filter) shows
   `S / L / XL` in its header. XL moves its whole editor into a panel above the chain. The panel
   uses the same shell, as wide as the Devices panel, 460 tall by default (at least 180 in a short window, then the Devices area scrolls).
   While it is open the Devices panel keeps its splitter: a drag resizes the XL panel only, and the height is a preference.
@@ -1402,7 +1402,7 @@ What the guide changes inside a card:
 
 ### Card layout: graph, tabs and output
 
-How an L card with a graph lays out its controls (#531; Nota Auto Filter is the reference,
+How an L card with a graph lays out its controls (#531; Auto Filter is the reference,
 `AutoFilterDeviceBody`). New cards start here; an existing card moves to it as its own
 change, one card at a time, not as part of a style pass (§ Devices, Don't).
 
@@ -1469,13 +1469,13 @@ tab of its own.
 - A device with only a mix control shows Dry/wet alone, centred. A device with no dry/wet
   (an instrument) keeps its single Volume knob as its output. A device with no dry/wet whose
   few main knobs every view needs (a limiter: Gain · Ceiling · Release) puts them there, its
-  main knob 44 in the middle (Nota Ceiling).
+  main knob 44 in the middle (Ceiling).
 
 **Don't:** give the right panel its own tab row · put the same switch on two tabs · put
 output controls in a tab · place knobs on both sides of a graph · shrink the graph for knobs
 it doesn't draw.
 
-## Nota Remote
+## Agent DAW Remote
 
 The phone page (`src/web/remote`, specs 014 and 090) follows this guide at phone sizes.
 Its corners are the corner scale as custom properties (`--r-card` 9 … `--r-fine` 2, docked
@@ -1484,12 +1484,12 @@ root; no monospace); numbers go through `lib/fmt.ts` (U+2212, thin space, fixed 
 A skin's typeface and radii reach it with the theme (`font` and `r` per theme in the
 `theme` message, resolved by `SkinGeometry`); a typeface the phone lacks falls back to Geist.
 
-It holds no colour value: Nota sends the theme it wears and the user's dark-mode and
+It holds no colour value: Agent DAW sends the theme it wears and the user's dark-mode and
 light-mode picks with all their tokens (the `theme` message), and the page sets each token
 as a custom property named after it (`BgApp` → `--bg-app`, `SurfaceRaised` →
 `--surface-raised`) plus the derived inks `--ink-on-accent` / `-mute` / `-solo` /
-`-record` / `-success` (`NotaPalette.ReadableInkOn`'s pair, which Nota sends). **Follow
-Nota** wears Nota's theme, **Follow phone** a pick by the phone's own scheme. Before Nota
+`-record` / `-success` (`NotaPalette.ReadableInkOn`'s pair, which Agent DAW sends). **Follow
+Agent DAW** wears Agent DAW's theme, **Follow phone** a pick by the phone's own scheme. Before Agent DAW
 answers, the page wears the last theme it stored (a head script paints it before the app
 loads), or the Studio Dark fallback that `theme-plugin.ts` builds from the theme files at
 `npm run build`. Elevation is built the same way: `--bevel` (`ShadowBevel`), `--sunken`
@@ -1504,7 +1504,7 @@ is on, a chosen row. **Values** on Macros and XY carry the playing track's colou
 has no device card to hold orange values); the mixer is grey, a fader under a finger
 borrows the soft tint and an orange line. A Session cell draws its clip's name, length and
 content (notes or peaks, the `clips` message) like the desktop slot. Its icons are inline SVG with the shared stroke, since
-`Glyph` is native. `npm run mock` serves the built page against a stand-in Nota with a
+`Glyph` is native. `npm run mock` serves the built page against a stand-in Agent DAW with a
 demo project and the real theme messages, for screenshots without the desktop app.
 
 ## Enforced by tests
@@ -1532,7 +1532,7 @@ drift).
 | `RunIcons` | No path geometry outside `Controls/Glyph.cs`: no `Geometry.Parse` / `StreamGeometry.Parse` / `PathGeometry.Parse`, no axaml `Data="M…"`, no SVG path string (`IconAllowList.txt`, a per-file count) |
 | `RunMenus` | Menu icons through `MenuKit.Icon`, destructive items through `MenuKit.Danger`, no Color / Track height submenus (`MenuAllowList.txt`) |
 | `RunBrowser` | Every built-in device sits in exactly one category of its own tab (`DeviceCategories.cs`); no stale or empty category; names in sentence case; 16 / 27 / 6 devices shelved |
-| `RunRemote` | Nota Remote's page: no colour literal in its sources or `index.html`; the first-paint fallback built from the theme files; no letter-spacing, `uppercase`, `.toUpperCase()` or `.caps`; every radius `var(--r-*)`, 0 or 50 %; no monospace (`Geist Mono`, `monospace`, `.mono`, a Mono font file); `--picked-ink` defined for dark and light themes; every custom property it reads is a theme token or one it defines |
+| `RunRemote` | Agent DAW Remote's page: no colour literal in its sources or `index.html`; the first-paint fallback built from the theme files; no letter-spacing, `uppercase`, `.toUpperCase()` or `.caps`; every radius `var(--r-*)`, 0 or 50 %; no monospace (`Geist Mono`, `monospace`, `.mono`, a Mono font file); `--picked-ink` defined for dark and light themes; every custom property it reads is a theme token or one it defines |
 
 Not enforced by a test yet: the type scale, the sizes in § Shapes, the device layouts in
 § Devices, where orange may appear, the absence of depth in the shell, the
@@ -1556,7 +1556,7 @@ Places where a screen's needs override a general rule, kept on purpose:
   hovered item counts as live (§ Menus).
 - **Menu popups without a blur**, a seam ring only (§ Menus).
 - **Play turns green in Session** (`tp-play.session`) while clips run.
-- **Primary actions by weight, not colour**: Nota has no solid-orange action button.
+- **Primary actions by weight, not colour**: Agent DAW has no solid-orange action button.
 - **No in-window menubar row.** macOS uses the system menu; Windows / Linux keep the native
   menu bar. The title bar is 32.
 - **Nine track colours**, so stored track indices keep their meaning; only the order new
@@ -1577,9 +1577,9 @@ Places where a screen's needs override a general rule, kept on purpose:
 - **Compact mixer meters are 18 px a channel**, 3 apart, against the 11 / 5 meter rule
   (specs/070, #386): the wide meter is what keeps a 72 px compact strip readable, and it is
   also the strip's fader. Zones, the hold mark and the −60…+6 scale are unchanged.
-- **Nota Remote draws Macros and XY values in the track's colour**, not orange lines
+- **Agent DAW Remote draws Macros and XY values in the track's colour**, not orange lines
   (specs/090): outside a device card the phone has no other place for them, and the track
-  colour ties the control to the track it plays (§ Nota Remote).
+  colour ties the control to the track it plays (§ Agent DAW Remote).
 
 - **The accent picker's spectrum** (Settings → Appearance → Accent → Custom, specs/084) is
   the one rainbow in the app: a saturation/brightness area and a hue strip, drawn as bitmaps
@@ -1597,7 +1597,7 @@ True today, not yet fixed:
   files keep two tokens: `Panel` `#26282C` and `SurfaceCard` `#2B2D31` in Studio Dark (the
   same `#E4E5E7` in Studio Light); this file uses `SurfaceCard` for cards.
 - **The guide's EQ-8 sizes were stale** ("690", graph "592 × 156"); EQ-8 is 720 wide, 580
-  folded, graph 470 × 169. The guide is to be corrected, and it has no picture of Nota
+  folded, graph 470 × 169. The guide is to be corrected, and it has no picture of Agent DAW
   Vocoder yet.
 - **Ember-era token names.** Several tokens hold the same value as a Studio role and stay
   only so their call sites keep working: `SurfaceAbyss`, `TrackOff`, `SurfaceActive`
@@ -1613,6 +1613,6 @@ True today, not yet fixed:
   do not take typed values yet (specs/035, later PRs).
 - **Names:** presets with emotional names (Screaming Lead, VHS Fever, Gentle Master,
   Transparent Safety, Dive Bomb, Laser Zap…) and multi-word device names (Auto Filter,
-  Beat Repeat, Dynamic EQ-8, EQ-3, the "Nota " prefix, dropped only from browser rows and
+  Beat Repeat, Dynamic EQ-8, EQ-3, the "Agent DAW " prefix, dropped only from browser rows and
   compact card headers) remain; renaming touches MCP names, the browser and saved
   projects.

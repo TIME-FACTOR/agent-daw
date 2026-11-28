@@ -17,6 +17,7 @@
 #include "CommandQueue.h"
 #include "engine/AudioThreadPool.h"
 #include "engine/CaptureRing.h"
+#include "engine/OutputTap.h"
 #include "engine/SnapshotHistory.h"
 #include "EngineTypes.h" // queue payloads, undo model, control events (from this header)
 #include "Graph.h"
@@ -200,6 +201,8 @@ class Engine {
 
     // --- DSP load (Phase 11): RT render time / block budget, smoothed 0..1 ---
     float cpuLoad() const { return cpuLoad_.load(std::memory_order_relaxed); }
+    // The rendered master mix for a host program (OutputTap.h). Live device path only; never fed by an offline bounce.
+    OutputTap& outputTap() { return outputTap_; }
     // Parallel render threads (the audio thread helps too): n < 0 = default, 0 = none.
     // Device stopped only (message thread); false while it runs.
     bool setRenderThreads(int n);
@@ -742,6 +745,13 @@ class Engine {
     // is a palette slot (-1 = auto). clipName/trackName write into out (up to cap-1 chars
     // + NUL) and return the full length.
     bool setClipName(int32_t trackId, int32_t clipIndex, const std::string& name);
+    // Stable identities (Uid.h). Hex is 32 chars; the getters return the length written (0 =
+    // unknown track/clip). The setters restore a saved id on load: no undo entry, and an id
+    // already held by another object is re-minted on the next publish (first occurrence wins).
+    int32_t trackUid(int32_t trackId, char* out, int32_t cap) const;
+    bool setTrackUid(int32_t trackId, const Uid& uid);
+    int32_t clipUid(int32_t trackId, int32_t clipIndex, char* out, int32_t cap) const;
+    bool setClipUid(int32_t trackId, int32_t clipIndex, const Uid& uid);
     int32_t clipName(int32_t trackId, int32_t clipIndex, char* out, int32_t cap) const;
     bool setTrackName(int32_t trackId, const std::string& name);
     int32_t trackName(int32_t trackId, char* out, int32_t cap) const;
@@ -1721,6 +1731,7 @@ class Engine {
     // before (undo, redo, a take retry) that a render may still be reading, so a track whose
     // take-join fades must change is cloned rather than written in place.
     void publishRaw(std::shared_ptr<Graph> g, bool restored = false);
+    void settleUids(Graph& g); // stable ids for tracks and clips (Uid.h)
     // Releases the clip notes an edit took away while they sounded (#649); see Engine.cpp.
     void releaseVanishedClipNotes(const Graph& before, const Graph& after);
     void configureClipWarp(AudioClip& c, double spb, double devSR); // build the clip's warp cache (unless deferred)
@@ -2053,6 +2064,7 @@ class Engine {
     std::atomic<bool> recording_{false};
     std::atomic<int32_t> xruns_{0};    // device dropouts since launch (M7-8)
     std::atomic<float> cpuLoad_{0.0f}; // smoothed RT DSP load 0..1 (Phase 11)
+    OutputTap outputTap_;              // wait-free master tap (AGENT DAW spike S2)
     // Set by start() before the device opens, cleared (release) once every node is re-prepared
     // at the negotiated rate: while set, render() outputs silence and never touches the graph.
     std::atomic<bool> renderSuspended_{false};

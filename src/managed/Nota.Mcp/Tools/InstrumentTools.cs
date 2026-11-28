@@ -18,11 +18,11 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
     // and Nota Bass (7) folded into Volt (specs/026): not listed, still accepted by add_instrument_track.
     private static readonly (int Kind, string Name)[] Kinds =
     {
-        (1, "Nota Sampler"), (2, "Nota Physical"), (3, "Instrument Rack"),
-        (4, "Drum Rack"), (5, "Nota Aurora"), (6, "Nota Volt"),
-        (8, "Nota Pendulum"), (9, "Nota Operator"), (10, "Nota Grain"), (11, "Nota Flux"),
-        (12, "Nota Rhythm"), (13, "Nota Monolith"), (14, "Nota Pentad"), (15, "Nota Consort"),
-        (16, "Nota Keys"), (17, "Nota Mosaic"), (18, "Nota Twin"),
+        (1, "Sampler"), (2, "Physical"), (3, "Instrument Rack"),
+        (4, "Drum Rack"), (5, "Aurora"), (6, "Volt"),
+        (8, "Pendulum"), (9, "Operator"), (10, "Grain"), (11, "Flux"),
+        (12, "Rhythm"), (13, "Monolith"), (14, "Pentad"), (15, "Consort"),
+        (16, "Keys"), (17, "Mosaic"), (18, "Twin"),
     };
 
     public sealed record InstrumentKind(int Kind, string Name);
@@ -35,7 +35,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
     public Task<bool> SetTrackInstrument([Description("Instrument track id")] int trackId, [Description("Instrument kind id from list_instrument_kinds")] int kind) => Mutate(() =>
     {
         if (!E.SetTrackBuiltinInstrument(trackId, kind))
-            throw new InvalidOperationException($"Track {trackId} isn't an instrument track, or kind {kind} isn't a built-in instrument.");
+            throw ToolGuards.State($"Track {trackId} isn't an instrument track, or kind {kind} isn't a built-in instrument.");
         return true;
     });
 
@@ -91,7 +91,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
         int Res1Audible, int Res2Audible, PhysicalPartial[] Res1, PhysicalPartial[] Res2);
 
     [McpServerTool(Name = "read_physical"), Description(
-        "Read a Nota Physical track (built-in instrument kind 2 — modal percussion: a mallet and/or filtered noise burst "
+        "Read a Physical track (built-in instrument kind 2 — modal percussion: a mallet and/or filtered noise burst "
         + "strikes one or two tuned resonator banks). Returns a one-line summary of the patch, a guide to what each 0..1 "
         + "parameter value means (ids for set_instrument_param_by_id), the sounding voices (8 in Poly, 1 in Mono), the last "
         + "struck fundamental (Hz, 0 = none yet), the output peak (dBFS, ~300 ms hold; -120 = silence) and both resonators' "
@@ -144,7 +144,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
         PendulumBall[] Balls, PendulumStep[] BarNotes);
 
     [McpServerTool(Name = "read_pendulum"), Description(
-        "Read a Nota Pendulum track (built-in instrument kind 8 — generative keys: hold a chord and 2-6 balls swing across it; "
+        "Read a Pendulum track (built-in instrument kind 8 — generative keys: hold a chord and 2-6 balls swing across it; "
         + "x = pitch, so each chord degree a ball crosses plays that note, weaving an arpeggio). Returns a one-line summary of the "
         + "patch, a guide to what each 0..1 parameter value means (ids for set_instrument_param_by_id, or use set_pendulum), the "
         + "sounding voices, the held chord (low to high), the last generated note, where the bar is (0..1) and the live balls exactly "
@@ -180,7 +180,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
     });
 
     [McpServerTool(Name = "set_pendulum"), Description(
-        "Shape a Nota Pendulum track (kind 8) in musical terms; every argument is optional and only the given ones change. "
+        "Shape a Pendulum track (kind 8) in musical terms; every argument is optional and only the given ones change. "
         + "balls 2..6; ratePercent -100..100 (0 stops, negative reverses); sync true = a swing takes a note division (division "
         + "\"1/1\", \"1/2\", \"1/4\", \"1/8\", \"1/16\"), false = freeSeconds 0.1..4 per swing; motion Linear | Pendulum | Ease | Bounce; "
         + "quantize Off | 1/16 | 1/8; sort up | down; spreadPercent 0..100 (the balls drift apart); hold / firstNote on/off; "
@@ -191,7 +191,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
         double? freeSeconds = null, string? motion = null, string? quantize = null, string? sort = null, double? spreadPercent = null,
         bool? hold = null, bool? firstNote = null, string? wave = null, string? scale = null, bool? restart = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != PendulumModel.Kind) return $"error: track {trackId} is not a Nota Pendulum";
+        if (E.TrackInstrumentKind(trackId) != PendulumModel.Kind) return $"error: track {trackId} is not a Pendulum";
         int pc = E.PluginParamCount(trackId, -1);
         var ids = new Dictionary<string, int>();
         for (int i = 0; i < pc; i++) ids[E.PluginParamId(trackId, -1, i)] = i;
@@ -246,7 +246,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
         int HeldNotes, int PedalHeld, bool PedalDown, string LastNote, double OutputPeakDb, double BarkDb, double[] HarmonicsDb);
 
     [McpServerTool(Name = "read_keys"), Description(
-        "Read a Nota Keys track (built-in instrument kind 16 — a modelled electric piano: Tine, Suitcase, Reed or Clav; a hammer "
+        "Read a Keys track (built-in instrument kind 16 — a modelled electric piano: Tine, Suitcase, Reed or Clav; a hammer "
         + "strikes a tine / reed / string whose motion passes a PICKUP transfer curve, then preamp → tremolo → phaser → chorus → "
         + "cabinet). Returns a one-line summary, a guide to every 0..1 parameter (ids for set_instrument_param_by_id, or use "
         + "set_keys), the voices sounding / the voice limit, how many are held by keys and by the sustain pedal, whether the pedal "
@@ -275,7 +275,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
     });
 
     [McpServerTool(Name = "set_keys"), Description(
-        "Shape a Nota Keys track (kind 16) in musical terms; every argument is optional and only the given ones change. "
+        "Shape a Keys track (kind 16) in musical terms; every argument is optional and only the given ones change. "
         + "model Tine | Suitcase | Reed | Clav (also resets the pickup and cabinet that model is voiced with unless you pass them); "
         + "hardnessPercent / velocityHardnessPercent 0..100; decayPercent 25..400 (100 = the model's natural ring); "
         + "brightPercent / bodyPercent 0..100 (50 = natural); symmetryPercent -100..100 (0 = centred; off-centre adds even "
@@ -292,7 +292,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
         double? tremoloDepthPercent = null, bool? phaser = null, double? phaserRateHz = null, double? chorusMixPercent = null,
         string? cabinet = null, double? volumeDb = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != KeysModel.Kind) return $"error: track {trackId} is not a Nota Keys";
+        if (E.TrackInstrumentKind(trackId) != KeysModel.Kind) return $"error: track {trackId} is not a Keys";
         int pc = E.PluginParamCount(trackId, -1);
         var ids = new Dictionary<string, int>();
         for (int i = 0; i < pc; i++) ids[E.PluginParamId(trackId, -1, i)] = i;

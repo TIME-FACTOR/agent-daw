@@ -447,7 +447,7 @@ public sealed partial class ProjectHistory : IProjectHistory
         }
         if (doc is null) throw new ProjectHistoryException("The version history of this project is damaged.");
         if (doc.HistoryFormat > HistoryFormat)
-            throw new ProjectHistoryException("This project's version history was written by a newer Nota. Update Nota to use it.");
+            throw new ProjectHistoryException("This project's version history was written by a newer Agent DAW. Update Agent DAW to use it.");
         return doc;
     }
 

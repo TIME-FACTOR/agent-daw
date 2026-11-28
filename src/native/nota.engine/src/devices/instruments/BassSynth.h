@@ -109,7 +109,7 @@ class BassSynth final : public Instrument {
     BassSynth();
 
     int32_t kind() const override { return 7; }
-    const char* displayName() const override { return "Nota Bass"; }
+    const char* displayName() const override { return "Bass"; }
 
     // The mod wheel (CC1) moves the Mod Wheel control, as a learned knob would (specs/020).
     void controller(int32_t ctl, float value) override;

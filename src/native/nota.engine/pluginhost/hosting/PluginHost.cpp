@@ -35,7 +35,7 @@ namespace {
 class SpikeWindow : public juce::DocumentWindow {
   public:
     SpikeWindow()
-        : juce::DocumentWindow("Nota — JUCE spike", juce::Colours::darkgrey, juce::DocumentWindow::allButtons) {
+        : juce::DocumentWindow("Agent DAW — JUCE spike", juce::Colours::darkgrey, juce::DocumentWindow::allButtons) {
         auto* label = new juce::Label({}, "JUCE window alive alongside Avalonia.\n"
                                           "M3-0 run-loop spike OK.");
         label->setJustificationType(juce::Justification::centred);

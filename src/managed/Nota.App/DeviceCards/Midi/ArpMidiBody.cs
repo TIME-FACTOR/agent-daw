@@ -102,7 +102,7 @@ internal sealed class ArpMidiBody : IMidiDeviceBody
     public Control Build(DeviceCardContext ctx, int index)
     {
         var engine = ctx.Engine; int track = ctx.TrackId, mi = index;
-        if (engine.MidiEffectParamCount(track, mi) <= PView) return new TextBlock { Text = "Nota Arp", Margin = new Thickness(8) };
+        if (engine.MidiEffectParamCount(track, mi) <= PView) return new TextBlock { Text = "Arp", Margin = new Thickness(8) };
         float G(int p) => engine.MidiEffectGetParam(track, mi, p);
         int GI(int p) => (int)Math.Round(G(p));
         void S(int p, double v) => engine.MidiEffectSetParam(track, mi, p, (float)v);

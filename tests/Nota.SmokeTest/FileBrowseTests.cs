@@ -83,7 +83,7 @@ internal static class FileBrowseTests
             var xw = rows.Single(r => r.Name == "x.wav");
             yield return (notes.Kind == BrowserItemKind.OtherFile && notes.Size == 1 && xw.Kind == BrowserItemKind.Sample && xw.Size == new FileInfo(wav).Length
                           && rows.Where(r => r.Kind == BrowserItemKind.Folder).All(r => r.Size is null),
-                "browse: a file Nota can't add is marked as such; files carry their size, folders none");
+                "browse: a file Agent DAW can't add is marked as such; files carry their size, folders none");
             yield return (BrowserViewModel.ListBrowse(c).State == BrowseListState.Empty
                           && BrowserViewModel.ListBrowse(Path.Combine(dir, "nope")).State == BrowseListState.Unreadable,
                 "browse: an empty folder and a missing one say so");

@@ -157,7 +157,7 @@ class Forge : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Forge"; }
+    const char* displayName() const override { return "Forge"; }
     int32_t builtinKind() const override { return 17; }
     int32_t latencySamples() const override { return os_.latencySamples(); }
 

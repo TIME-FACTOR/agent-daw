@@ -842,21 +842,21 @@ internal sealed partial class RackCardView
             };
             f.Items.Add(mi);
         }
-        Add("Nota Sampler", 1);
+        Add("Sampler", 1);
         f.Items.Add(new Separator());
-        Add("Nota Volt", 6);
-        Add("Nota Physical", 2);
-        Add("Nota Aurora", 5);
-        Add("Nota Pendulum", 8);
-        Add("Nota Operator", 9);
-        Add("Nota Grain", 10);
-        Add("Nota Flux", 11);
-        Add("Nota Monolith", 13);
-        Add("Nota Pentad", 14);
-        Add("Nota Consort", 15);
-        Add("Nota Keys", 16);
-        Add("Nota Mosaic", 17);
-        Add("Nota Twin", 18);
+        Add("Volt", 6);
+        Add("Physical", 2);
+        Add("Aurora", 5);
+        Add("Pendulum", 8);
+        Add("Operator", 9);
+        Add("Grain", 10);
+        Add("Flux", 11);
+        Add("Monolith", 13);
+        Add("Pentad", 14);
+        Add("Consort", 15);
+        Add("Keys", 16);
+        Add("Mosaic", 17);
+        Add("Twin", 18);
         f.ShowAt(anchor, showAtPointer: true);
     }
 

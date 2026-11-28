@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Agent DAW manual from the Assistant's manual index.
+
+assets/manual/manual-index.json.gz is the user manual (English, Russian, French) cut into
+sections, committed to this AGPL repository by its author and embedded in the app for the
+Assistant panel. This script:
+
+  1. rebrands its text (titles, headings, section Markdown) for Agent DAW — ids, slugs, Show me
+     steps and anchors are left exactly as they are, so search and Show me keep working;
+  2. points its project links (releases, changelog, issues) at TIME-FACTOR/agent-daw;
+  3. writes docs/manual from it: <page>.md for English, ru/<page>.md and fr/<page>.md for the
+     translations, at the addresses the app opens (NotaDocs, the Assistant's quote links), with an
+     explicit anchor per section so the index's slugs resolve on GitHub;
+  4. fills any page the app links to that the manual lacks from FEATURES.md (manual.py).
+
+Idempotent: run it again after the index is rebuilt from upstream (scripts/build-manual-index.sh).
+usage: python3 scripts/agentdaw/manual_index.py
+"""
+import gzip
+import json
+import os
+import re
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import rebrand  # noqa: E402
+import manual  # noqa: E402
+
+INDEX = os.path.join(ROOT, "assets", "manual", "manual-index.json.gz")
+OUT = os.path.join(ROOT, "docs", "manual")
+TRANSLATIONS = ("ru", "fr")
+REPO = "https://github.com/TIME-FACTOR/agent-daw"
+URLS = [
+    ("https://github.com/nota-daw/nota/releases/latest", REPO + "/releases/latest"),
+    ("https://github.com/nota-daw/nota/releases", REPO + "/releases"),
+    ("https://github.com/nota-daw/nota/blob/main/CHANGELOG.md", REPO + "/blob/develop/CHANGELOG.md"),
+    ("https://github.com/nota-daw/nota/issues/new/choose", REPO),
+    ("https://nota-daw.github.io/nota-docs/", REPO + "/blob/develop/docs/manual/README.md"),
+]
+# File names and paths inside code spans and commands: what Agent DAW really uses.
+PATHS = [
+    ("/Applications/Nota.app", '"/Applications/Agent DAW.app"'),
+    ("Nota-Setup-<version>", "Agent-DAW-Setup-<version>"),
+    ("./Nota-<version>", "./Agent-DAW-<version>"),
+    ("Nota-<version>", "Agent-DAW-<version>"),
+    ("Nota-*.AppImage", "Agent-DAW-*.AppImage"),
+    ("Application Support/Nota/", "Application Support/Agent DAW/"),
+    ("%APPDATA%\\Nota\\", "%APPDATA%\\Agent DAW\\"),
+    ("~/Documents/Nota Projects", "~/Documents/Agent DAW Projects"),
+    ("~/Music/Nota Samples", "~/Music/Agent DAW Samples"),
+    ("~/.config/nota", "~/.config/agent-daw"),
+    ("$XDG_CONFIG_HOME/nota", "$XDG_CONFIG_HOME/agent-daw"),
+    (".notamap", ".agentdawmap"),
+]
+NOTA_BUNDLE = re.compile(r"`([^`]*?)\.nota\b([^`]*)`")
+PROTECT = re.compile(r"(`[^`]*`|https?://[^\s)>\]]+|\]\([^)]*\)|nota-manual:[^\s)]+)")
+CREDIT = {
+    "en": "Adapted from the Nota manual by Egor Khindikaynen and contributors (AGPL-3.0).",
+    "ru": "Основано на руководстве Nota (Egor Khindikaynen и соавторы, AGPL-3.0).",
+    "fr": "Adapté du manuel de Nota (Egor Khindikaynen et contributeurs, AGPL-3.0).",
+}
+HOME = {"en": "Agent DAW manual", "ru": "Руководство Agent DAW", "fr": "Manuel d'Agent DAW"}
+
+
+def brand_text(text):
+    if not text:
+        return text
+    for a, b in URLS + PATHS:
+        text = text.replace(a, b)
+    text = NOTA_BUNDLE.sub(lambda m: f"`{m.group(1)}.agentdaw{m.group(2)}`", text)
+    parts = PROTECT.split(text)
+    return "".join(p if PROTECT.fullmatch(p) else rebrand.brand(p) for p in parts)
+
+
+def rebrand_index(d):
+    for s in d["sections"]:
+        for k in ("markdown", "pageTitle", "heading"):
+            s[k] = brand_text(s.get(k))
+        for step in s.get("steps") or []:
+            step["text"] = brand_text(step.get("text"))   # Show me's words; its anchors stay as they are
+    return d
+
+
+def page_file(lang, page):
+    base = "" if lang == "en" else lang + "/"
+    return base + (page + ".md" if page else "README.md")
+
+
+def rel_link(from_file, lang, page, frag):
+    target = page_file(lang, page)
+    rel = os.path.relpath(target, os.path.dirname(from_file) or ".")
+    return rel + ("#" + frag if frag else "")
+
+
+def write_pages(d):
+    # Remove pages generated earlier (both generators mark theirs), keep hand-written ones.
+    if os.path.isdir(OUT):
+        for dirpath, _, files in os.walk(OUT):
+            for f in files:
+                p = os.path.join(dirpath, f)
+                if f.endswith(".md") and open(p, encoding="utf-8").read().startswith("<!-- Generated"):
+                    os.remove(p)
+    pages = {}
+    for s in d["sections"]:
+        pages.setdefault((s["lang"], s["page"]), []).append(s)
+    link = re.compile(r"nota-manual:([a-z]{2})/([^)#\s]*)(?:#([^)\s]*))?")
+    for (lang, page), secs in pages.items():
+        f = page_file(lang, page)
+        title = secs[0]["pageTitle"] or HOME.get(lang, "Agent DAW")
+        out = [f"<!-- Generated by scripts/agentdaw/manual_index.py from assets/manual/manual-index.json.gz. Do not edit. -->", "",
+               f"# {title}", ""]
+        for s in secs:
+            md = link.sub(lambda m: rel_link(f, m.group(1), m.group(2).rstrip("/"), m.group(3) or ""), s["markdown"] or "")
+            if s["heading"]:
+                out += [f'<a id="{s["slug"]}"></a>', "", f"## {s['heading']}", ""]
+            out += [md.strip(), ""]
+        up = rel_link(f, lang, "", "")
+        out += ["---", f"[← {HOME.get(lang, HOME['en'])}]({up}) · {CREDIT.get(lang, CREDIT['en'])}", ""]
+        path = os.path.join(OUT, f)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as h:
+            h.write("\n".join(out))
+    return pages
+
+
+def main():
+    with gzip.open(INDEX, "rb") as h:
+        d = json.loads(h.read().decode("utf-8"))
+    d = rebrand_index(d)
+    data = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    with open(INDEX, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as h:
+        h.write(data)
+    pages = write_pages(d)
+    # Pages the app links to that the manual lacks: from FEATURES.md.
+    filled = manual.fill_missing(OUT)
+    left = len(re.findall(r"\bNota\b", data.decode("utf-8")))
+    print(f"manual index rebranded ({left} 'Nota' left); docs/manual: {len(pages)} pages"
+          + (f" + {len(filled)} from FEATURES.md ({', '.join(filled)})" if filled else ""))
+
+
+if __name__ == "__main__":
+    main()

@@ -273,7 +273,7 @@ internal static class SidechainPartTests
             return g;
         }
         yield return (e.TrackPartCount(rh) == 8 && e.TrackPartName(rh, 0) == "1 Kick" && e.TrackPartName(rh, 4) == "5 Closed Hat",
-            "sc parts: Nota Rhythm lists its eight voices");
+            "sc parts: Rhythm lists its eight voices");
         yield return (e.SetDeviceSidechainKey(bass, comp, rh, 0) == 0, "sc parts: key a Compressor off Rhythm's kick voice");
         float hat = Gr(HatNote), kick = Gr(KickNote);
         yield return (hat < 0.1f && kick > 3, $"sc parts: only the kick voice ducks (hat {hat:F2} dB, kick {kick:F1} dB)");
@@ -360,7 +360,7 @@ internal static class SidechainPartTests
             $"sc parts: set_device_sidechain keys a pad; get_device_sidechain reads \"{got.SourceName}\"");
         bool threw = false;
         try { tools.SetDeviceSidechain(rig.Bass, rig.Comp, rig.Drums, sourcePart: 7).Wait(); }
-        catch (Exception x) when (x is ArgumentException or AggregateException) { threw = true; }
+        catch (Exception x) when (x is ArgumentException or AggregateException or ModelContextProtocol.McpException) { threw = true; }
         yield return (threw && e.DeviceSidechainKey(rig.Bass, rig.Comp).Part == kick, "sc parts: a part that doesn't exist is an error and keeps the key");
         tools.SetDeviceSidechain(rig.Bass, rig.Comp, rig.Drums).Wait();
         yield return (e.DeviceSidechainKey(rig.Bass, rig.Comp) == new SidechainKey(rig.Drums, -1), "sc parts: set_device_sidechain without a part keys the whole track");

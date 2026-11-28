@@ -110,7 +110,7 @@ class OperatorSynth final : public Instrument {
     OperatorSynth();
 
     int32_t kind() const override { return 9; }
-    const char* displayName() const override { return "Nota Operator"; }
+    const char* displayName() const override { return "Operator"; }
 
     // The mod wheel (CC1) moves the Mod Wheel control, as a learned knob would (specs/020).
     void controller(int32_t ctl, float value) override;

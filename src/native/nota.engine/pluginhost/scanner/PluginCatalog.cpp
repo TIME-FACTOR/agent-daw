@@ -50,7 +50,7 @@ juce::File supportDir() {
 #if JUCE_MAC
     auto dir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
                    .getChildFile("Application Support")
-                   .getChildFile("Nota");
+                   .getChildFile("Agent DAW");
     dir.createDirectory();
     return dir;
 #else

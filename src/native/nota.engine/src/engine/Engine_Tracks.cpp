@@ -1914,7 +1914,8 @@ bool Engine::moveClipBlock(const std::vector<ClipMoveReq>& moves) {
     for (size_t i = 0; i < items.size(); ++i) itemOf[{items[i].req->srcTrackId, items[i].req->clipIndex}] = i;
     std::vector<int32_t> newIndex(items.size(), -1);
 
-    for (auto& [tid, nt] : clones) {
+    for (auto& [tid0, nt] : clones) {
+        const int32_t tid = tid0; // LOCAL-BUILD-ONLY: Apple clang 15 cannot capture a structured binding
         const auto& ranges = incoming[tid];
         auto rebuild = [&](auto& clips, auto carve) {
             std::remove_reference_t<decltype(clips)> out;
@@ -3175,6 +3176,7 @@ int32_t Engine::splitClip(int32_t trackId, int32_t clipIndex, double atBeat) {
         // and envelopes come along (#467).
         MidiClip left = midiCarveLeft(src, local);
         MidiClip right = midiCarveRight(src, local);
+        left.uid = src.uid; // the left half is the same clip, shortened; the right half is new (Uid.h)
         if (midiCarriesState(src)) {
             carryMidiPiece(left, src, 0.0, local);
             carryMidiPiece(right, src, local, src.lengthBeats);
@@ -3789,6 +3791,54 @@ int32_t copyStr(const std::string& s, char* out, int32_t cap) {
     return static_cast<int32_t>(s.size());
 }
 } // namespace
+
+// The uid a clip index names: arrangement clips by index (MIDI on instrument tracks, audio on
+// the rest); a Session clip (index <= kSessionClipBase) is its slot's midi/audio member.
+static Uid* clipUidSlot(Track& t, int32_t clipIndex) {
+    if (const int32_t scene = sessionSceneOfClip(clipIndex); scene >= 0) {
+        if (scene >= static_cast<int32_t>(t.sessionSlots.size())) return nullptr;
+        auto& s = t.sessionSlots[static_cast<size_t>(scene)];
+        if (!s.hasClip) return nullptr;
+        return t.type() == TrackType::Instrument ? &s.midi.uid : &s.audio.uid;
+    }
+    if (t.type() == TrackType::Instrument) {
+        if (clipIndex < 0 || clipIndex >= static_cast<int32_t>(t.midiClips.size())) return nullptr;
+        return &t.midiClips[static_cast<size_t>(clipIndex)].uid;
+    }
+    if (clipIndex < 0 || clipIndex >= static_cast<int32_t>(t.clips.size())) return nullptr;
+    return &t.clips[static_cast<size_t>(clipIndex)].uid;
+}
+
+int32_t Engine::trackUid(int32_t trackId, char* out, int32_t cap) const {
+    auto t = findTrackAuthoring(trackId);
+    if (!t || t->uid.isNull()) return 0;
+    return copyStr(t->uid.toHex(), out, cap);
+}
+bool Engine::setTrackUid(int32_t trackId, const Uid& uid) {
+    auto old = findTrackAuthoring(trackId);
+    if (!old || uid.isNull()) return false;
+    auto nt = cloneTrack(*old);
+    nt->uid = uid;
+    republishWithTrackRaw(trackId, nt); // no undo entry: identity is not an edit
+    return true;
+}
+int32_t Engine::clipUid(int32_t trackId, int32_t clipIndex, char* out, int32_t cap) const {
+    auto t = findTrackAuthoring(trackId);
+    if (!t) return 0;
+    Uid* u = clipUidSlot(const_cast<Track&>(*t), clipIndex); // read only
+    if (!u || u->isNull()) return 0;
+    return copyStr(u->toHex(), out, cap);
+}
+bool Engine::setClipUid(int32_t trackId, int32_t clipIndex, const Uid& uid) {
+    auto old = findTrackAuthoring(trackId);
+    if (!old || uid.isNull()) return false;
+    auto nt = cloneTrack(*old);
+    Uid* u = clipUidSlot(*nt, clipIndex);
+    if (!u) return false;
+    *u = uid;
+    republishWithTrackRaw(trackId, nt);
+    return true;
+}
 
 bool Engine::setClipName(int32_t trackId, int32_t clipIndex, const std::string& name) {
     // A Session slot (SessionClip index, MIDI or audio): its name is the slot's.

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+# Modified for Agent DAW: the package, program and descriptions carry the Agent DAW name.
 {
-  description = "Nota - Modern open-source Digital Audio Workstation";
+  description = "Agent DAW - the desktop DAW by Agent One (open source, built on Nota)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -48,7 +49,7 @@
         };
 
         notaPackage = pkgs.stdenv.mkDerivation {
-          pname = "nota";
+          pname = "agent-daw";
           version = pkgs.lib.trim (builtins.readFile ./VERSION);
           src = ./.;
 
@@ -103,26 +104,26 @@
           installPhase = ''
             runHook preInstall
 
-            mkdir -p $out/bin $out/lib/nota
-            cp -r "$TMPDIR/publish/." $out/lib/nota/
+            mkdir -p $out/bin $out/lib/agent-daw
+            cp -r "$TMPDIR/publish/." $out/lib/agent-daw/
 
-            makeWrapper ${dotnetRuntime}/bin/dotnet $out/bin/nota \
-              --add-flags "$out/lib/nota/Nota.App.dll" \
-              --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath runtimeLibs}:$out/lib/nota"
+            makeWrapper ${dotnetRuntime}/bin/dotnet $out/bin/agent-daw \
+              --add-flags "$out/lib/agent-daw/Nota.App.dll" \
+              --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath runtimeLibs}:$out/lib/agent-daw"
 
             runHook postInstall
           '';
 
           meta = with pkgs.lib; {
-            description = "Open-source Digital Audio Workstation";
-            homepage = "https://github.com/nota-daw/nota";
+            description = "Agent DAW, the desktop DAW by Agent One";
+            homepage = "https://github.com/TIME-FACTOR/agent-daw";
             license = licenses.agpl3Only;
             platforms = [ "x86_64-linux" "aarch64-linux" ];
-            mainProgram = "nota";
+            mainProgram = "agent-daw";
           };
         };
 
-        runScript = pkgs.writeShellScriptBin "nota-run" ''
+        runScript = pkgs.writeShellScriptBin "agent-daw-run" ''
           set -euo pipefail
 
           if [ -f "$PWD/src/native/nota.engine/CMakeLists.txt" ]; then
@@ -134,7 +135,7 @@
             CURRENT_HASH="${self.narHash or "default"}"
 
             if [ ! -f "$SRC_STAMP" ] || [ "$(cat "$SRC_STAMP" 2>/dev/null)" != "$CURRENT_HASH" ]; then
-              echo "==> Syncing Nota source to $WORK_DIR..."
+              echo "==> Syncing Agent DAW source to $WORK_DIR..."
               mkdir -p "$CACHE_DIR"
               rm -rf "$WORK_DIR"
               mkdir -p "$WORK_DIR"
@@ -161,14 +162,14 @@
           fi
           cmake --build "$NATIVE"
 
-          echo "==> Launching Nota..."
+          echo "==> Launching Agent DAW..."
           exec ${dotnetSdk}/bin/dotnet run --project "$WORK_DIR/src/managed/Nota.App" -c Release -- "$@"
         '';
       in
       {
         packages.default = notaPackage;
 
-        # `nix run github:nota-daw/nota`: the package above, built once and cached (#596).
+        # `nix run github:TIME-FACTOR/agent-daw`: the package above, built once and cached (#596).
         apps.default = flake-utils.lib.mkApp {
           drv = notaPackage;
         };

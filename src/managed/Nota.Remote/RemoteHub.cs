@@ -222,7 +222,7 @@ public sealed partial class RemoteHub
         if (!_clients.TryGetValue(connectionId, out var c)) return;
         ReleaseNotes(c);
         c.Send("{\"t\":\"kicked\"}");
-        _ = c.CloseAsync(WebSocketCloseStatus.NormalClosure, "disconnected in Nota");
+        _ = c.CloseAsync(WebSocketCloseStatus.NormalClosure, "disconnected in Agent DAW");
     }
 
     /// <summary>Forget a phone: it is dropped and has to scan a new code.</summary>

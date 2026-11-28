@@ -153,7 +153,7 @@ class Prism final : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Prism"; }
+    const char* displayName() const override { return "Prism"; }
     int32_t builtinKind() const override { return 21; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

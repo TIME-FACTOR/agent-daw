@@ -16,18 +16,18 @@ internal static class RecentInstrumentsTests
 {
     public static IEnumerable<(bool Ok, string Label)> Run()
     {
-        var volt = RecentInstrument.Builtin(6, "Nota Volt");
-        var keys = RecentInstrument.Builtin(16, "Nota Keys");
+        var volt = RecentInstrument.Builtin(6, "Volt");
+        var keys = RecentInstrument.Builtin(16, "Keys");
         var serum = RecentInstrument.Plugin("vst3:serum", "Serum");
 
         var list = new List<RecentInstrument>();
         RecentInstruments.Record(list, volt);
         RecentInstruments.Record(list, keys);
         RecentInstruments.Record(list, serum);
-        yield return (list.Select(e => e.Name).SequenceEqual(new[] { "Serum", "Nota Keys", "Nota Volt" }),
+        yield return (list.Select(e => e.Name).SequenceEqual(new[] { "Serum", "Keys", "Volt" }),
             "recent instruments: most recent first");
 
-        RecentInstruments.Record(list, RecentInstrument.Builtin(6, "Nota Volt"));
+        RecentInstruments.Record(list, RecentInstrument.Builtin(6, "Volt"));
         yield return (list.Count == 3 && list[0].SameAs(volt),
             "recent instruments: re-adding moves the entry to the top, no duplicate");
 

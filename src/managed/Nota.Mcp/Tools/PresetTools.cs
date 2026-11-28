@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the preset file is checked first.
 //
 // MCP tools — presets: the shipped factory library for built-in instruments/effects (apply as a
 // new track or in place) and the user's saved presets on disk (list / apply / capture-and-save).
@@ -75,7 +76,7 @@ public sealed class PresetTools(
     });
 
     [McpServerTool(Name = "apply_user_preset"), Description("Load a saved preset file and apply it to a track. Returns \"\" on success or a warning.")]
-    public Task<string> ApplyUserPreset(string path, int targetTrackId) => Mutate(() => _store.ApplyFromFile(E, path, targetTrackId));
+    public Task<string> ApplyUserPreset(string path, int targetTrackId) => Mutate(() => _store.ApplyFromFile(E, ToolGuards.ExistingFile(path, "path"), targetTrackId));
 
     [McpServerTool(Name = "save_preset"), Description(
         "Capture a track's device/instrument (deviceIndex -1 = the instrument) as a named preset in the app presets folder. "

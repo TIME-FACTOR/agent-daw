@@ -143,7 +143,7 @@ internal static class ArticulationImportTests
                 "articulations: a keyswitch list named .expressionmap goes to the keyswitch importer");
             var nota = ArticulationImport.ImportFile(notaAsKs);
             yield return (ArticulationImport.Detect(notaAsKs) == ArticulationFileKind.NotaMap && nota.Map?.Name == "Test Strings",
-                "articulations: a Nota map named .keyswitch is read as a Nota map");
+                "articulations: a Agent DAW map named .keyswitch is read as a Agent DAW map");
             var fake = ArticulationImport.ImportFile(fakeExpr);
             yield return (!fake.Succeeded && fake.Messages.Any(m => m.Severity == ImportSeverity.Error),
                 "articulations: a text file with a map's extension is refused");

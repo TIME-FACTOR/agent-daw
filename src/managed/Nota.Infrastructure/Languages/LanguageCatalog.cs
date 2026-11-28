@@ -45,7 +45,7 @@ public sealed class LanguageCatalog
         _installed = installed;
         _base = baseUrl.TrimEnd('/');
         _cachePath = System.IO.Path.Combine(installed.Root, "index.json");
-        _http = new RegistryClient(_base + "/published/index.json", _cachePath, "language list", "Nota-Languages", handler);
+        _http = new RegistryClient(_base + "/published/index.json", _cachePath, "language list", "AgentDAW-Languages", handler);
     }
 
     /// <summary>The last index fetched, without any network, or null if there is none yet (or it

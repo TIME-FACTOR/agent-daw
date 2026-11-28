@@ -135,7 +135,7 @@ class RhythmMachine final : public Instrument {
     RhythmMachine();
 
     int32_t kind() const override { return 12; }
-    const char* displayName() const override { return "Nota Rhythm"; }
+    const char* displayName() const override { return "Rhythm"; }
     bool handlesSustain() const override { return true; } // drums ignore the pedal (#99)
 
     void setSampleRate(double sr) override;

@@ -98,7 +98,7 @@ class Reverb : public Device {
     void wake() override;
 
     // ---- identity / params -------------------------------------------------------
-    const char* displayName() const override { return "Nota Reverb"; }
+    const char* displayName() const override { return "Reverb"; }
     int32_t builtinKind() const override { return 2; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

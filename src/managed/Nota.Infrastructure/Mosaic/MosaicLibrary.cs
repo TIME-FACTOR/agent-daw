@@ -213,7 +213,7 @@ public sealed class MosaicPackLibrary : IMosaicPacks
     {
         var doc = new PresetDocument
         {
-            DisplayName = name, Type = "builtin-instrument", DeviceName = "Nota Mosaic", BuiltinKind = MosaicModel.Kind,
+            DisplayName = name, Type = "builtin-instrument", DeviceName = "Mosaic", BuiltinKind = MosaicModel.Kind,
             NamedParams = param is null ? new Dictionary<string, float>() : new Dictionary<string, float>(param),
             MosaicProgram = program.Serialize(),
         };

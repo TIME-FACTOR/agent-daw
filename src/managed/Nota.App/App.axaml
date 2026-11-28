@@ -1,7 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Nota.App.App"
-             Name="Nota"
+             Name="Agent DAW"
              RequestedThemeVariant="Dark">
              <!-- Dark is the default; App.OnFrameworkInitializationCompleted hands the
                   real choice (Preferences → Appearance) to NotaThemeService before the
@@ -13,7 +13,7 @@
          nest them in a submenu (#160). Windows/Linux don't show this menu. -->
     <NativeMenu.Menu>
         <NativeMenu>
-            <NativeMenuItem Header="About Nota" Click="OnAppAbout"/>
+            <NativeMenuItem Header="About Agent DAW" Click="OnAppAbout"/>
             <NativeMenuItem Header="Check for updates…" Click="OnAppCheckUpdates"/>
             <NativeMenuItemSeparator/>
             <NativeMenuItem Header="Settings…" Click="OnAppPreferences" Gesture="Cmd+,"/>

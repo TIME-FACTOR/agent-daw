@@ -59,7 +59,7 @@ internal static class PluginStoreTests
         bool refused = false;
         try { RegistryIndex.Parse(sample.Replace("\"schema\": 1", "\"schema\": 99"), ["linux-x64"]); }
         catch (PluginStoreException) { refused = true; }
-        yield return (refused, "a newer index schema asks for a newer Nota");
+        yield return (refused, "a newer index schema asks for a newer Agent DAW");
 
         // ---- install / uninstall end to end ------------------------------------------------
         var tmp = Directory.CreateTempSubdirectory("nota-store-test-").FullName;

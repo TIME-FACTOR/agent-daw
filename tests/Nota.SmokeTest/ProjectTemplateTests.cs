@@ -65,15 +65,15 @@ internal static class ProjectTemplateTests
         if (tracks.Count != 2 || returns.Count != 2) yield break;
         var inst = tracks[0];
         var audio = tracks[1];
-        yield return (inst.IsInstrument && eng.TrackInstrumentKind(inst.Id) == 6, $"{tag}: track 1 is an instrument with Nota Volt");
+        yield return (inst.IsInstrument && eng.TrackInstrumentKind(inst.Id) == 6, $"{tag}: track 1 is an instrument with Volt");
         yield return (inst.ClipCount == 1 && eng.TryGetClipInfo(inst.Id, 0, out var c)
                       && c.IsMidi && c.StartBeat == 0.0 && c.LengthBeats == 4.0,
             $"{tag}: the instrument has the seed 1-bar MIDI clip");
         yield return (audio.Type == 0 && audio.ClipCount == 0, $"{tag}: track 2 is an empty audio track");
         yield return (eng.TrackReturnIndex(returns[0].Id) == 0 && eng.TrackReturnIndex(returns[1].Id) == 1,
             $"{tag}: returns are buses A and B");
-        yield return (ReturnHolds(eng, returns[0], "Reverb", 2, ReverbWetOnly), $"{tag}: return A = \"Reverb\" with Nota Reverb, Wet Only on");
-        yield return (ReturnHolds(eng, returns[1], "Delay", 3, DelayWetOnly), $"{tag}: return B = \"Delay\" with Nota Delay, Wet Only on");
+        yield return (ReturnHolds(eng, returns[0], "Reverb", 2, ReverbWetOnly), $"{tag}: return A = \"Reverb\" with Reverb, Wet Only on");
+        yield return (ReturnHolds(eng, returns[1], "Delay", 3, DelayWetOnly), $"{tag}: return B = \"Delay\" with Delay, Wet Only on");
     }
 
     private static IEnumerable<(bool, string)> Template()

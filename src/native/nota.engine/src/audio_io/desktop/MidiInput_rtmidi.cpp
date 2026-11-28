@@ -71,10 +71,10 @@ bool MidiInput::open(MessageCallback cb, SysexCallback sysex, const std::vector<
     impl_->info.clear();
     uids_.clear();
     try {
-        RtMidiIn scanner(RtMidi::UNSPECIFIED, "Nota-scan");
+        RtMidiIn scanner(RtMidi::UNSPECIFIED, "Agent DAW scan");
         std::vector<std::string> outputs;
         try {
-            RtMidiOut outScanner(RtMidi::UNSPECIFIED, "Nota-scan");
+            RtMidiOut outScanner(RtMidi::UNSPECIFIED, "Agent DAW scan");
             for (unsigned int o = 0, m = outScanner.getPortCount(); o < m; ++o) outputs.push_back(outScanner.getPortName(o));
         } catch (...) {
         }
@@ -84,8 +84,8 @@ bool MidiInput::open(MessageCallback cb, SysexCallback sysex, const std::vector<
             if (!uid.empty() && std::find(disabledUids.begin(), disabledUids.end(), uid) != disabledUids.end())
                 continue; // user switched this source off (empty list = connect all)
 
-            auto port = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, "Nota In");
-            port->openPort(i, "Nota In");
+            auto port = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, "Agent DAW In");
+            port->openPort(i, "Agent DAW In");
             port->ignoreTypes(false, true, true); // keep sysex (control surfaces); drop timing/sensing
             auto tag = std::make_unique<PortTag>();
             tag->cb = &impl_->cb;
@@ -130,10 +130,10 @@ uint32_t MidiInput::portsGeneration() {
     lastLook = now;
     std::string sig;
     try {
-        RtMidiIn in(RtMidi::UNSPECIFIED, "Nota-scan");
+        RtMidiIn in(RtMidi::UNSPECIFIED, "Agent DAW scan");
         for (unsigned int i = 0, n = in.getPortCount(); i < n; ++i) sig += in.getPortName(i) + ",";
         sig += "|";
-        RtMidiOut out(RtMidi::UNSPECIFIED, "Nota-scan");
+        RtMidiOut out(RtMidi::UNSPECIFIED, "Agent DAW scan");
         for (unsigned int i = 0, n = out.getPortCount(); i < n; ++i) sig += out.getPortName(i) + ",";
     } catch (...) {
         return gen;

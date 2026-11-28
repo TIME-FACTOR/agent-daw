@@ -73,8 +73,8 @@ bool MidiInput::open(MessageCallback cb, SysexCallback sysex, const std::vector<
     impl_->cb = std::move(cb);
     impl_->sysex = std::move(sysex);
     impl_->ports.clear();
-    if (MIDIClientCreate(CFSTR("Nota"), nullptr, nullptr, &impl_->client) != noErr) return false;
-    if (MIDIInputPortCreate(impl_->client, CFSTR("Nota In"), readProc, impl_, &impl_->port) != noErr) return false;
+    if (MIDIClientCreate(CFSTR("Agent DAW"), nullptr, nullptr, &impl_->client) != noErr) return false;
+    if (MIDIInputPortCreate(impl_->client, CFSTR("Agent DAW In"), readProc, impl_, &impl_->port) != noErr) return false;
 
     for (auto& p : impl_->parsers) p.reset();
     uids_.clear();

@@ -28,7 +28,13 @@ public sealed class AvaloniaEngineDispatch : IEngineDispatch
 public sealed class ArrangementRefresh : IArrangementRefresh
 {
     public Action? OnRefresh { get; set; }
+    public Action? OnFitSong { get; set; }
+    public Action<int>? OnSelectTrack { get; set; }
+    public Func<string, Task<string?>>? OnSaveProjectAs { get; set; }
+    public Task<string?> SaveProjectAs(string path) => OnSaveProjectAs?.Invoke(path) ?? Task.FromResult<string?>(null);
+    public void SelectTrack(int trackId) => OnSelectTrack?.Invoke(trackId);
     public void Refresh() => OnRefresh?.Invoke();
+    public void FitSong() => OnFitSong?.Invoke();
 }
 
 /// <summary>Adapts the app's <see cref="MidiLearnService"/> to the Avalonia-free MCP facade so
@@ -76,7 +82,7 @@ public sealed class ProjectKeyAccess(Nota.Presentation.TransportViewModel transp
 public sealed class ProjectVersionsBridge : IProjectVersionsAccess
 {
     public IProjectVersionsAccess? Target { get; set; }
-    private IProjectVersionsAccess T => Target ?? throw new InvalidOperationException("Nota's window isn't ready yet.");
+    private IProjectVersionsAccess T => Target ?? throw new InvalidOperationException("Agent DAW's window isn't ready yet.");
 
     public string? ProjectPath => T.ProjectPath;
     public bool HasUnsavedChanges => T.HasUnsavedChanges;
@@ -84,6 +90,9 @@ public sealed class ProjectVersionsBridge : IProjectVersionsAccess
     public Task<bool> SaveVersionAsync(string? note) => T.SaveVersionAsync(note);
     public Task<bool> SwitchToVersionAsync(string versionId) => T.SwitchToVersionAsync(versionId);
     public void NotifyHistoryChanged() => Target?.NotifyHistoryChanged();
+    public Task<bool> SaveAsync() => T.SaveAsync();
+    public Task<bool> OpenAsync(string bundlePath) => T.OpenAsync(bundlePath);
+    public Task<bool> NewAsync() => T.NewAsync();
 }
 
 /// <summary>Starts/stops the loopback MCP HTTP server to match the current settings.</summary>
@@ -93,7 +102,7 @@ public sealed class McpService(
     IAudioExporter exporter, IMidiDeviceService midiDevices, MidiLearnService midiLearn, IDrumKits drumKits,
     ProjectVersionsBridge projectVersions, IProjectHistory projectHistory, IModelStore models, IClipAi clipAi,
     ISampleIndex sampleIndex, Nota.Presentation.TransportViewModel transport, IMosaicPacks mosaicPacks,
-    IProcessCpu processCpu, Nota.App.Controllers.ControllerService controllers, Nota.App.Controllers.ControlApplier applier)
+    IProcessCpu processCpu, ICollaborationPort collab, Nota.App.Controllers.ControllerService controllers, Nota.App.Controllers.ControlApplier applier)
 {
     private readonly NotaMcpServer _server = new();
 
@@ -120,6 +129,7 @@ public sealed class McpService(
         s.AddSingleton(sampleIndex);
         s.AddSingleton(mosaicPacks);
         s.AddSingleton(processCpu);
+        s.AddSingleton(collab); // AGENT DAW local collaboration contract (P0-7)
         s.AddSingleton<IProjectKeyAccess>(new ProjectKeyAccess(transport));
         s.AddSingleton<IThemeAccess>(new ThemeAccess());
     }

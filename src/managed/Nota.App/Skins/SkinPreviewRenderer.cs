@@ -52,6 +52,7 @@ internal static class SkinPreviewRenderer
         new("preferences", "Preferences → Appearance: the theme cards, accent, scale and text size", 900, 640, false),
         new("menu", "A track context menu: rows with icons and shortcuts, a submenu, a separator", 320, 0, false),
         new("dialog", "A confirmation dialog with a primary and a secondary button", 480, 0, false),
+        new("splash", "The launch screen: this release's art with the name, version and progress bar", SplashScene.Width, SplashScene.Height, false),
     };
 
     public static IReadOnlyList<string> Names => Surfaces.Select(s => s.Name).ToList();
@@ -224,6 +225,7 @@ internal static class SkinPreviewRenderer
         "device-rack" => new DeviceChainView(scene.Engine, App.Services.GetRequiredService<IFactoryPresets>()),
         "piano-roll" => PianoRoll(scene),
         "menu" => Menu(scene),
+        "splash" => SplashWindow.Card(SplashVersion),
         _ => null,
     };
 
@@ -275,7 +277,23 @@ internal static class SkinPreviewRenderer
         };
     }
 
+    // The release whose splash is drawn: this one, or AGENTDAW_SPLASH_VERSION (a review aid, like
+    // AGENTDAW_SHOT_SCALE: each version picks its own layout, so every layout can be checked).
+    private static string SplashVersion =>
+        Environment.GetEnvironmentVariable("AGENTDAW_SPLASH_VERSION") is { Length: > 0 and <= 32 } v ? v : AppInfo.Version;
+
     // ── layout and pixels ───────────────────────────────────────────────────────────────
+
+    // Agent DAW: AGENTDAW_SHOT_SCALE=2 renders the pictures at twice the pixels (Retina images for
+    // the website); 1, the default, is the size the MCP tool has always returned.
+    private static double Scale =>
+        double.TryParse(Environment.GetEnvironmentVariable("AGENTDAW_SHOT_SCALE"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var s) && s is >= 1 and <= 3 ? s : 1;
+
+    private static Vector Dpi => new(96 * Scale, 96 * Scale);
+
+    private static PixelSize Pixels(Size size) => new(
+        Math.Max(1, (int)Math.Ceiling(size.Width * Scale)), Math.Max(1, (int)Math.Ceiling(size.Height * Scale)));
 
     // One hosted surface, in the worn skin: re-skin its tree, lay it out, and draw its content on
     // the window's ground (the window itself is transparent and off screen).
@@ -286,14 +304,13 @@ internal static class SkinPreviewRenderer
         host.UpdateLayout();
         host.UpdateLayout();
         var size = content.Bounds.Size;
-        var px = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width)), Math.Max(1, (int)Math.Ceiling(size.Height)));
-        using var bitmap = new RenderTargetBitmap(px, new Vector(96, 96));
+        var px = Pixels(size);
+        using var bitmap = new RenderTargetBitmap(px, Dpi);
         using (var ctx = bitmap.CreateDrawingContext())
-            ctx.FillRectangle(host.Background ?? NotaPalette.BgApp, new Rect(0, 0, px.Width, px.Height));
-        using var top = new RenderTargetBitmap(px, new Vector(96, 96));
-        top.Render(content);
+            ctx.FillRectangle(host.Background ?? NotaPalette.BgApp, new Rect(size));
+        using var top = Draw(content, size);
         using (var ctx = bitmap.CreateDrawingContext(false))
-            ctx.DrawImage(top, new Rect(0, 0, px.Width, px.Height));
+            ctx.DrawImage(top, new Rect(size));
         using var ms = new MemoryStream();
         bitmap.Save(ms);
         return ms.ToArray();
@@ -301,11 +318,44 @@ internal static class SkinPreviewRenderer
 
     private static byte[] Snap(Visual visual, Size size)
     {
-        var px = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width)), Math.Max(1, (int)Math.Ceiling(size.Height)));
-        using var bitmap = new RenderTargetBitmap(px, new Vector(96, 96));
-        bitmap.Render(visual);
+        using var bitmap = Draw(visual, size);
         using var ms = new MemoryStream();
         bitmap.Save(ms);
         return ms.ToArray();
+    }
+
+    // At 1x a plain render. Larger, the bitmap keeps 96 DPI and the drawing is scaled instead:
+    // a bitmap at a higher DPI draws every layer (a rounded clip, an opacity mask) at the scale
+    // twice, so a device card or the splash showed only its own top-left corner, enlarged.
+    private static RenderTargetBitmap Draw(Visual visual, Size size)
+    {
+        if (Scale == 1 || RenderInto is not { } render)
+        {
+            var plain = new RenderTargetBitmap(Pixels(size), Dpi);
+            plain.Render(visual);
+            return plain;
+        }
+        var bitmap = new RenderTargetBitmap(Pixels(size), new Vector(96, 96));
+        using (var ctx = bitmap.CreateDrawingContext())
+        using (ctx.PushTransform(Matrix.CreateScale(Scale, Scale)))
+            render(ctx, visual);
+        return bitmap;
+    }
+
+    // RenderTargetBitmap.Render's own drawing step (Avalonia's ImmediateRenderer.Render), which is
+    // internal: reached by reflection so it can draw under a scale. Null if it is ever renamed;
+    // the pictures then fall back to the plain render.
+    private static readonly Action<DrawingContext, Visual>? RenderInto = FindRenderInto();
+
+    private static Action<DrawingContext, Visual>? FindRenderInto()
+    {
+        try
+        {
+            var m = typeof(RenderTargetBitmap).Assembly.GetType("Avalonia.Rendering.ImmediateRenderer")
+                ?.GetMethod("Render", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
+                    new[] { typeof(DrawingContext), typeof(Visual) });
+            return m is null ? null : (ctx, v) => m.Invoke(null, new object[] { ctx, v });
+        }
+        catch (Exception e) when (e is System.Reflection.AmbiguousMatchException or InvalidOperationException) { return null; }
     }
 }

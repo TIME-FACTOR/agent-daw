@@ -88,7 +88,7 @@ class DynamicEq : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Dynamic EQ-8"; }
+    const char* displayName() const override { return "Dynamic EQ-8"; }
     int32_t builtinKind() const override { return 13; }
 
     int32_t paramCount() const override { return kNumParams; }

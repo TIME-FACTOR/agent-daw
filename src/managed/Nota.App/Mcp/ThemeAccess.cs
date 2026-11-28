@@ -159,6 +159,7 @@ internal sealed class ThemeAccess : IThemeAccess
         // Single-theme mode (contract): under follow system the pick would only fill its kind's
         // slot, and on a desktop of the other kind another theme would stay on screen.
         PreferencesWindow.PickTheme(id, singleMode: true);
+        AgentOneLink.SetEnabled(false);   // an explicit pick: Agent One's next change must not undo it
         return null;
     }
 

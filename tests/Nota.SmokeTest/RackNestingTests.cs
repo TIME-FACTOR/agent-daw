@@ -88,8 +88,8 @@ internal static class RackNestingTests
         e.RackAddChain(t, 6); // a Nota Volt chain first (a new rack starts empty)
         e.RackSetChainMute(t, 0, true);   // the default Volt chain stays quiet
         int c = e.RackAddChain(t, Mosaic);
-        yield return (c == 1 && e.RackChainInstrumentKind(t, c) == Mosaic && e.RackChainInstrumentName(t, c) == "Nota Mosaic",
-            $"an Instrument Rack chain takes Nota Mosaic (chain {c}, kind {e.RackChainInstrumentKind(t, c)})");
+        yield return (c == 1 && e.RackChainInstrumentKind(t, c) == Mosaic && e.RackChainInstrumentName(t, c) == "Mosaic",
+            $"an Instrument Rack chain takes Mosaic (chain {c}, kind {e.RackChainInstrumentKind(t, c)})");
         yield return (e.RackSetChainInstrument(t, 0, Mosaic) && e.RackChainInstrumentKind(t, 0) == Mosaic && e.Undo()
                       && e.RackChainInstrumentKind(t, 0) == 6, "a chain's instrument turns into Mosaic and back by undo");
 
@@ -136,7 +136,7 @@ internal static class RackNestingTests
 
         int d = e.AddDrumRackTrack();
         int pad = e.RackAddChain(d, Mosaic);
-        yield return (pad >= 0 && e.RackChainInstrumentKind(d, pad) == Mosaic, "a Drum Rack pad takes Nota Mosaic");
+        yield return (pad >= 0 && e.RackChainInstrumentKind(d, pad) == Mosaic, "a Drum Rack pad takes Mosaic");
         try { File.Delete(tone); } catch { }
     }
 

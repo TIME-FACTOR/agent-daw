@@ -141,7 +141,7 @@
   }
 
   // A key changed under held notes (octave, mode): release them. By value — `key` is a new
-  // object on every project message, which cut held notes whenever anything in Nota changed.
+  // object on every project message, which cut held notes whenever anything in Agent DAW changed.
   const keyId = $derived(key.root * 2 + (key.minor ? 1 : 0));
   $effect(() => {
     void base; void mode; void keyId; void expressive;

@@ -38,13 +38,7 @@ public sealed class AboutWindow : NotaWindow
             ColumnDefinitions = new ColumnDefinitions("Auto,*"),
             Margin = new Thickness(0, 0, 0, 4),
         };
-        var logo = new Image { Width = 64, Height = 64, VerticalAlignment = VerticalAlignment.Center };
-        try
-        {
-            using var s = AssetLoader.Open(new Uri("avares://Nota.App/Assets/logo.png"));
-            logo.Source = new Bitmap(s);
-        }
-        catch { /* decorative */ }
+        var logo = new BrandMark(64) { VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(logo, 0);
         header.Children.Add(logo);
 
@@ -54,11 +48,7 @@ public sealed class AboutWindow : NotaWindow
             Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        brand.Children.Add(new TextBlock
-        {
-            Text = Loc.T("common.nota"), FontSize = 25, FontWeight = FontWeight.SemiBold,
-            Foreground = Brush("Brush.TextPrimary"),
-        });
+        brand.Children.Add(BrandWordmark.Create(22, Brush("Brush.TextPrimary")));
         brand.Children.Add(new TextBlock
         {
             Classes = { "Caption" },

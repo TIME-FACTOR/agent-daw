@@ -16,16 +16,16 @@ public sealed class AiTools(
     IAudioEngine engine, IEngineDispatch dispatch, IArrangementRefresh refresh, IModelStore models, IClipAi ai)
     : EngineTools(engine, dispatch, refresh)
 {
-    private const string NotInstalled = " isn't installed. Ask the user to install it in Nota: Settings → Downloads → AI Models.";
+    private const string NotInstalled = " isn't installed. Ask the user to install it in Agent DAW: Settings → Downloads → AI Models.";
 
     public sealed record AiModelInfo(
         string Id, string Name,
-        [property: Description("The Nota feature it powers")] string Feature,
+        [property: Description("The Agent DAW feature it powers")] string Feature,
         bool Installed,
         [property: Description("What installing it would download now, in MB (the AI runtime included the first time)")] double DownloadMb);
 
     [McpServerTool(Name = "list_ai_models"), Description(
-        "List the AI models Nota can run on this computer (htdemucs → separate_stems, basic-pitch → convert_audio_to_midi) "
+        "List the AI models Agent DAW can run on this computer (htdemucs → separate_stems, basic-pitch → convert_audio_to_midi) "
         + "and whether each is installed. Only the user can install them, in Settings → Downloads → AI Models.")]
     public AiModelInfo[] ListAiModels()
         => models.Models.Select(m => new AiModelInfo(m.Id, m.Name, m.Feature, models.IsInstalled(m.Id),
@@ -43,7 +43,7 @@ public sealed class AiTools(
         [Description("Track id of the audio clip")] int trackId,
         [Description("Clip index on that track")] int clipIndex)
     {
-        if (!ai.CanSeparate) throw new InvalidOperationException("The htdemucs model" + NotInstalled);
+        if (!ai.CanSeparate) throw ToolGuards.State("The htdemucs model" + NotInstalled);
         var job = await Read(() => ai.ReadStemSource(trackId, clipIndex));
         using var stems = await Task.Run(() => ai.Separate(job));
         int group = await Mutate(() => ai.ApplyStems(job, stems));
@@ -56,7 +56,7 @@ public sealed class AiTools(
     public sealed record ConvertResult(int TrackId, int ClipIndex, int Notes);
 
     [McpServerTool(Name = "convert_audio_to_midi"), Description(
-        "Transcribe an audio clip into a MIDI clip on a new Nota Volt track, lined up with it, using the basic-pitch model. "
+        "Transcribe an audio clip into a MIDI clip on a new Volt track, lined up with it, using the basic-pitch model. "
         + "'harmony' keeps every note (chords, polyphony); 'melody' keeps one line, the strongest note wherever notes overlap. "
         + "Velocities follow how loud each note is.")]
     public async Task<ConvertResult> ConvertAudioToMidi(
@@ -66,13 +66,13 @@ public sealed class AiTools(
     {
         bool melody = mode.Equals("melody", StringComparison.OrdinalIgnoreCase);
         if (!melody && !mode.Equals("harmony", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("mode must be 'melody' or 'harmony'.");
-        if (!ai.CanTranscribe) throw new InvalidOperationException("The basic-pitch model" + NotInstalled);
+            throw ToolGuards.Arg("mode must be 'melody' or 'harmony'.");
+        if (!ai.CanTranscribe) throw ToolGuards.State("The basic-pitch model" + NotInstalled);
 
         var (mono, sr, startBeat, clipBeats) = await Read(() =>
         {
             int n = E.GetClipAudioMono(trackId, clipIndex, null, out var rate);
-            if (n <= 0 || rate <= 0) throw new InvalidOperationException("That clip has no audio to convert.");
+            if (n <= 0 || rate <= 0) throw ToolGuards.State("That clip has no audio to convert.");
             var buf = new float[n];
             E.GetClipAudioMono(trackId, clipIndex, buf, out rate);
             double start = 0, beats = 0;
@@ -83,7 +83,7 @@ public sealed class AiTools(
         var heard = await Task.Run(() => ai.Transcribe(mono, sr));
         if (melody) heard = Transcription.Monophonic(heard);
         var notes = Transcription.ToClipNotes(heard, mono.Length / sr, clipBeats);
-        if (notes.Length == 0) throw new InvalidOperationException($"No {(melody ? "melody" : "notes")} found in that clip.");
+        if (notes.Length == 0) throw ToolGuards.State($"No {(melody ? "melody" : "notes")} found in that clip.");
         return await Mutate(() =>
         {
             int t = E.AddVoltSynthTrack();

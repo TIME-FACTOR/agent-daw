@@ -6,6 +6,8 @@
 // tempo/sample rate; playback is stopped first and the transport toggles restored
 // afterwards. bitDepth = pcm16 | pcm24 | float32 (wav/flac), format = wav | flac | mp3,
 // bitrateKbps = 128 | 192 | 256 | 320 (mp3).
+// Modified for Agent DAW: the file is a full path with the format's extension, an existing file is
+// replaced only with overwrite=true, and a render is at most MaxRenderBeats long.
 
 using System.ComponentModel;
 using System.Linq;
@@ -36,6 +38,17 @@ public sealed class ExportTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private static readonly int[] ValidBitrates = { 128, 192, 256, 320 };
 
+    /// <summary>The longest render: 20,000 beats is almost three hours at 120 BPM.</summary>
+    public const double MaxRenderBeats = 20_000;
+
+    private static string Ext(ExportFormat f) => f switch { ExportFormat.Flac => ".flac", ExportFormat.Mp3 => ".mp3", _ => ".wav" };
+
+    private static void CheckSpan(double totalBeats, double startBeat)
+    {
+        ToolGuards.InRange(totalBeats, 0.25, MaxRenderBeats, "totalBeats");
+        ToolGuards.Beat(startBeat, "startBeat");
+    }
+
     private ExportRequest BuildRequest(string path, double totalBeats, string bitDepth,
                                        string format, int bitrateKbps, double startBeat)
     {
@@ -62,10 +75,13 @@ public sealed class ExportTools(IAudioEngine engine, IEngineDispatch dispatch, I
         "Render the master bus offline to an audio file. path = output file, totalBeats = how many beats to render, "
         + "startBeat = where the render starts (default 0), "
         + "bitDepth = pcm16 | pcm24 | float32 (wav/flac), format = wav | flac | mp3 (default wav), "
-        + "bitrateKbps = 128 | 192 | 256 | 320 (mp3 only, default 320). Stops playback first. Returns the output path.")]
+        + "bitrateKbps = 128 | 192 | 256 | 320 (mp3 only, default 320). path is a full path; the format's extension is added "
+        + "when missing, and an existing file is replaced only with overwrite=true. Stops playback first. Returns the output path.")]
     public Task<string> ExportMaster(string path, double totalBeats, string bitDepth = "float32",
-                                     string format = "wav", int bitrateKbps = 320, double startBeat = 0) => Mutate(() =>
+                                     string format = "wav", int bitrateKbps = 320, double startBeat = 0, bool overwrite = false) => Mutate(() =>
     {
+        CheckSpan(totalBeats, startBeat);
+        path = ToolGuards.NewFile(path, Ext(ParseFormat(format)), overwrite, "path");
         E.StopTransport();
         var req = BuildRequest(path, totalBeats, bitDepth, format, bitrateKbps, startBeat);
         _exporter.ExportMaster(E, req);
@@ -79,10 +95,16 @@ public sealed class ExportTools(IAudioEngine engine, IEngineDispatch dispatch, I
         "Render one file per non-return track (stems) into the given folder. folder = output directory, "
         + "totalBeats = how many beats to render, startBeat = where the render starts (default 0), bitDepth = pcm16 | pcm24 | float32 (wav/flac), "
         + "format = wav | flac | mp3 (default wav), bitrateKbps = 128 | 192 | 256 | 320 (mp3 only, default 320). "
-        + "Returns the number of stems written.")]
+        + "folder is a full path, created when missing; a folder that already holds files of the format is used only with "
+        + "overwrite=true. Returns the number of stems written.")]
     public Task<int> ExportStems(string folder, double totalBeats, string bitDepth = "float32",
-                                 string format = "wav", int bitrateKbps = 320, double startBeat = 0) => Mutate(() =>
+                                 string format = "wav", int bitrateKbps = 320, double startBeat = 0, bool overwrite = false) => Mutate(() =>
     {
+        CheckSpan(totalBeats, startBeat);
+        folder = ToolGuards.OutputFolder(folder, "folder");
+        var ext = Ext(ParseFormat(format));
+        if (!overwrite && Directory.EnumerateFiles(folder, "*" + ext).Any())
+            throw ToolGuards.Refuse($"{folder} already holds {ext} files that stems could replace. Pick an empty folder, or pass overwrite=true.");
         E.StopTransport();
         return _exporter.ExportStems(E, BuildRequest(folder, totalBeats, bitDepth, format, bitrateKbps, startBeat));
     });

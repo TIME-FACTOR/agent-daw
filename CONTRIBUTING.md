@@ -35,7 +35,7 @@ requests cut by core contributors are the one exception.
 Every issue carries:
 
 - **one type**: `bug` or `enhancement`;
-- **at least one `area: <domain>`** label, the part of Nota it is about
+- **at least one `area: <domain>`** label, the part of Agent DAW it is about
   (`area: session`, `area: clip-editor`, `area: mcp`, …), usually one or two;
 - **`platform: macos|windows|linux`** only when the problem is specific to that system.
 

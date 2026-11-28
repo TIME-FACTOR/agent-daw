@@ -25,7 +25,7 @@ internal static class AudioFormatStatusTests
         yield return (sizes[0] == 0 && sizes.Skip(1).SequenceEqual(new[] { 64, 128, 256, 512, 1024, 2048 }),
             "the menu offers device default, then 64 to 2048 frames");
 
-        yield return (AudioFormatStatus.Owner(false, false) == BufferOwner.Nota, "shared mode: Nota sets the buffer");
+        yield return (AudioFormatStatus.Owner(false, false) == BufferOwner.Nota, "shared mode: Agent DAW sets the buffer");
         yield return (AudioFormatStatus.Owner(true, false) == BufferOwner.Driver, "ASIO: the driver sets the buffer");
         yield return (AudioFormatStatus.Owner(false, true) == BufferOwner.Device, "WASAPI exclusive: the device sets the buffer");
 

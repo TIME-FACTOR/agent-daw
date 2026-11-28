@@ -3,6 +3,7 @@
 //
 // MCP tools — MIDI clips and their notes (the piano roll / clip editor). Notes are beat-relative
 // to the clip start. pitch is a MIDI note number (60 = C4/middle C), velocity 0..1.
+// Modified for Agent DAW: clips are checked to exist, beats and notes to be in range.
 
 using System.ComponentModel;
 using ModelContextProtocol.Server;
@@ -27,19 +28,29 @@ public sealed class MidiTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
 
     [McpServerTool(Name = "add_midi_clip"), Description("Add an empty MIDI clip to an instrument track at startBeat for lengthBeats. Returns the clip index.")]
     public Task<int> AddMidiClip(int trackId, double startBeat, double lengthBeats)
-        => Mutate(() => E.AddMidiClip(trackId, Math.Max(0, startBeat), Math.Max(0.25, lengthBeats)));
+        => Mutate(() =>
+        {
+            ToolGuards.Beat(startBeat, "startBeat");
+            ToolGuards.Length(lengthBeats, "lengthBeats");
+            RequireTrack(trackId);
+            return E.AddMidiClip(trackId, startBeat, Math.Max(0.25, lengthBeats));
+        });
 
     [McpServerTool(Name = "get_clip_notes"), Description("Get the notes of a MIDI clip (pitch, start, length in beats, velocity).")]
     public Task<Note[]> GetClipNotes(int trackId, int clipIndex)
-        => Read(() => Array.ConvertAll(E.GetClipNotes(trackId, clipIndex), FromEngine));
+        => Read(() => { RequireMidiClip(trackId, clipIndex); return Array.ConvertAll(E.GetClipNotes(trackId, clipIndex), FromEngine); });
 
     [McpServerTool(Name = "set_clip_notes"), Description("Replace all notes in a MIDI clip with the given note list.")]
     public Task SetClipNotes(int trackId, int clipIndex, Note[] notes)
-        => Mutate(() => E.SetClipNotes(trackId, clipIndex, Array.ConvertAll(notes, ToEngine)));
+        => Mutate(() => { RequireMidiClip(trackId, clipIndex); E.SetClipNotes(trackId, clipIndex, Array.ConvertAll(Checked(notes), ToEngine)); });
 
     [McpServerTool(Name = "add_notes"), Description("Append notes to a MIDI clip, keeping the existing ones.")]
     public Task AddNotes(int trackId, int clipIndex, Note[] notes) => Mutate(() =>
     {
+        RequireMidiClip(trackId, clipIndex);
+        if (E.GetClipNotes(trackId, clipIndex).Length + (notes?.Length ?? 0) > MaxNotes)
+            throw ToolGuards.Refuse($"A clip holds at most {MaxNotes} notes.");
+        notes = Checked(notes);
         var existing = E.GetClipNotes(trackId, clipIndex);
         var merged = new NotaNote[existing.Length + notes.Length];
         existing.CopyTo(merged, 0);
@@ -48,14 +59,48 @@ public sealed class MidiTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
     });
 
     [McpServerTool(Name = "clear_notes"), Description("Remove all notes from a MIDI clip.")]
-    public Task ClearNotes(int trackId, int clipIndex) => Mutate(() => E.SetClipNotes(trackId, clipIndex, Array.Empty<NotaNote>()));
+    public Task ClearNotes(int trackId, int clipIndex) => Mutate(() => { RequireMidiClip(trackId, clipIndex); E.SetClipNotes(trackId, clipIndex, Array.Empty<NotaNote>()); });
+
+    /// <summary>The most notes one clip takes from a tool (a dense two-hour piece is far below).</summary>
+    public const int MaxNotes = 100_000;
+
+    // Notes from an agent: pitch 0..127, start and length finite and in range, velocity 0..1.
+    private static Note[] Checked(Note[]? notes)
+    {
+        if (notes is null) return Array.Empty<Note>();
+        if (notes.Length > MaxNotes) throw ToolGuards.Refuse($"{notes.Length} notes; a clip holds at most {MaxNotes}.");
+        for (int i = 0; i < notes.Length; i++)
+        {
+            var n = notes[i];
+            if (n is null) throw ToolGuards.Refuse($"notes[{i}] is empty.");
+            if (n.Pitch is < 0 or > 127) throw ToolGuards.Refuse($"notes[{i}].pitch is {n.Pitch}; MIDI pitches are 0..127.");
+            if (!double.IsFinite(n.Start) || n.Start < 0 || n.Start > ToolGuards.MaxBeat)
+                throw ToolGuards.Refuse($"notes[{i}].start is {n.Start}; it must be a beat from 0 (the clip start).");
+            if (!double.IsFinite(n.Length) || n.Length <= 0 || n.Length > ToolGuards.MaxBeat)
+                throw ToolGuards.Refuse($"notes[{i}].length is {n.Length}; it must be more than 0 beats.");
+            if (!float.IsFinite(n.Velocity) || n.Velocity < 0 || n.Velocity > 1)
+                throw ToolGuards.Refuse($"notes[{i}].velocity is {n.Velocity}; velocity is 0..1 (1 = 127).");
+        }
+        return notes;
+    }
 
     [McpServerTool(Name = "move_clip"), Description("Move a clip to a new start beat.")]
-    public Task MoveClip(int trackId, int clipIndex, double newStartBeat) => Mutate(() => E.MoveClip(trackId, clipIndex, Math.Max(0, newStartBeat)));
+    public Task MoveClip(int trackId, int clipIndex, double newStartBeat) => Mutate(() =>
+    {
+        ToolGuards.Beat(newStartBeat, "newStartBeat");
+        RequireClip(trackId, clipIndex);
+        E.MoveClip(trackId, clipIndex, newStartBeat);
+    });
 
     [McpServerTool(Name = "trim_clip"), Description("Resize a clip to a new start + length in beats.")]
     public Task TrimClip(int trackId, int clipIndex, double newStartBeat, double newLengthBeats)
-        => Mutate(() => E.TrimClip(trackId, clipIndex, Math.Max(0, newStartBeat), Math.Max(0.25, newLengthBeats)));
+        => Mutate(() =>
+        {
+            ToolGuards.Beat(newStartBeat, "newStartBeat");
+            ToolGuards.Length(newLengthBeats, "newLengthBeats");
+            RequireClip(trackId, clipIndex);
+            E.TrimClip(trackId, clipIndex, newStartBeat, Math.Max(0.25, newLengthBeats));
+        });
 
     public sealed record ControllerPoint(
         [property: Description("Beat, relative to the clip start")] double Beat,
@@ -82,7 +127,7 @@ public sealed class MidiTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
             _ => int.TryParse(k, out var n) ? n : -1,
         };
         if (MidiController.IsReserved(id))
-            throw new ArgumentException($"'{ctl}' is not a controller Nota records (0..127 except 6, 38, 96-101, 120-127; pitch_wheel; channel_pressure).");
+            throw ToolGuards.Arg($"'{ctl}' is not a controller Agent DAW records (0..127 except 6, 38, 96-101, 120-127; pitch_wheel; channel_pressure).");
         return id;
     }
 

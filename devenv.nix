@@ -16,7 +16,7 @@ in
     curl
   ] ++ runtimeLibs;
 
-  # Node.js for Nota Remote web UI (src/web/remote)
+  # Node.js for the Agent DAW Remote web UI (src/web/remote)
   languages.javascript = {
     enable = true;
     package = pkgs.nodejs;
@@ -58,13 +58,13 @@ in
 
   enterShell = ''
     echo "==========================================="
-    echo "  Welcome to the Nota development shell!   "
+    echo "  Welcome to the Agent DAW development shell!"
     echo "==========================================="
     echo "Available helper commands:"
     echo "  build-native   - build the C++20 engine"
     echo "  build-managed  - build the .NET solution"
     echo "  build-all      - run full Linux build + smoke test"
-    echo "  run-nota       - build engine & launch Nota"
+    echo "  run-nota       - build engine & launch Agent DAW"
     echo ""
   '';
 }

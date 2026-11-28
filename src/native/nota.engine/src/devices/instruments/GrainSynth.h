@@ -73,7 +73,7 @@ class GrainSynth final : public Instrument {
     GrainSynth();
 
     int32_t kind() const override { return 10; }
-    const char* displayName() const override { return "Nota Grain"; }
+    const char* displayName() const override { return "Grain"; }
 
     void setSampleRate(double sr) override;
 

@@ -60,9 +60,12 @@ internal static partial class DesignTokenCheck
         // Nothing else names a theme: the built-in list, the palette's seed and the
         // appearance defaults are the only places a theme id may appear in code.
         var allowed = new[] { "Theme/NotaColourTheme.cs", "Theme/NotaPalette.cs" };
+        // Agent DAW: the Agent One look ids are ordinary words ("modular", "vinyl", "gallery") that
+        // views also use as their own keys, so only the original theme ids are policed here.
+        var policed = fileIds.Where(id => id.StartsWith("studio-") || id.StartsWith("ember-")).ToArray();
         var naming = Files(app, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("/obj/") && !f.Contains("/bin/") && !allowed.Any(a => f.EndsWith(a)))
-            .Where(f => fileIds.Any(id => File.ReadAllText(f).Contains($"\"{id}\"")))
+            .Where(f => policed.Any(id => File.ReadAllText(f).Contains($"\"{id}\"")))
             .Select(f => Rel(app, f)).ToArray();
         yield return (naming.Length == 0,
             naming.Length == 0 ? "no view or control names a theme id (adding a theme is its file + BuiltInOrder)"
@@ -100,7 +103,7 @@ internal static partial class DesignTokenCheck
         {
             using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
-            if (!r.TryGetProperty("formatVersion", out var fv) || fv.ValueKind != JsonValueKind.Number || fv.GetInt32() != 1) return (null, "formatVersion must be 1");
+            if (!r.TryGetProperty("formatVersion", out var fv) || fv.ValueKind != JsonValueKind.Number || fv.GetInt32() is < 1 or > 3) return (null, "formatVersion must be 1–3");
             var id = r.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "";
             if (!Regex.IsMatch(id, "^[a-z0-9]+(-[a-z0-9]+)*$") || id == "system") return (null, $"invalid id '{id}'");
             var name = r.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";

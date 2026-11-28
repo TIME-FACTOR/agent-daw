@@ -108,7 +108,7 @@ class Vocoder : public Device {
     void process(float* buf, int32_t frames) override;
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
     std::string deviceText(int32_t id) const override;
-    const char* displayName() const override { return "Nota Vocoder"; }
+    const char* displayName() const override { return "Vocoder"; }
     int32_t builtinKind() const override { return 26; }
 
     int32_t paramCount() const override { return kNumParams; }

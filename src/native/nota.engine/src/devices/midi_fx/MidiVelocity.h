@@ -42,7 +42,7 @@ class MidiVelocity final : public MidiDevice {
     MidiVelocity();
 
     int32_t midiKind() const override { return 4; }
-    const char* displayName() const override { return "Nota Velocity"; }
+    const char* displayName() const override { return "Velocity"; }
 
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

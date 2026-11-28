@@ -67,4 +67,5 @@ internal sealed class FakeProjectVersions(Nota.Infrastructure.NotaEngine engine,
     }
 
     public void NotifyHistoryChanged() => Redraws++;
+    public Task<bool> SaveAsync() => SaveVersionAsync(null);
 }

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# Nota — full feature list
+# Agent DAW — full feature list
 
-A consolidated list of what Nota (a cross-platform DAW) can do, as of version
+A consolidated list of what Agent DAW (a cross-platform DAW) can do, as of version
 **0.60.4** (plus changes in development on `main`). This document describes what is
 implemented in the code, not what is planned. Sources: `CHANGELOG.md`, `README.md`,
 `ARCHITECTURE.md`.
@@ -33,15 +33,15 @@ Contents
   hosting. Distributed as a separate `.dmg` for Apple Silicon and for Intel (ad-hoc signed).
 - **Windows** (x64): WASAPI (shared + **exclusive mode** for minimum latency) or **ASIO**
   (any installed driver; falls back to WASAPI if it can't start), WinMM MIDI, **VST3** hosting. Distributed as an Inno Setup installer
-  (`Nota-Setup-<version>-x64.exe`; arm64 is also built).
+  (`Agent DAW-Setup-<version>-x64.exe`; arm64 is also built).
 - **Linux**: PulseAudio/ALSA (via miniaudio), ALSA MIDI (RtMidi), **VST3** hosting.
-  Distributed as a portable **AppImage** (`Nota-<version>-<arch>`) that runs on any distro
+  Distributed as a portable **AppImage** (`Agent-DAW-<version>-<arch>`) that runs on any distro
   with glibc ≥ 2.28 (RHEL/Alma/Rocky 8+, Debian 10+, Ubuntu 18.10+). On **NixOS** (or any
-  Linux with Nix) `nix run github:nota-daw/nota` builds and runs a Nix package from the
+  Linux with Nix) `nix run github:TIME-FACTOR/agent-daw` builds and runs a Nix package from the
   flake (x86_64 / aarch64), and `nix develop` / `devenv shell` give a development shell with
   the build tools. Settings live in
-  `~/.config/nota` (or `$XDG_CONFIG_HOME/nota`). Without a working xdg-desktop-portal file
-  chooser Nota falls back to its own file dialog (`NOTA_FILE_DIALOG=builtin` forces it), and
+  `~/.config/agent-daw` (or `$XDG_CONFIG_HOME/agent-daw`; an older `~/.config/nota` moves there). Without a working xdg-desktop-portal file
+  chooser Agent DAW falls back to its own file dialog (`NOTA_FILE_DIALOG=builtin` forces it), and
   with no audio output that opens it runs on a silent device and says so.
 
 Architecture: engine and DSP in C++20 (CMake + Ninja), UI in .NET 10 / Avalonia 12 (C#),
@@ -61,16 +61,16 @@ on a pool of render threads, export and freeze use every core, and an idle engin
   While automated, the transport BPM field shows the tempo under the playhead (read-only).
   Projects from the earlier tempo track open with the same timing.
 
-- **Project**: create / open / save (`.nota`), autosaves, undo/redo for every editing
+- **Project**: create / open / save (`.agentdaw`; older `.nota` projects open and save in place), autosaves, undo/redo for every editing
   operation — including volume, pan and master-volume moves and the parameters of effects,
   MIDI effects, instruments and plug-ins, from any source (device cards, Mixer, track
-  headers, Session mixer, **MST**, Nota Remote, a MIDI controller, MCP), one step per move,
+  headers, Session mixer, **MST**, Agent DAW Remote, a MIDI controller, MCP), one step per move,
   and every arrangement section edit; a recorded automation pass undoes with its value.
   Mute, solo, sends and devices inside racks are not in the history; automation playback,
   opening a project and freezing add no steps.
-- **New project template**: a new project (and the workspace Nota opens with) starts with an
-  instrument track (Nota Volt), an audio track and two returns — **Reverb** (Nota Reverb)
-  and **Delay** (Nota Delay), both Wet Only — ready to send to; it opens unmodified, with
+- **New project template**: a new project (and the workspace Agent DAW opens with) starts with an
+  instrument track (Volt), an audio track and two returns — **Reverb** (Reverb)
+  and **Delay** (Delay), both Wet Only — ready to send to; it opens unmodified, with
   nothing to undo.
 - **Version history**: every save records a version inside the project. The browser's
   **History** tab draws them as a branching tree (the current one has an orange dot), each
@@ -86,7 +86,7 @@ on a pool of render threads, export and freeze use every core, and an idle engin
   or a click outside closes it, keeping the current project.
 - **File → Open recent** lists the start window's recent projects, newest first; picking one
   asks to save unsaved changes first.
-- **File → Exit** (Ctrl+Q) on Windows and Linux; Quit Nota (⌘Q) in the app menu on macOS.
+- **File → Exit** (Ctrl+Q) on Windows and Linux; Quit Agent DAW (⌘Q) in the app menu on macOS.
 - **Quit without saving** dialog names the project and how long its changes have gone
   unsaved; Return saves (right in the dialog, then quits), Escape cancels.
 - **Project key** (KEY cell in the transport bar, saved with the project): loops dropped on
@@ -104,7 +104,7 @@ on a pool of render threads, export and freeze use every core, and an idle engin
     scenes in Session.
   - **Position**: clicking the readout toggles bars ↔ time (mm:ss.ms).
   - **DSP meter**: the share of each audio buffer the engine needs; its tooltip adds the
-    CPU used by the whole Nota process, in the system monitor's scale.
+    CPU used by the whole Agent DAW process, in the system monitor's scale.
 - **Tempo (BPM)** and **time signature** (edited by dragging; the denominator snaps to a
   power of two), grid and quantization.
 - **Tap tempo**: a TAP cell beside the BPM (and *Tap Tempo* in the command palette) sets the
@@ -370,8 +370,8 @@ own window — see
     a note is held ends the notes the old route started, and only those; a removed source
     shows as **Removed track** until undo brings it back.
   - **Send/Return** buses (sends to returns) with a return list.
-  - **Sidechain keys** — a device's key (and Nota Flux's React) listens to another track, or
-    to one pad of a Drum Rack, one chain of an Instrument Rack or one voice of Nota Rhythm on
+  - **Sidechain keys** — a device's key (and Flux's React) listens to another track, or
+    to one pad of a Drum Rack, one chain of an Instrument Rack or one voice of Rhythm on
     it: every source picker lists the parts under their track. Pre takes a part before its own
     effects, Post after them and its level and pan. A muted or solo-silenced pad still drives
     its key (a "ghost kick"); the key follows its pad through edits and is saved with the
@@ -487,7 +487,7 @@ own window — see
 - **Articulation maps** — an instrument track can hold a map of a sample library's playing
   techniques (Long, Staccato, Legato…) and the MIDI that selects each: keyswitch notes,
   controllers, program changes and bank select, each on the note's channel or one of its own.
-  - **Import** a Cubase `.expressionmap`, a Studio One `.keyswitch` list or a Nota `.notamap`
+  - **Import** a Cubase `.expressionmap`, a Studio One `.keyswitch` list or a Agent DAW `.notamap`
     from the Track inspector (Import…, a pick from the library, or a file dropped on it); the
     file is recognised by its content, and a preview lists every articulation with what the file
     couldn't carry over (Cubase stores palette indices, not colours; neither format stores
@@ -543,7 +543,7 @@ own window — see
 - **MIDI file import**: `.mid` files show in the browser's Files tab and drop from there or
   from Finder / Explorer. On the arrangement the file becomes MIDI clips at the drop point —
   the first part on the target track, every other part on its own new track (drum parts get
-  a Nota Rhythm); on a session slot the whole file becomes that slot's clip; double-clicking
+  a Rhythm); on a session slot the whole file becomes that slot's clip; double-clicking
   a MIDI file in the browser puts it on a new track.
 - **Input**: MIDI keyboard (live play and recording), and the **computer keyboard** plays
   MIDI (the S–K row, sharps on W E T Y U) — including while a hosted plugin window has
@@ -591,7 +591,7 @@ own window — see
   bend, pressure and slide (CC74): channels 2–16 are per-note (lower zone, ±48 semitones by
   default; the controller's MPE Configuration and bend-range messages are honoured), channel 1
   is an ordinary keyboard whose pitch wheel, channel aftertouch and CC74 move the whole
-  instrument. **Nota Synth, Volt, Aurora, Operator, Pentad, Physical and Keys** play it: bend moves
+  instrument. **Synth, Volt, Aurora, Operator, Pentad, Physical and Keys** play it: bend moves
   the note's pitch; pressure raises its level and opens its filter (Operator: deepens the FM,
   Pentad: poly aftertouch through *Aftertouch Cutoff*, Physical: bows the struck body so a held
   note sustains); slide sweeps the filter (Aurora: the wavetable position, Operator: the FM
@@ -608,7 +608,7 @@ own window — see
     48 or 96 semitones) and its **±N st** label picks the least range it shows, so a big bend
     can be drawn on a note without one; each gesture is one undo step and plays back straight
     away.
-- **Nota Remote — a phone as a controller**: **Remote** in the top bar (View → Connect
+- **Agent DAW Remote — a phone as a controller**: **Remote** in the top bar (View → Connect
   Phone…) shows a QR code; the phone opens a PWA with pads, keys in the project's scale with
   chords, an XY pad with tilt, the mixer, macros and the Session grid — over Wi-Fi or a USB
   cable, nothing to install. Pairing by a rotating four-digit code, trusted phones and
@@ -622,24 +622,24 @@ own window — see
   Pads' **Repeat** (1/4 … 1/32T, triplets included) plays rolls like a hardware pad controller:
   sliding a held pad up or down changes its rate in time, and on an MPE track sliding sideways
   bends the repeated note; the pad shows its rate and bend.
-- **Nota Remote in Nota's theme**: the phone wears the colour theme Nota wears and follows
+- **Agent DAW Remote in Agent DAW's theme**: the phone wears the colour theme Agent DAW wears and follows
   every change live (including Follow system); **Follow phone** (⋯ → Theme) wears the
   In dark mode / In light mode themes by the phone's own scheme. Its screens follow the
   style guide the desktop wears — the corner scale, one typeface with tabular figures,
-  orange solid for what is live and a soft tint for what is picked (Nota's chosen accent),
+  orange solid for what is live and a soft tint for what is picked (Agent DAW's chosen accent),
   values on Macros and XY in the track's colour, semantic mute / solo / arm colours,
   sentence-case labels — and a returning phone paints in its last theme at once. A user
   skin's typeface (when the phone has it) and corner roundness reach the phone too.
-- **Nota Remote Scenes shows clip contents**: each filled cell has the clip's name and
+- **Agent DAW Remote Scenes shows clip contents**: each filled cell has the clip's name and
   length and a preview of what is in it — notes as a small piano roll, audio as a
   waveform — in the clip's colour, updated within a second of an edit and growing while a
   take records. The scene launch buttons, track names, Stop and Stop All stay pinned at the
   grid's edges while the clips scroll. Group tracks appear as on the desktop: tap the name to
   fold or unfold (shared with the Mixer); a group's slot reads "n of m" with a bar per
   track and launches them all, and its Stop stops them all. ⋯ → **Session grid** turns the
-  grid: **Scenes down** (as in Nota) or **Scenes across**, kept per phone. Press and hold a
+  grid: **Scenes down** (as in Agent DAW) or **Scenes across**, kept per phone. Press and hold a
   queued clip, group slot or scene to cancel its launch; a queued scene blinks like a queued clip.
-- **Nota Remote Keys — Expressive**: on a track whose instrument takes MPE, the phone's
+- **Agent DAW Remote Keys — Expressive**: on a track whose instrument takes MPE, the phone's
   Keyboard and Scale modes can keep each finger on the note it struck: sliding sideways bends
   it (a key's width is its pitch step), the height on the key is its slide, and a screen that
   reports touch force sends pressure.
@@ -664,7 +664,7 @@ own window — see
   chords included, with velocities from the playing; Melody keeps the strongest note where notes
   overlap. Without the model the Convert menu leaves Melody and Harmony out and offers the
   model instead (the DSP converters below stay for the AI tools).
-  - **Convert Melody** — monophonic pitch detection (YIN) → a new Nota Volt track.
+  - **Convert Melody** — monophonic pitch detection (YIN) → a new Volt track.
   - **Convert Harmony** — polyphonic (STFT + spectral peak picking) → chords: overtones,
     chorus shimmer and slight detune don't add stray notes, held chords stay whole, and
     notes start on the audio's attacks.
@@ -683,7 +683,7 @@ own window — see
   centred) or a stereo pair (**In 3/4**), named as the device names them; new tracks take
   In 1. MCP `list_audio_inputs`, `set_track_input`, `get_track_input`.
 - **MIDI input per instrument track**: All inputs (every device, the computer keyboard,
-  gamepad and Nota Remote) or one MIDI device, and a channel (all or 1–16); every armed
+  gamepad and Agent DAW Remote) or one MIDI device, and a channel (all or 1–16); every armed
   instrument track records its own MIDI clip in one take. MCP `set_track_midi_input`,
   `get_track_midi_input`.
 - **Several tracks in one pass**: Record records every armed audio track, each its own input,
@@ -702,7 +702,7 @@ own window — see
   (what plays stays) or **Flatten takes** (the comp becomes one clip and those takes go).
   Each is one undo step. Takes are saved with the project. One pass, the loop off, MIDI
   and Session slots stay a single clip.
-- **Audio clips as samples** — drag an arrangement clip onto a track with a Sampler, Nota
+- **Audio clips as samples** — drag an arrangement clip onto a track with a Sampler, Agent DAW
   Grain, Drum Rack (next free pad) or Instrument Rack, or anywhere a sample goes (a pad, a
   Rhythm voice, a Session slot); hovering an instrument track opens its devices. The sample
   is the part of the clip you hear; the clip stays put.
@@ -810,7 +810,7 @@ own window — see
 - **Controller auto-mapping** (#100) — a recognised controller works on plug-in, with no
   MIDI Learn: a profile (port name and MIDI identity) maps its transport buttons, faders (a bank
   of eight tracks, marked in the Arrangement and the Mixer, shifted by its bank / track
-  buttons) and LEDs; extra buttons can run any Nota command (undo, redo, save, metronome, tap
+  buttons) and LEDs; extra buttons can run any Agent DAW command (undo, redo, save, metronome, tap
   tempo, quantize); a control's right-click menu shows which hardware control drives it and
   can unbind it or bind another one by name; in the Session the jog wheel / buttons walk the clips
   and launch or stop the selected one; keys and pads keep playing; an explicit MIDI Learn
@@ -857,7 +857,7 @@ audio effects after it keep running and keep their settings; saved with the proj
 - **Filter graph (built-in instruments)** — one filter response view across Volt, Aurora,
   Operator, Bass, Consort, Pentad, Monolith, Sampler, Mosaic and Twin: the post-filter spectrum
   behind the curve, a hover marker with frequency, note and gain, and the cutoff lit on the axis.
-- **Nota Synth** — *no longer offered for new tracks: Nota Volt covers it and carries its
+- **Synth** — *no longer offered for new tracks: Volt covers it and carries its
   presets (specs/026); saved tracks still load and play.* Subtractive synthesizer (the basic one): one oscillator
   (Saw/Square/Triangle/Sine) with pulse width, detune, octave and a 1/2/4/7-voice unison
   stack with stereo spread; ADSR; a filter with type Off/LP/HP/BP, resonance and an
@@ -865,13 +865,13 @@ audio effects after it keep running and keep their settings; saved with the proj
   Osc · Env · Filter tabs with draggable envelope and filter graphs. Two sizes (L 700 /
   S 260, S by default): S is the draggable filter curve over Cutoff · Reso · Attack ·
   Release; the size is saved with the project. 25 factory presets.
-- **Nota Sampler** — sampler (one-shot and loop: Off / Fwd / Ping / Rev), voice modes
+- **Sampler** — sampler (one-shot and loop: Off / Fwd / Ping / Rev), voice modes
   Poly 16 / Mono / Choke, Glide (legato in Mono), loop crossfade, sample Gain, pitch
   Keytrack, filter key-tracking and Env → Cutoff, Vel→Vol, Output; Sample · Pitch · Env ·
   Filter tabs over an editable waveform, a clickable keyboard for the root, a draggable
   envelope and a draggable filter response, with Snap to zero, Trim silence and Detect
   from file name; 30 factory presets; MCP `read_sampler` / `set_sampler`.
-- **Nota Grain** — granular sampler: a read Position that Scans through the file, Freezes
+- **Grain** — granular sampler: a read Position that Scans through the file, Freezes
   or follows the keyboard, grains of a chosen size, density and window shape (Hann /
   Gauss / Tukey / Tri) sprayed around it, coarse/fine pitch, per-grain position, pitch and
   pan variation, stereo spread, **Dry/Wet** against the sample itself, an LP/HP/BP filter
@@ -882,7 +882,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   presets in nine folders; every preset outside Basics brings its own source (29 synthesized
   on first use — choir, strings, bells, kalimba, a drum break, an arpeggio, ocean, radio …),
   while Basics shape whatever sample is loaded.
-- **Nota Volt** — the default instrument. Subtractive synth, two paths: two oscillators
+- **Volt** — the default instrument. Subtractive synth, two paths: two oscillators
   (saw/square/triangle/sine, a Shape knob that morphs toward the next wave, pulse width) and
   noise, each routed to one of two filters (LP/HP/BP/Notch, 12/24 dB, with Filter 1 able to
   feed Filter 2, a drive in front of both) and its own amp; amp and filter envelopes, two
@@ -893,8 +893,8 @@ audio effects after it keep running and keep their settings; saved with the proj
   modulation wheels, VEL→AMP, VEL→FILTER, Poly/Mono/Legato (Mono falls back to a held key).
   The card comes in two sizes, switched in its header: L, the full 700 × 260 editor, and S, a
   260 × 260 mini card (Filter 1's response, Cutoff · Reso · Attack · Release).
-  74 factory presets: its own 25 plus the Nota Synth and Nota Bass libraries.
-- **Nota Aurora** — wavetable synth: two wavetable oscillators (16 frames per bank, warp
+  74 factory presets: its own 25 plus the Synth and Bass libraries.
+- **Aurora** — wavetable synth: two wavetable oscillators (16 frames per bank, warp
   Off/Sync/Bend/PWM/Fold) plus a sub oscillator and a stereo unison stack (voices, detune
   in cents, spread), two filters (LP/HP/BP/Notch/Morph, 12/24 dB) with per-source routing,
   two envelopes, two tempo-syncable LFOs, an 8×7 mod matrix, 8 macros over 12
@@ -906,35 +906,43 @@ audio effects after it keep running and keep their settings; saved with the proj
   becomes one cycle, and a recording is cut into 16 frames. Tables are band-limited, are
   saved inside the project and in user presets, and the window follows the position each
   note plays. 25 factory presets.
-- **Nota Operator** — FM synth: 4 operators (wave, coarse ratio, fine detune, level and
+- **Operator** — FM synth: 4 operators (wave, coarse ratio, fine detune, level and
   their own ADSR each), 11 algorithms with interactive diagrams and drag-to-reroute,
   feedback, a live harmonic spectrum, an LP/HP/BP filter with keyboard tracking, pitch-bend
   (±2/±5/±12) and modulation wheels, VEL→FM, VEL→LEVEL, KEY→LEVEL, Glide, Mono.
-- **Nota Pendulum** — a "pendulum" sequencer: swinging balls generate notes, with swing
+- **Pendulum** — a "pendulum" sequencer: swinging balls generate notes, with swing
   curves (Linear/Pendulum/Ease/Bounce), bipolar Rate, a held chord, Scale, Hold, First
   Note, Reset, Humanize and Pan Spread. The card draws one lane per ball from the engine's
   telemetry (direction, the wall it strikes, the time to the next one) over a bar strip of
   the generated notes; 28 factory presets; MCP `read_pendulum` / `set_pendulum`.
-- **Nota Bass** — *no longer offered for new tracks: Nota Volt covers it and carries its
+- **Bass** — *no longer offered for new tracks: Volt covers it and carries its
   presets (specs/026); saved tracks still load and play.* Mono-first bass synth: a morphing oscillator (sine → tri → saw → pulse,
   pulse width), a sub oscillator (sine/square/tri, −1/−2 oct), a filter (LP/HP/BP/Notch,
   12/24 dB) with pre-drive, its own envelope, key tracking and LFO, amp envelope, LFO to
   cutoff and pitch, unison, output drive and pan, glide, Legato, pitch-bend (±2/±5/±12)
   and mod wheels (the wheel opens the LFO onto the cutoff), VEL→AMP, VEL→FILTER,
   Mono/Poly. 25 factory presets.
-- **Nota Physical** — modal percussion: a mallet (stiffness, strike noise, colour) and a
+- **Monolith** (kind 13) — monophonic subtractive synth in the three-oscillator mono-synth layout:
+  three oscillators with six waveforms each (triangle, shark-tooth, saw, square, wide and narrow pulse;
+  Osc 3 swaps shark-tooth for reverse saw), foot ranges LO and 32′–2′, ±7-semitone detune on Osc 2 and 3,
+  and Osc 3 free of the keyboard as an LFO; a mixer with noise and feedback overload into a self-oscillating
+  24 dB/oct ladder low-pass with 1/3 · 2/3 keyboard tracking; filter and loudness contours sharing one Decay
+  switch; oscillator and filter modulation on the mod wheel; glide, low / high / last note priority, single or
+  multi trigger, unison with detune and gentle analog drift. The card shows a Wheels column, Controllers ·
+  Osc Bank / Modifiers and Mixer / Output tabs, the filter response and both contours.
+- **Physical** — modal percussion: a mallet (stiffness, strike noise, colour) and a
   filtered noise burst with its own ADSR and envelope → filter strike one or two tuned
   resonator banks (Beam / Marimba / String / Membrane / Plate / Pipe partial series with
   decay, material, brightness, inharmonicity, ratio, hit position and tune), in series
   (1→2) or parallel (1+2) with a Res 1 / Res 2 mix; the partials drawn as the engine tunes
   them (drag for ratio and brightness), Poly (8 voices) / Mono, tune, fine, note-off
   damping, volume and pan. 32 factory presets. MCP: `read_physical`.
-- **Nota Flux** — vector-morphing analog synth: an XY pad with four "timbre worlds"
+- **Flux** — vector-morphing analog synth: an XY pad with four "timbre worlds"
   (WARM/GLASS/MOOG/GRAIN) whose resonance, drive and unison the vector blends, **React**
   (sidechain modulation from another track: Filter/Pitch/Space/Vector, with a live scope of
   its envelope, transients and tilt, and transients per bar), 5 macro knobs
   (Age/Motion/Filter/Env/Space), glide, tune and volume. 25 factory presets.
-- **Nota Rhythm** — drum machine: 8 voices (analog and FM kick, noise snare, metallic
+- **Rhythm** — drum machine: 8 voices (analog and FM kick, noise snare, metallic
   hats, clap, rim, tom, perc), a 16-step sequencer (locked to the transport), 4 pattern
   banks (A–D, copy / clear; the bank is an automatable **Bank** parameter, read at each step,
   so an arrangement lane, MIDI learn or a macro switches patterns in the song — at the next
@@ -951,7 +959,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   `copy_rhythm_bank`, `audition_rhythm_voice`, `get_rhythm_voice_fx` / `add_rhythm_voice_fx` /
   `set_rhythm_voice_fx`, `add_rhythm_kit_track`, `get_rhythm_macros` / `set_rhythm_macro` /
   `map_rhythm_macro` / `unmap_rhythm_macro`.
-- **Nota Pentad** — 5-voice analog poly in the Prophet-5 mould: Osc A (saw + pulse, hard
+- **Pentad** — 5-voice analog poly in the Prophet-5 mould: Osc A (saw + pulse, hard
   sync) and Osc B (saw + triangle + pulse, Lo-Freq, keyboard off), noise, a 24 dB/oct
   resonant filter that self-oscillates and tracks the keyboard, two analog-curve ADSRs,
   **Poly-Mod** (filter envelope and Osc B at audio rate → Osc A freq / PW / cutoff),
@@ -959,7 +967,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   Poly/Unison/Mono, poly unison stacks, glide, the Release switch, and **Vintage Drift**
   (seeded per-voice spread — a render is identical for the same seed, so freezing is
   exact). 40 factory presets. Also builds as a standalone VST3 for other hosts.
-- **Nota Twin** — morphing analog poly, 4–12 voices: every sound control has a **side A and a
+- **Twin** — morphing analog poly, 4–12 voices: every sound control has a **side A and a
   side B**, and **Morph** sweeps the whole sound between them, effects and modulation depths
   included. Two oscillators running triangle → saw → square with a Metal folder, sync and FM;
   noise; a Steiner-style multimode filter and a 12 / 24 dB ladder in series or parallel; Brute
@@ -978,14 +986,14 @@ audio effects after it keep running and keep their settings; saved with the proj
   pad and four knobs. 117 factory presets in 11 folders; MCP `read_twin`, `set_twin_morph_side`,
   `copy_twin_side`, `copy_twin_part`, `set_twin_route`, `get_twin_pattern`, `set_twin_pattern`,
   `twin_pattern_to_clip`.
-- **Nota Consort** — paraphonic semi-modular synth: four oscillators (tri / saw / square /
+- **Consort** — paraphonic semi-modular synth: four oscillators (tri / saw / square /
   pulse, sync 2→1 and 4→3), a mixer with noise, drive and a feedback-normalled EXT input, dual
   ladder filters (HP→LP series, LP/LP or HP/LP parallel stereo with spacing), two ADSRs,
   MONO / DUO / PARA paraphony or 16-voice true poly, per-oscillator glide (LCR / LCT / EXP),
   a six-shape LFO, a stereo bucket-brigade delay, a 16-step sequencer / arpeggiator with
   ratchets and ties, and a 12-cable patch bay over 42 points (matrix, jack strip or full-card
   overlay). Cables are parameters: saved, preset-able and automatable. 28 factory presets.
-- **Nota Keys** — modelled electric piano: Tine, Suitcase, Reed and Clav models (a hammer
+- **Keys** — modelled electric piano: Tine, Suitcase, Reed and Clav models (a hammer
   pulse into tine + tone bar, reed or string modes). The PICKUP graph is the transfer curve the
   sound passes — drag for symmetry (X) and distance (Y), with H1–H8 bars and the bark readout;
   Clav shows its string and Upper / Both / Lower pickups. Hammer (hardness, vel → hardness,
@@ -994,7 +1002,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   preamp (drive, bass, treble), mono or stereo-pan tremolo (free or tempo-synced), phaser,
   chorus, Suitcase / Combo / DI cabinet, volume and pan. Two sizes: L (Sound / FX tabs) and S
   (model, pickup, four knobs). 40 factory presets; MCP `read_keys` / `set_keys`.
-- **Nota Mosaic** — multisample instrument: zones (a sample on a key × velocity rectangle with
+- **Mosaic** — multisample instrument: zones (a sample on a key × velocity rectangle with
   its root, fine tune, gain, pan, start / end and loop) in groups with a shared gain / tune and
   a round-robin (Sequential / Random / No repeat), key and velocity crossfades, exclusive groups
   (choke by `off_by`), release samples on key-up or pedal-up that get quieter the longer the
@@ -1010,7 +1018,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   report of what was ignored); **Create multisample** maps a folder by file names
   (`trombone_gb4.wav`, `_f_`, `_rr2`, `_rel`), checks the octave convention by pitch detection
   and lists gaps, duplicates and guessed notes (browser folder menu, or files dropped on the
-  card). Installed sample packs become presets under Nota Mosaic → Packs. 11 factory presets
+  card). Installed sample packs become presets under Mosaic → Packs. 11 factory presets
   on built-in multisamples (felt piano with release samples, mallets, nylon guitar, brass, pad,
   music box) rendered on first use; Init in the card's preset list empties the instrument; MCP `read_mosaic`, `set_mosaic`, `set_mosaic_zone`,
   `set_mosaic_group`, `import_sfz`, `create_multisample`, `list_mosaic_presets`,
@@ -1018,7 +1026,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   an Instrument Rack chain or a Drum Rack pad, with the same editor.
 
 ### Audio effects
-- **Nota EQ-8** (kind 0) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle; S is the graph with the selected band's Freq, Gain, Q and Output; XL moves the whole editor into a large panel above the device chain, graph stretched, one per track, following the selected track, its height set with the Devices panel's splitter; the header's pop-out key opens it in its own resizable window instead) — 8-band parametric: each band on / off, Low cut / Low shelf / Bell /
+- **EQ-8** (kind 0) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle; S is the graph with the selected band's Freq, Gain, Q and Output; XL moves the whole editor into a large panel above the device chain, graph stretched, one per track, following the selected track, its height set with the Devices panel's splitter; the header's pop-out key opens it in its own resizable window instead) — 8-band parametric: each band on / off, Low cut / Low shelf / Bell /
   Notch / High shelf / High cut, frequency, gain, Q (resonance on the cuts), a 12 / 24 / 48 dB/oct
   slope for the cuts and a channel — stereo, Mid, Side, Left or Right. Scale (0–200 % of every
   shelf and bell gain), Output ±12 dB and Auto gain. A full-width response graph (draggable
@@ -1029,7 +1037,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   (with a **Label** shown next to its node — **Labels** hides them — and a multiline **Note**),
   Scale and Output in one narrow column at the right that folds away; 34 factory
   presets; MCP `read_eq8`, `set_eq8_band`, `set_eq8`.
-- **Nota Compressor** (1) — in two sizes (L 700 / S 260, S·L toggle) — 5 character models (Clean/Glue/Punch/Opto/FET), soft knee,
+- **Compressor** (1) — in two sizes (L 700 / S 260, S·L toggle) — 5 character models (Clean/Glue/Punch/Opto/FET), soft knee,
   look-ahead (reported as latency for PDC), Peak/RMS/Auto detection, hold, auto-release,
   auto-gain, Range, MIX; a sidechain key (internal, another track or one pad / chain / voice
   of it, pre/post tap, External key switch) through 2-pole HP/LP filters with Q and SC Gain, Listen, Stereo link on/off.
@@ -1038,7 +1046,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   spectrum under draggable filters), each with its knobs beside it, and a right panel that
   follows them (Dynamics · Timing · Key) over Mix and Makeup. 31 factory presets. MCP: `read_dynamics`, `set_device_sidechain` /
   `get_device_sidechain`.
-- **Nota Reverb** (2) — in two sizes (L 700 / S 260, S·L toggle) — Hall/Room/Plate/Chamber, a decay calibrated as a true RT60, HF damp,
+- **Reverb** (2) — in two sizes (L 700 / S 260, S·L toggle) — Hall/Room/Plate/Chamber, a decay calibrated as a true RT60, HF damp,
   pre-delay, size, diffusion (input diffuser + tail allpasses), early reflections spaced by
   the algorithm and size, low/high cut, width, modulation on the tail or on the early part
   only, Vintage (band-limited, 12-bit colour); Freeze (tail held, input muted) and Kill
@@ -1047,7 +1055,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   tail under it) / Tone · Mod (the decay across frequency with the cut handles and the tail's
   live spectrum), each with its knobs beside it, and a right panel that follows them
   (Space · Mod) over Dry, Mix and Out. 30 factory presets.
-- **Nota Delay** (3) — in two sizes (L 700 / S 260, S·L toggle) — independent L/R times (ms or tempo-synced 1/16…1/2 with triplets
+- **Delay** (3) — in two sizes (L 700 / S 260, S·L toggle) — independent L/R times (ms or tempo-synced 1/16…1/2 with triplets
   and dotted values), Link, feedback, spread, ping-pong; a tone stage in the loop (low cut,
   high cut, allpass diffusion, tape saturation) with tape WOW modulation; Freeze (loop held,
   input muted) and Clear loop; a time change either crossfades (Fade on change) or glides,
@@ -1056,7 +1064,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   dB with your echoes' level behind them and the repeat of the latest hit lit, and the loop
   filter over the echoes' spectrum — with their knobs beside them, and a right panel that
   follows them (Stereo · Repeats · Loop) over Dry, Mix and Out. Tap tempo. 29 factory presets.
-- **Nota Utility** (4) — in two sizes (L 700 / S 260, S·L toggle) — gain, L/R balance, stereo width 0–400 % with an L/R or M/S law, channel
+- **Utility** (4) — in two sizes (L 700 / S 260, S·L toggle) — gain, L/R balance, stereo width 0–400 % with an L/R or M/S law, channel
   mode (Stereo / Left / Right / Swap), mono below a cutoff at 6 / 12 / 24 dB/oct, mute, phase
   invert per side; Gain match and continuous Level match to the input or a Target (LUFS-S / peak /
   RMS), a zero-latency true-peak limiter. Tabs: Field (the stereo field by frequency, drag balance /
@@ -1064,7 +1072,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   target), each with its knobs beside it, and a right panel that follows them (Phase · Mono · Match)
   over Gain, with correlation. 30 factory
   presets. MCP: `read_utility`.
-- **Nota Valve** (6, formerly Amplifier) — in two sizes (L 700 / S 260, S·L toggle) — guitar amp: 7 models (Clean / Boost / Blues /
+- **Valve** (6, formerly Amplifier) — in two sizes (L 700 / S 260, S·L toggle) — guitar amp: 7 models (Clean / Boost / Blues /
   Rock / Lead / Heavy / Bass), gain, a Bass / Middle / Treble / Presence tone stack with a
   sweepable middle, Bright and Deep, an even-harmonics-only preamp; a cabinet (Match / 1×12 /
   2×12 / 4×12 / 1×15 with their resonance and presence peak) heard through a Dynamic /
@@ -1074,7 +1082,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   (f … 7f, THD, aliasing, drag for Gain), each with its knobs beside it, and a right panel that
   follows them (Tone · Cabinet · Output) over Gain, Mix and Output.
   31 factory presets. MCP: `read_valve`.
-- **Nota Auto Filter** (7) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle and the pop-out window, as EQ-8; S is the response over
+- **Auto Filter** (7) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle and the pop-out window, as EQ-8; S is the response over
   Freq, Res, Drive and Dry/wet) — LP/BP/HP/Notch with morph, 12/24 slope, Clean/Analog, drive;
   an envelope follower (attack, release, timed or infinite hold, on the input or a sidechain
   key) and an LFO (5 waves, morph, free or tempo-synced, start phase, stereo phase, Retrig on
@@ -1085,7 +1093,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   bars), whose titles pick the modulation target; the right panel follows the centre tab
   (modulation on Filter, the Envelope or LFO controls on theirs) over Drive, Dry/wet and Gain
   knobs. 30 factory presets. MCP: `read_filter_motion`.
-- **Nota Auto Shift** (10) — in two sizes (L 700 / S 260, S·L toggle; S is the trace over Key, Scale, Amount, Speed, Human and Dry/wet) — real-time vocal pitch correction: an FFT NSDF pitch tracker
+- **Auto Shift** (10) — in two sizes (L 700 / S 260, S·L toggle; S is the trace over Key, Scale, Amount, Speed, Human and Dry/wet) — real-time vocal pitch correction: an FFT NSDF pitch tracker
   with a detection range (voice-type presets), sensitivity and sibilant detection; Key +
   Scale (5 scales, 8 modes, a Custom 12-note set), Auto key and one-shot Learn (Krumhansl
   key profiles over the sung-note histogram), Follow scale device, or a MIDI target from
@@ -1094,7 +1102,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   and Formant shift, Skip sibilants, Mix, latency compensated. Trace / Scale / MIDI graphs with
   their knobs beside them, a right panel that follows them (Detect · Key · MIDI) over Shift,
   Dry/wet and Formant knobs; 34 factory presets; MCP `read_auto_shift`.
-- **Nota Vintage** (8) — in two sizes (L 700 / S 260, S·L toggle) — degradation and saturation: 6 era characters
+- **Vintage** (8) — in two sizes (L 700 / S 260, S·L toggle) — degradation and saturation: 6 era characters
   (Vinyl/Cassette/Reel/VHS/Tube/Analog, with the voicing switchable off), drive, tone with a
   Warm / Flat / Dark model and low / high shelves, wow (free or tempo-synced) and flutter with
   their rates, noise with a hiss high-pass, crackle, wear, wear that follows the input, stereo
@@ -1103,35 +1111,35 @@ audio effects after it keep running and keep their settings; saved with the proj
   drift over 4 s in cents) / Output (harmonics against the hiss floor), each with its knobs beside
   it, and a right panel that follows them (Character · Wear · Output) over Mix and Output.
   30 factory presets. MCP: `read_vintage`.
-- **Nota Beat Repeat** (11) — in two sizes (L 700 / S 260, S·L toggle; S is the timeline over Interval, Repeat, Chance, Gate, Decay and Dry/wet) — tempo-synced repeater: Interval (1/8 … 4 bars, bars follow the
+- **Beat Repeat** (11) — in two sizes (L 700 / S 260, S·L toggle; S is the timeline over Interval, Repeat, Chance, Gate, Decay and Dry/wet) — tempo-synced repeater: Interval (1/8 … 4 bars, bars follow the
   time signature), Offset, Grid with Triplet, Variation, Chance, Gate; Mix / Insert / Gate
   modes; Pitch and Pitch Decay, Decay, Volume; a repeat filter (LP / BP / HP, width in
   octaves, optionally narrowing with each repeat); Repeat (hold or Latch) and Mix. Timeline /
   Slices / Filter graphs (drag the offset, the gate and the filter) with their knobs beside
   them, a right panel that follows them (Repeat · Capture · Filter) over Decay, Dry/wet and
   Volume knobs; 31 factory presets; MCP `read_beat_repeat`.
-- **Nota Orbit** (9, formerly Auto Pan) — in two sizes (L 700 / S 260, S·L toggle) — auto-pan and tremolo on one LFO: L/R phase (0° =
+- **Orbit** (9, formerly Auto Pan) — in two sizes (L 700 / S 260, S·L toggle) — auto-pan and tremolo on one LFO: L/R phase (0° =
   tremolo … 180° = pan, with 0° / 90° / 180° buttons), Sine / Tri / Saw / Sqr / S&H, Shape
   (Glide on S&H), Amount, Mix; rate free (0.01–40 Hz) or synced (4/1 … 1/32 with dotted and
   triplet values, locked to the bar). A gain graph over two cycles (drag Amount and Phase)
   with the pan line, Amount and Phase beside it; the LFO panel (rate, Shape, OUT L / R meters)
   over Mix; 31 factory presets; MCP
   `read_orbit`.
-- **Nota Crush** (12) — in two sizes (L 700 / S 260, S·L toggle) — bit crusher: Bits (1–24), Rate (fractional sample and hold), Drive,
+- **Crush** (12) — in two sizes (L 700 / S 260, S·L toggle) — bit crusher: Bits (1–24), Rate (fractional sample and hold), Drive,
   Wet; Digital / Analog / Fold modes; Anti-alias (4th order); GRIT (Dither / Jitter / Noise);
   a post filter, output gain, Auto gain and a DC filter. Quantiser / Spectrum (engine FFT:
   signal, added content, images above the Nyquist) / Transfer graphs (drag Bits and Rate, the
   Nyquist and the filter, Drive) with their knobs beside them, a right panel that follows them
   (Grit · Output) over Filter, Dry/wet and Gain; 33 factory
   presets; MCP `read_crush`.
-- **Nota Ceiling** (14) — in two sizes (L 700 / S 260, S·L toggle; S is the level graph over the character, Gain, Ceiling and Release) — look-ahead brick-wall limiter: Gain, Ceiling, Release (with a
+- **Ceiling** (14) — in two sizes (L 700 / S 260, S·L toggle; S is the level graph over the character, Gain, Ceiling and Release) — look-ahead brick-wall limiter: Gain, Ceiling, Release (with a
   program-dependent auto stage), Clean / Punch / Glue characters, look-ahead, stereo link,
   True Peak (4× inter-sample detection), Delta (hear what it removes), a key high-pass and an
   external key; a BS.1770 / R128 loudness meter (LUFS M / S / I, LRA, PLR, true peak) against
   a Target. Level / Reduction / Loudness graphs (drag the ceiling and the target),
   a right panel that follows them (Meters · Detector · Target, with their meter boxes) over
   Gain, Ceiling and Release knobs; 32 factory presets; MCP `read_ceiling`.
-- **Nota Dynamic EQ-8** (13) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle, as EQ-8) — 8-band parametric with dynamics: each band Static / Duck
+- **Dynamic EQ-8** (13) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle, as EQ-8) — 8-band parametric with dynamics: each band Static / Duck
   (above the threshold) / Lift (below it), threshold, signed range (cut or boost — upward and
   downward expansion too), attack / release and its own key (Self or a key track); a Dynamic
   master switch, Solo, output. A full-width response graph (live curve, static curve while
@@ -1140,25 +1148,25 @@ audio effects after it keep running and keep their settings; saved with the proj
   the graph (number, filter shape, frequency, each band's activity), the selected band's
   settings in a panel at the right with the band's level on the threshold, which folds to a
   strip with the band's Freq, Gain and Q; 33 factory presets; MCP `read_dynamic_eq`, `set_dynamic_eq_band`.
-- **Nota Strata** (15) — in two sizes (L 700 / S 260, S·L toggle; S is the counter over the transport and Feedback, Input, Speed) — multi-layer overdub looper: layers with waveform, level and mute;
+- **Strata** (15) — in two sizes (L 700 / S 260, S·L toggle; S is the counter over the transport and Feedback, Input, Speed) — multi-layer overdub looper: layers with waveform, level and mute;
   Record/Overdub/Play/Stop, Undo/Clear, Feedback, input gain, speed/reverse, quantize,
   count-in, set-tempo, Export (the loop as heard), and a layer's right-click Export layer N as
   WAV (that layer alone, as recorded: loop-aligned, one cycle, after input gain — #482); audio
   layers persist into the project.
-- **Nota Forge** (17) — in two sizes (L 700 / S 260, S·L toggle; S is the curve and harmonics over Amount, Wet, Out) — multi-stage saturator: 3 stages (Tube/Tape/Diode/Fuzz/Fold/Digital),
+- **Forge** (17) — in two sizes (L 700 / S 260, S·L toggle; S is the curve and harmonics over Amount, Wet, Out) — multi-stage saturator: 3 stages (Tube/Tape/Diode/Fuzz/Fold/Digital),
   each with drive, output trim, feedback and its own Bias / Tone / Width; Serial / Parallel /
   Mid-Side (Mid · Side · M+S) / Multiband (< 180 Hz · mids · > 2.4 kHz) routings; Amount /
   Wet / Out; LFO→Drive (free or synced) and Env→Tone; a transfer curve (whole device or the
   selected stage, each stage faint, the modulated curve, the live input) and harmonics 2–9
   with THD from the engine; **OVERSAMPLE** (Off/2×/4×/8×) with an aliasing warning; 32 factory
   presets; MCP `read_forge`, `set_forge`, `set_forge_stage`.
-- **Nota EQ-3** (16) — in two sizes (L 700 / S 260, S·L toggle; S is the response over Low, Mid, High and Output knobs) — three-band DJ isolator: Low / Mid / High faders (−24 … +6 dB, or the
+- **EQ-3** (16) — in two sizes (L 700 / S 260, S·L toggle; S is the response over Low, Mid, High and Output knobs) — three-band DJ isolator: Low / Mid / High faders (−24 … +6 dB, or the
   Classic ±15 dB range) with a 0 dB detent and KILL buttons, two crossovers, 24 / 48 dB/oct
   Linkwitz-Riley slopes (phase-aligned, flat at unity), output gain. A response graph with each
   band's curve, the brass sum and the output spectrum (the same filled analyzer as EQ-8) — drag the crossover handles,
   or ride a band's gain in its zone; 30 factory presets; MCP `read_eq3`,
   `set_eq3`.
-- **Nota Level** (18) — in two sizes (L 700 / S 260, S·L toggle) — loudness leveler (BS.1770 LUFS): Auto rides the gain to a Target
+- **Level** (18) — in two sizes (L 700 / S 260, S·L toggle) — loudness leveler (BS.1770 LUFS): Auto rides the gain to a Target
   (−36 … 0 LUFS, standards menu) over Window (Fast / Slow), Manual holds a draggable fader and
   MATCH sets it to the distance to the target; Momentary / Short-term / Integrated (gated)
   scales; Max Gain, Trim; holds the gain in silence and release tails; True-peak safe
@@ -1166,7 +1174,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   Loudness (an 8 s graph, drag the target) / Meters (IN / OUT / TP / correction) tabs and a
   right panel that follows them (Correction · Response) over Trim;
   30 factory presets; MCP `read_level`, `set_level`, `level_match`.
-- **Nota Shutter** (19) — in two sizes (L 700 / S 260, S·L toggle; S is the Signal graph over Threshold, Attack, Release, Floor) — noise gate and ducker: Threshold/Return (hysteresis),
+- **Shutter** (19) — in two sizes (L 700 / S 260, S·L toggle; S is the Signal graph over Threshold, Attack, Release, Floor) — noise gate and ducker: Threshold/Return (hysteresis),
   Attack/Hold/Release with a Linear / Log / Snap shape, Floor (range), Lookahead, Flip
   (ducker), Retrigger (trigger mode), a 12 dB/oct detector band-pass (switchable) with Listen,
   Peak hold, internal or external key; Signal / Envelope / Sidechain graphs (drag the
@@ -1177,7 +1185,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   4 … 0.25 Hz in Free), Depth, Copy / Paste / Clear, MIDI-note retrigger, Gated (pattern × gate)
   and a Volume or Map target (Map drives the Pattern Out CV source instead of the audio), every
   step automatable; 45 factory presets (15 pattern); MCP `read_shutter`.
-- **Nota Chamber** (20) — in two sizes (L 700 / S 260, S·L toggle) — hybrid reverb: a zero-latency convolution engine (16 synthesised
+- **Chamber** (20) — in two sizes (L 700 / S 260, S·L toggle) — hybrid reverb: a zero-latency convolution engine (16 synthesised
   IRs — halls, rooms, plates, spring, spaces, FX — or your own WAV/FLAC/MP3, mono / stereo /
   4-ch true stereo, dropped on the IR view) with Start/End trims, Attack, Size, Reverse,
   True Stereo, and an algorithmic engine (Dark Hall / Plate / Quartz / Shimmer) with
@@ -1189,14 +1197,14 @@ audio effects after it keep running and keep their settings; saved with the proj
   Damping line) / EQ · Mod (the tail EQ on the shared filter graph) / Mix (a clickable
   signal-flow diagram) views with their knobs beside them and a right panel that follows them
   over Dry, Dry/Wet and Output.
-- **Nota Prism** (21) — in two sizes (L 700 / S 260, S·L toggle; S is the spectrum over Amount, Dry/wet, Output) — three-band dynamics (multiband compressor / expander): Linkwitz-Riley
+- **Prism** (21) — in two sizes (L 700 / S 260, S·L toggle; S is the spectrum over Amount, Dry/wet, Output) — three-band dynamics (multiband compressor / expander): Linkwitz-Riley
   crossovers dragged on a live input/output spectrum, 3 / 2 / 1-band modes; per band a
   compressor above one threshold (ratio to ∞:1, knee) and an expander or upward compressor
   below another (limited by Floor), each with its own attack/release (auto release above), plus
   band gain and solo. Amount scales every ratio; Peak/RMS detection, lookahead (PDC), a
   band-split external sidechain with Listen, auto makeup, Mix, output gain and a −0.3 dBFS soft
   clip. Transfer curve with drag handles, detector-envelope trace, per-band GR meters.
-- **Nota Lens** (22) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle; S is the spectrum over Smooth, Decay, Tilt, Floor) — analyzer: spectrum, triggered oscilloscope and waterfall in one card,
+- **Lens** (22) — in three sizes (L 700 / S 260 / XL, S·L·XL toggle; S is the spectrum over Smooth, Decay, Tilt, Floor) — analyzer: spectrum, triggered oscilloscope and waterfall in one card,
   passing the audio through untouched. *Spectrum*: FFT 512–16384, Hann / Blackman-Harris /
   flat-top window, frame averaging, fractional-octave smoothing, fall time, pink tilt, peak
   hold, and a pointer cursor reading frequency, note, cents and level. *Scope*: the trace is
@@ -1209,7 +1217,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   trace or **Stacked** under it, with its own gain; Lens also opens in XL above the chain or in its own resizable window.
   Freeze, a note grid, a linear or log frequency axis, an L+R / L / R source that can read
   Mid/Side, and peak, crest and momentary LUFS read-outs under the spectrum. Readable from MCP with `read_analyzer`.
-- **Nota Flanger** (23) — in two sizes (L 700 / S 260, S·L toggle) — a comb filter on a short LFO-swept delay: Delay 0.1–8 ms, Depth,
+- **Flanger** (23) — in two sizes (L 700 / S 260, S·L toggle) — a comb filter on a short LFO-swept delay: Delay 0.1–8 ms, Depth,
   bipolar Feedback ±95 % (positive = jet; negative flips the wet polarity so the comb mirrors
   into a hollow tone; − / 0 / + snaps), Mix; Sine / Tri / Saw LFO, free (0.02–8 Hz) or synced
   (2/1 … 1/16 with dotted and triplet values, locked to the bar), Stereo offset 0–180°. A live
@@ -1217,7 +1225,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   of both channels over two cycles, with Delay, Feedback and Depth beside it; an LFO panel (the
   rate, Stereo, the first notch's sweep and null depth) over Mix;
   31 factory presets; MCP `read_flanger` / `set_flanger`.
-- **Nota Phaser** (24) — in two sizes (L 700 / S 260, S·L toggle) — 2 / 4 / 6 / 8 / 12 LFO-swept all-pass stages (half as many notches) with
+- **Phaser** (24) — in two sizes (L 700 / S 260, S·L toggle) — 2 / 4 / 6 / 8 / 12 LFO-swept all-pass stages (half as many notches) with
   delay-free feedback: Center 50 Hz – 5 kHz, Depth ±3 oct, bipolar Feedback ±95 % (negative flips
   the wet polarity: the notches move and widen), Mix; Sine / Tri / Saw LFO, free (0.02–8 Hz) or
   synced (4/1 … 1/16 with dotted and triplet values, locked to the bar), Stereo offset 0–180°. A
@@ -1225,14 +1233,14 @@ audio effects after it keep running and keep their settings; saved with the proj
   Feedback), the corner of both channels over two cycles, with Center, Feedback and Depth beside
   it; an LFO panel (the rate, Stereo, the sweep and null depth) over Mix;
   35 factory presets; MCP `read_phaser` / `set_phaser`.
-- **Nota Chorus** (25) — in two sizes (L 700 / S 260, S·L toggle) — modulated delay voices: Classic (2 voices L / R, 8 ± 5 ms), Ensemble
+- **Chorus** (25) — in two sizes (L 700 / S 260, S·L toggle) — modulated delay voices: Classic (2 voices L / R, 8 ± 5 ms), Ensemble
   (3 voices 120° apart, 12 ± 6 ms) and Vibrato (3 ± 2.5 ms, wet only); sine LFO free (0.02–8 Hz) or
   synced (4/1 … 1/16 with triplets, locked to the bar), Offset 0–180°, a wet HPF (off / 20 Hz – 2 kHz),
   Amount, bipolar Feedback ±90 %, Width 0–200 %, Warmth (dark, saturated BBD line), Mix. Every voice's
   delay or detune over two cycles (drag for Amount) over the voices' stereo field, with Amount, Rate
   and Offset beside it; a Voice panel (Feedback, Width, Warmth, HPF, the detune and delay ranges)
   over Mix; 34 factory presets; MCP `read_chorus` / `set_chorus`.
-- **Nota Vocoder** (26) — in two sizes (L 700 / S 260, S·L toggle; S is the band graph over Bands, Formant, Dry/wet, Gain) — a channel vocoder: the track it sits on is the voice (modulator, Mod gain,
+- **Vocoder** (26) — in two sizes (L 700 / S 260, S·L toggle; S is the band graph over Bands, Formant, Dry/wet, Gain) — a channel vocoder: the track it sits on is the voice (modulator, Mod gain,
   key meter); the carrier is an internal Saw (at a Pitch, C0–C7 — a robot voice by default), Noise,
   or another track picked on the card with its colour (Pre / Post tap; keeps feeding while muted),
   with a Tilt. 8–32 bands between Low and High, Q, Formant ±12 st, Attack, Release; Unvoiced noise
@@ -1244,14 +1252,14 @@ audio effects after it keep running and keep their settings; saved with the proj
   (Off/2×/4×/8×) to suppress aliasing under heavy drive.
 
 ### MIDI effects
-- **Nota Arp** — arpeggiator in two sizes (L 700 / S 260, S·L toggle; one preset list and
+- **Arp** — arpeggiator in two sizes (L 700 / S 260, S·L toggle; one preset list and
   current preset for both): 9 orders (Up, Down,
   Up·Down, Down·Up, Converge, Diverge, Random, Chord, As played) over 1–4 octaves; a live
   Pattern view of the notes each step plays and a Groove view of five per-step lanes
   (Velocity/Length/Chance/Ratchet/Transpose) plus step mute; Free/Sync (1/1…1/32), Gate,
   Swing, Vel Amt, Retrig Off/Note/Beat, Transpose, Steps 1–16, Hold, Restart. 30 presets,
   full automation, MCP tools (`get_arp` / `set_arp` / `set_arp_lane` / `set_arp_step` / `restart_arp`).
-- **Nota Scale** — snaps notes into a scale, in two sizes (L 700 / S 260, S·L toggle; one
+- **Scale** — snaps notes into a scale, in two sizes (L 700 / S 260, S·L toggle; one
   preset list for both): Root, Major/Minor/Dorian/Phryg/Penta/Custom (older scales such as
   Lydian or Harmonic minor still load and show by name), Fold Nearest/Down/Up, Transpose, a
   clickable NOTE MAP (C → B as key cells: scale notes filled, root outlined, the rest showing
@@ -1260,24 +1268,24 @@ audio effects after it keep running and keep their settings; saved with the proj
   that builds a Custom scale from the notes you play) and Clear. Held notes release correctly
   when the scale changes. 35 presets, full automation, MCP tools (`get_scale` / `set_scale` /
   `set_scale_note`).
-- **Nota Length** (formerly Note Length) — forces note lengths: Sync (1/32 … 1/1, 1/8., 1/4T) /
+- **Length** (formerly Note Length) — forces note lengths: Sync (1/32 … 1/1, 1/8., 1/4T) /
   ms / Gate % (of the held length; clip notes can also shorten), start from note-on or
   note-off, bipolar Vel → Len and Key → Len, Random, Legato (to the next note), Clip length
   limit (the bar line). Two sizes (L 700 / S 260) with an animated GATE window: one bar of five
   notes, input outlined, output filled, Random's range as a band. 32 presets, full
   automation, MCP tools (`get_length` / `set_length`).
-- **Nota Velocity** — velocity transformation: Curve / Compand / Fixed, Drive (0.25 … 4) or
+- **Velocity** — velocity transformation: Curve / Compand / Fixed, Drive (0.25 … 4) or
   the Fixed value, Out range (1 … 127, never 0), Random ±0 … 64 with its own switch and Both /
   Up / Down. Two sizes (L 700 / S 260) with an animated TRANSFER graph (curve, Random's band,
   the last 12 notes as dots) and a LAST 12 NOTES histogram (in outlined, out filled). 32
   presets, full automation, MCP tools (`get_velocity` / `set_velocity`).
-- **Nota Random** — randomization: Chance; Note (±12 st) / Velocity (±64) / Timing (up to
+- **Random** — randomization: Chance; Note (±12 st) / Velocity (±64) / Timing (up to
   100 ms late) / Skip / Octave (±2) amounts; Gauss / Even / Walk; Per note / Per bar; Stay in
   scale (C major); seed with Reroll and Lock (holds the roll on screen, repeating it every bar).
   Two sizes (L 700 / S 260) with an animated OUTPUT window (one bar of eight notes, input dashed,
   output filled by velocity, × for skipped) and a DICE histogram drawn from the same generator.
   32 presets, full automation, MCP tools (`get_random` / `set_random`).
-- **Nota Chord** — chord generator in two sizes (L 700 / S 260, S·L toggle; one preset list
+- **Chord** — chord generator in two sizes (L 700 / S 260, S·L toggle; one preset list
   for both): TYPE Maj7/Min7/Sus4/5th/Custom, six switchable shifts (±12 st ruler + interval
   name + velocity offset), Strum 0–100 ms (low → high), Spread (every other / all shifts up an
   octave), Keep root, Fold in scale (any key, major / minor); a three-octave RESULT keyboard
@@ -1298,23 +1306,23 @@ audio effects after it keep running and keep their settings; saved with the proj
   onto another chain's row to move there with their macro mappings; click one to select it
   for Copy / Cut / Paste / Duplicate / Delete (menu or ⌘C ⌘X ⌘V ⌘D Delete). The clipboard is
   the device chain's too, so devices copy between the track chain and any rack chain.
-- **Nota Instrument Rack** — layered chains of MIDI effects → instrument → audio effects, each
+- **Instrument Rack** — layered chains of MIDI effects → instrument → audio effects, each
   with **key and velocity zones**, gain, pan, M·S; Rack out: Volume, Glide and **Mono (last
   note)** — glide bends each new note from the last one on instruments that take per-note bend.
-  A chain can hold **Nota Mosaic** (its full editor, program saved with the rack) or a **Drum
+  A chain can hold **Mosaic** (its full editor, program saved with the rack) or a **Drum
   Rack** — one level deep — whose card opens in a window with its pads, macros and factory kits;
   outer macros can drive its macros. MCP `get_rack` with `nestedChain` reads it. A new rack
   starts empty: drop an instrument or a preset on it for the first chain.
-- **Nota Drum Rack** — 4×4 pads (banks C1–C4, up to 64 pads), Pads, Mixer, Chain and Macro views,
+- **Drum Rack** — 4×4 pads (banks C1–C4, up to 64 pads), Pads, Mixer, Chain and Macro views,
   per-pad Volume/Pan/Tune/Decay, named pads (rename, re-choke or remove from a pad's
   right-click menu), choke groups (monophonic cut), Swing/Humanize, hot-swap, a pad
   oscillogram with a playhead, and each pad's own effect chain. Eight **macros** over the kit
   map onto pad controls (Volume / Pan / Tune / Decay), pad instruments and the pads' effects,
-  with draggable ranges per receiver. A pad plays Nota Sampler, a built-in synth or Nota Mosaic.
+  with draggable ranges per receiver. A pad plays Sampler, a built-in synth or Mosaic.
   A **kit picker** in the
   card header loads any factory kit in place and names the kit a rack holds. Its clips can
   be stepped in the detail panel's **Pattern** tab (see below).
-- **25 factory kits** under Nota Drum Rack and Nota Rhythm in the browser and in their cards' kit pickers:
+- **25 factory kits** under Drum Rack and Rhythm in the browser and in their cards' kit pickers:
   *Volta* (warm analog boom), *Kompakt* (punchy analog house), *Micron* (small vintage
   rhythm box), *Linnwood* (80s PCM machine), *Atelier* (acoustic studio kit), *Cellar*
   (dusty vinyl break), *Neon* (modern sub-forward, tuned 808 bass), *Foundry* (industrial
@@ -1329,13 +1337,13 @@ audio effects after it keep running and keep their settings; saved with the proj
   Decay, Hats, Drive / Tape, Room, Echo, 808 / Sub, as the kit has them). Load onto a new track or drop onto
   an existing Drum Rack or Rhythm to replace its pads / voices. The one-shots are synthesized on first launch rather than
   shipped as audio (nothing added to the installer) and appear in the Files tab under
-  **Nota Kits**, ready to drag anywhere a sample goes.
-- **Nota Audio Effect Rack** — chains run **Parallel / Serial / Select**; in Select mode a
+  **Agent DAW Kits**, ready to drag anywhere a sample goes.
+- **Audio Effect Rack** — chains run **Parallel / Serial / Select**; in Select mode a
   selector (dragged, mapped to a macro, or following the input level) picks the chains whose
   select range holds it; Dry/wet, Gain, latency compensation; the add menu lists built-in
   effects and a Plug-ins submenu. ⌘G on selected audio effects groups them into a new rack
   (**Group into rack**); ⌘⇧G puts a one-chain rack's devices back.
-- **Nota MIDI Effect Rack** — a MIDI effect with up to 16 chains of MIDI effects (Arp, Chord,
+- **MIDI Effect Rack** — a MIDI effect with up to 16 chains of MIDI effects (Arp, Chord,
   Scale, Length, Velocity, Random). Each chain takes the notes its key and velocity zone lets in
   (or, in Select mode, the chains whose select range holds the selector), can transpose them
   and scale their velocity (Volume 0–200 %), and the chains' notes merge before the instrument.
@@ -1356,7 +1364,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   are saved as the scan goes; plugins that failed are skipped until they change or a Rescan;
   each scan writes `logs/plugin-scan.log`.
 - **Downloads** (Settings → Downloads, formerly Get Plug-ins) — open-source VST3 plugins
-  from the [Nota plugin registry](https://github.com/nota-daw/nota-plugins-registry)
+  from the [Agent DAW plugin registry](https://github.com/nota-daw/nota-plugins-registry)
   (Surge XT, Dexed, Dragonfly Reverb, CHOW Tape Model, Stochas …), installed, updated and
   removed with a click (checksum-verified; archives only, installers never run). Instant
   search and filters with counts, macOS / Windows / Linux icons per plugin (hover for the
@@ -1368,7 +1376,7 @@ audio effects after it keep running and keep their settings; saved with the proj
 - **AI Models** (Settings → Downloads, third side): **htdemucs** (Separate Stems, MIT) and
   **basic-pitch** (Convert to MIDI, Apache-2.0), plus the **ONNX Runtime** 1.23.2 library they
   run on, which comes with the first model and goes with the last. Every asset is pinned to a
-  URL, size and sha256 in the app; models install into Nota's data folder and run offline.
+  URL, size and sha256 in the app; models install into Agent DAW's data folder and run offline.
 - **Plugin device card** in two sizes: the small card shows vendor, format, parameter count
   and latency with Open editor (a toggle: Close editor while the window is open; a window
   that fails to open is reported in the status bar) and Save preset; the full card adds every parameter as a knob
@@ -1416,10 +1424,10 @@ audio effects after it keep running and keep their settings; saved with the proj
   narrows the list to that category, and a second click shows everything again. Each tab
   keeps its own pick, and it combines with search and the Favorites and tag chips.
   Installed plug-ins join the same categories from the category they report, under an
-  **Other** chip when Nota doesn't recognise it.
+  **Other** chip when Agent DAW doesn't recognise it.
 - **A compact index**: single-line rows, sectioned into **Built-in** and **Plug-ins** with
-  counts, so it is clear where Nota's own devices end and the scanned plug-ins begin. Built-in devices show their short name ("Aurora" — search still matches
-  "Nota Aurora"), and the device type sits at the right edge as a quiet tag (a plug-in's
+  counts, so it is clear where Agent DAW's own devices end and the scanned plug-ins begin. Built-in devices show their short name ("Aurora" — search still matches
+  "Aurora"), and the device type sits at the right edge as a quiet tag (a plug-in's
   tag names its format and vendor, which tells the AU and VST3 builds of one plug-in
   apart). The name always wins the room: the tag gives way rather than truncating it.
 - **Factory presets in folders**: a built-in device expands into category folders — Pads /
@@ -1447,7 +1455,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   computer, starting at the default sample folder — **Back / Forward / Up** (⌘[ ⌘] ⌘↑) up
   to the drives, **Home**, a path bar whose segments jump, **Copy path**, and ⌘L to type or
   paste a path (a file path selects the file). Rows carry a kind icon (folder, drive, audio,
-  MIDI, other file); files show extension and size in their own columns, and files Nota
+  MIDI, other file); files show extension and size in their own columns, and files Agent DAW
   can't add are listed faded and inert. Audio and MIDI files preview, drag and open as in
   the tree; a folder's menu adds it to the sample folders. Search filters the folder shown.
 - **Projects tab**: newest save first (or by name — a **Date | Name** switch, remembered),
@@ -1486,13 +1494,13 @@ audio effects after it keep running and keep their settings; saved with the proj
   chain (not a track) in a few milliseconds and cached, and the row below is rendered ahead,
   so ↑ ↓ through a folder plays each sound at once. Instruments play a phrase that suits
   them — a chord for pads, a riff for basses, a line for leads, an arpeggio for plucks and
-  bells, a held chord for Pendulum / Consort. **Drum Rack and Nota Rhythm kits** play a
+  bells, a held chord for Pendulum / Consort. **Drum Rack and Rhythm kits** play a
   groove on their own pads (gain, pan, choke groups and pad effects as when loaded) at a
-  tempo that fits the kit. A preset plays its own state: a Nota Twin preset with a sequence
+  tempo that fits the kit. A preset plays its own state: a Twin preset with a sequence
   plays its pattern. MIDI effects play a phrase that shows what they do into a plain
   keys patch. Audio effects process a **demo track**: Drums / Keys / Bass parts, or genre
   loops (Pop, House, Techno, Hip-Hop, Trap, Drum & Bass, Synthwave, Ambient) built from
-  Nota's factory kits and presets and levelled alike. A track that suits the effect is
+  Agent DAW's factory kits and presets and levelled alike. A track that suits the effect is
   picked for you (dynamics hear drums, reverbs and delays keys, EQ and drive the pop mix);
   the track button in the player picks another (scroll over it to step), or the **sample**
   last selected in Files.
@@ -1545,7 +1553,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   Math, Scope). The chosen item goes **where the palette was opened**: in Devices next to the
   selected card, in Modular onto the shown track (a node unconnected, at the pointer or the
   middle of the view), elsewhere the selected track; the field shows the target
-  ("→ Bass · after Nota Vintage") and why an item can't go anywhere. ⌘Enter puts an
+  ("→ Bass · after Vintage") and why an item can't go anywhere. ⌘Enter puts an
   instrument on a new track, ⌥Enter replaces the selected device, ⇧Enter keeps the palette
   open for the next one; every apply is one undo step, with an Undo toast. Search is fuzzy
   ("afl" → Auto Filter), forgives one typo per word, reads a query typed in the wrong
@@ -1575,7 +1583,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   as a tint; with no pick it follows the look (Classic → Solid).
 - **Skins (user themes)** — theme files in the **Themes** folder of the data folder appear
   next to the built-ins and are worn the same way. A file sets every colour token. Format 2
-  can also name an installed system typeface, which replaces Geist for all of Nota's text,
+  can also name an installed system typeface, which replaces Geist for all of Agent DAW's text,
   and a corner roundness from 0 (square) to 2, with optional exact radii per step. All
   three apply live in every window, device cards and drawn views included, without changing
   sizes. Format 3 can also name a typeface for values and readouts (`font.values`). A file
@@ -1607,7 +1615,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   marks — opens from the **☰** key at the start of the transport bar, or from the keyboard
   with **Alt** (alone) or **F10**. **View ▸ Show menu bar** or Settings → Appearance → **Menu
   bar** brings the row back, and the key steps aside. The Windows title bar reads
-  "Nota — *project*". On macOS the menu stays in the system menu bar.
+  "Agent DAW — *project*". On macOS the menu stays in the system menu bar.
 - **The ⋯ key at the end of the transport bar**: on a narrow window or a large interface
   scale the bar hides its least-needed parts (Tap, Key, Grid, Snap, Follow, Automation, Mixer,
   MIDI learn, Remote, time signature, loop, loop-record mode, master, DSP meter), and the ⋯ menu
@@ -1620,7 +1628,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   number in the status bar. A release's notes give a summary, then All changes (Added /
   Changed / Fixed, each item linked to its commit), then the contributors; links open in the
   browser.
-- **Self-update** — Nota looks for a newer GitHub release on every launch and once a day while
+- **Self-update** — Agent DAW looks for a newer GitHub release on every launch and once a day while
   it runs (Settings ▸ Updates turns that off), and on demand from Help ▸ Check for updates…
   (also in the macOS app menu), which also says when you're up to date or couldn't check. A
   newer release shows in the start screen's banner and in the status bar beside the version.
@@ -1643,9 +1651,9 @@ audio effects after it keep running and keep their settings; saved with the proj
 - **Settings** — a larger window with a sidebar grouped into Devices, Remote control,
   Plug-ins and General (each page with an icon and a short description; every setting on the
   page named for it), large switches, latency in
-  milliseconds, colour themes shown as miniature Nota windows, and key-cap shortcuts with a filter.
+  milliseconds, colour themes shown as miniature Agent DAW windows, and key-cap shortcuts with a filter.
 - **Device window** (a device opened from a Drum Rack, Instrument Rack, Audio Effect Rack or
-  a Nota Rhythm voice): the title bar carries the device, track, preset picker, bypass and
+  a Rhythm voice): the title bar carries the device, track, preset picker, bypass and
   S / L size switch; a footer shows where the device sits, its live voice count and type.
 - **Edit Tags** — the browser's tag editor.
 - **Detail panel (Devices / Pattern / Clip)** — opens on a double-click: a track header shows
@@ -1670,7 +1678,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   pads, crossovers, thresholds, trim and loop markers, the Stereo Map dots), envelope nodes
   (instrument envelopes and audio clips' ADSR handles) and mod-matrix cells (double-click
   or **Clear** removes a route); Tab moves to the handle's next value.
-- **User manual** (EN / FR / RU, https://nota-daw.github.io/nota-docs/) — **Help ▸ Documentation**
+- **User manual** (EN / FR / RU, [docs/manual](docs/manual/README.md)) — **Help ▸ Documentation**
   opens it in the interface language, the start window links to the first-track tutorial, and
   each device header menu's **Documentation** item opens that device's page.
 - **Assistant panel** (#606, specs/098) — a chat docked on the right, full height (toolbar key,
@@ -1724,9 +1732,12 @@ audio effects after it keep running and keep their settings; saved with the proj
   `user-dirs.dirs` on Linux), relocated or translated ones included.
 - **Appearance**: **Look** — **New** or **Classic** (0.59's colours, corners and monospaced
   values, over any theme), applied live. **Clips** — **Solid** or **Tinted** Arrangement
-  clips, following the look until picked. **Colour theme** — **Dark**, **Light** or **Follow system** over two
-  rows of cards (Studio Dark and Ember Graphite; Studio Light and Ember Paper), each a
-  miniature Nota window in its own colours. Pick one theme, or with Follow system one for
+  clips, following the look until picked. **Colour theme** — **Dark**, **Light**, **Follow system** or
+  **Match Agent One** (on by default: wears the skin or look Agent One wears, and follows it live;
+  picking a theme stops matching) over two
+  rows of cards (Agent One's dark skins and looks, then Studio Dark and Ember Graphite; its
+  light ones, then Studio Light and Ember Paper), each a
+  miniature Agent DAW window in its own colours. Pick one theme, or with Follow system one for
   dark mode and one for light mode, switched with the OS appearance; the choice applies
   live and is remembered. User themes (skins) join the rows, tagged **User theme** and with
   a warning count when they have one. **Duplicate** (right-click a card) copies any theme
@@ -1750,19 +1761,19 @@ audio effects after it keep running and keep their settings; saved with the proj
   splitting** — on by default; a split then writes a 4 ms fade at the cut, which the corner
   handles can drag longer or shorter. **Open the detail panel when you select a track or
   clip** (off by default: a double-click opens it).
-- **Remote** and **AI control (MCP)** (the Remote control group): Nota Remote (see below);
+- **Remote** and **AI control (MCP)** (the Remote control group): Agent DAW Remote (see below);
   the MCP server on/off, a port field, and "Copy config" (copies a ready-made client JSON
   config to the clipboard).
-- **Language**: the interface language. Nota ships in **English**; every other
+- **Language**: the interface language. Agent DAW ships in **English**; every other
   language is downloaded from [nota-translations](https://github.com/nota-daw/nota-translations).
   The drop-down lists English, the installed languages and those available for download, each
   in its own name with how complete it is for this version; choosing one downloads it
   (checked against its published size and checksum) and keeps it for offline use. **Update**
   appears when a newer translation is published, **Remove** deletes one, and **Load file…**
-  runs Nota in a language file from disk, listing the entries it cannot use. The choice applies
-  after a restart, and the row says so, with a **Restart** button that closes Nota by its usual
+  runs Agent DAW in a language file from disk, listing the entries it cannot use. The choice applies
+  after a restart, and the row says so, with a **Restart** button that closes Agent DAW by its usual
   path (unsaved changes first). A stored language that is not installed yet is fetched in the
-  background at start and the status bar offers the restart; with update checks off, Nota asks
+  background at start and the status bar offers the restart; with update checks off, Agent DAW asks
   the network only when you click. Menus, panels, dialogs, tooltips, status and error messages
   and the command palette follow the language; device and parameter names, and anything you
   typed, stay as they are; a text a language lacks shows in English. `NOTA_UI_LANGUAGE` (a
@@ -1770,22 +1781,38 @@ audio effects after it keep running and keep their settings; saved with the proj
   text (application menu, open and save panels) follows the language from the next start. The
   Remote phone page, MCP tool descriptions and logs are not translated.
 - **Shortcuts**: every keyboard shortcut, editable (custom keys, conflicts, reset); mouse gestures for reference.
-- Settings, logs and autosaves live in `~/Library/Application Support/Nota/` (macOS) and
-  `%APPDATA%\Nota` (Windows).
+- Settings, logs and autosaves live in `~/Library/Application Support/Agent DAW/` (macOS) and
+  `%APPDATA%\Agent DAW` (Windows).
 
 ---
 
 ## MCP / AI control
 
 A built-in **MCP server** (over HTTP, loopback `127.0.0.1` only) lets an AI (Claude Desktop
-or Claude Code) write music directly in the open Nota project. Enable it in Settings →
+or Claude Code) write music directly in the open Agent DAW project. Enable it in Settings →
 AI control (MCP); it is off by default. Every edit goes through undo and
 appears in the UI immediately.
+
+The server answers local programs only: a request carrying a web page's `Origin`, a `Host` other
+than `127.0.0.1` / `localhost` / `[::1]` (DNS rebinding), a POST that is not JSON or a body over
+8 MB is refused before any tool or the audio tap runs. Every refusal and error reaches the agent
+with its reason ("There is no track with id 9; get_overview lists the tracks…"), so it can
+correct the call. Ids, beats, notes and file paths are checked before the engine sees them;
+exports never replace a file without `overwrite=true`; opening or starting a project is refused
+while there are unsaved changes.
 
 Coverage:
 - **Transport**: play/stop, tempo, time signature, loop, metronome, loop record mode
   (`set_loop_record_mode`; `get_transport` reports it), discard and retry the take being
   recorded (`retry_take`).
+- **Project files**: `get_project_info` (path, name, unsaved changes), `save_project`,
+  `save_project_as` (never overwrites), `open_project` and `new_project` (both refused over
+  unsaved changes).
+- **Arrangement clips**: `get_clip_info`, `delete_clip`, `duplicate_clip`, `split_clip`,
+  `rename_clip`, `set_clip_active`, `set_clip_gain` (dB), `set_clip_pitch`, `set_clip_reverse`,
+  `move_clip_to_track`, `add_audio_clip` (a file on an audio track), time ranges
+  (`delete_range`, `duplicate_range`, `insert_time`), `quantize_notes` (grid and strength) and
+  `transpose_notes`; `duplicate_track`.
 - **Project**: `get_overview` (a full snapshot); the arrangement's sections
   (`list_sections`, `set_sections`) and rearranging the song by them (`move_section`,
   `duplicate_section_with_content`, `delete_section_with_content`); version history — `list_versions` (with what
@@ -1794,14 +1821,14 @@ Coverage:
 - **Tracks**: add and remove, volume/pan/mute/solo, groups and their Link, sends.
 - **Instruments**: add by kind, read and write parameters (by index or by stable id), turn
   on or off (`set_device_bypass` with device index -1; `get_overview` shows it), replace with
-  another built-in or an empty rack (`set_track_instrument`); read / shape Nota Keys in
-  musical terms (`read_keys`, `set_keys`); Nota Twin's sides, parts, matrix and patterns
+  another built-in or an empty rack (`set_track_instrument`); read / shape Keys in
+  musical terms (`read_keys`, `set_keys`); Twin's sides, parts, matrix and patterns
   (`read_twin`, `set_twin_morph_side`, `copy_twin_side`, `copy_twin_part`, `set_twin_route`,
   `get_twin_pattern`, `set_twin_pattern`, `twin_pattern_to_clip`).
 - **Moving devices**: `move_device_to_track` moves or copies an audio effect, a MIDI effect or
   the instrument to another track, with its automation.
 - **Audio effects**: add, remove, reorder, bypass, parameters; load an audio file into a
-  device (a Nota Chamber impulse response) and read its resource text (IR names).
+  device (a Chamber impulse response) and read its resource text (IR names).
 - **MIDI clips and notes**: piano roll — add a clip, read/write/append/clear notes, move
   and split; read and write a clip's controller curves (sustain, wheels, any CC).
 - **Automation**: create a lane (volume, pan, a device, plug-in or instrument parameter),
@@ -1837,7 +1864,7 @@ Coverage:
   Sampler in real units (`read_sampler`, `set_sampler`).
 - **Mixer**: sends to returns, the return list, track and master meters, record source.
 - **Sidechain**: `list_sidechain_sources` (tracks with their pads / chains / voices and the free
-  routes), `set_device_sidechain` / `get_device_sidechain` with a `sourcePart`, and Nota
+  routes), `set_device_sidechain` / `get_device_sidechain` with a `sourcePart`, and Agent DAW
   Flux's React with `set_instrument_sidechain` / `get_instrument_sidechain`.
 - **Plugins**: list the AU/VST3 catalogue, look up by id, add as an instrument or insert
   effect, open and close the editor, read and write parameters and state.
@@ -1852,8 +1879,8 @@ Coverage:
 - **AI models**: `list_ai_models` (installed or not), `separate_stems` (a clip → a group of
   Drums / Bass / Other / Vocals tracks), `convert_audio_to_midi` (melody or harmony with
   basic-pitch → a new MIDI track). Installing models stays with the user.
-- **Nota Mosaic**: read and shape it, edit zones and groups, import SFZ, map a folder of
-  samples by name, list and load its factory and pack presets (see Nota Mosaic above).
+- **Mosaic**: read and shape it, edit zones and groups, import SFZ, map a folder of
+  samples by name, list and load its factory and pack presets (see Mosaic above).
 - **Sample library**: `search_samples` (kind, BPM range, key, words in the path),
   `get_sample_info`, `find_similar_samples`, `get_project_key` / `set_project_key`.
 - **MIDI devices and MIDI Learn over MCP**: list connected MIDI inputs, toggle listening,

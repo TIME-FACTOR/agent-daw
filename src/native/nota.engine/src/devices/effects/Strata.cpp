@@ -259,7 +259,7 @@ void Strata::process(float* buf, int32_t frames) {
 
 // ---- built-in device identity --------------------------------------------
 const char* Strata::displayName() const {
-    return "Nota Strata";
+    return "Strata";
 }
 int32_t Strata::builtinKind() const {
     return 15;

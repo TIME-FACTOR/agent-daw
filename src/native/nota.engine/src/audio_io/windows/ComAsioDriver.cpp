@@ -123,7 +123,7 @@ std::string ansiToUtf8(const char* s) {
 
 void controlThread(std::shared_ptr<ComAsioDriver::Shared> sh) {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    sh->window = CreateWindowExW(0, L"STATIC", L"Nota ASIO", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr,
+    sh->window = CreateWindowExW(0, L"STATIC", L"Agent DAW ASIO", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr,
                                  GetModuleHandleW(nullptr), nullptr);
     while (!sh->quit) {
         MsgWaitForMultipleObjects(1, &sh->wake, FALSE, INFINITE, QS_ALLINPUT);
@@ -190,7 +190,7 @@ template <class F> bool ComAsioDriver::call(F fn, unsigned timeoutMs) {
 std::unique_ptr<ComAsioDriver> ComAsioDriver::create(const std::string& clsid, bool& timedOut, std::string& error) {
     timedOut = false;
     if (g_driverAbandoned.load()) {
-        error = "an earlier ASIO driver stopped responding — restart Nota to use ASIO again";
+        error = "an earlier ASIO driver stopped responding — restart Agent DAW to use ASIO again";
         return nullptr;
     }
     const int wn = MultiByteToWideChar(CP_UTF8, 0, clsid.c_str(), -1, nullptr, 0);

@@ -50,10 +50,10 @@ public static class RemoteParams
         int kind = e.TrackInstrumentKind(trackId);
         string name = kind switch
         {
-            0 => "Nota Synth", 1 => "Sampler", 2 => "Nota Physical", 3 => "Instrument Rack", 4 => "Drum Rack",
-            5 => "Nota Aurora", 6 => "Nota Volt", 7 => "Nota Bass", 8 => "Nota Pendulum", 9 => "Nota Operator",
-            10 => "Nota Grain", 11 => "Nota Flux", 12 => "Nota Rhythm", 13 => "Nota Monolith", 14 => "Nota Pentad",
-            15 => "Nota Consort", 16 => "Nota Keys", 17 => "Nota Mosaic", 18 => "Nota Twin", _ => "",
+            0 => "Synth", 1 => "Sampler", 2 => "Physical", 3 => "Instrument Rack", 4 => "Drum Rack",
+            5 => "Aurora", 6 => "Volt", 7 => "Bass", 8 => "Pendulum", 9 => "Operator",
+            10 => "Grain", 11 => "Flux", 12 => "Rhythm", 13 => "Monolith", 14 => "Pentad",
+            15 => "Consort", 16 => "Keys", 17 => "Mosaic", 18 => "Twin", _ => "",
         };
         if (name.Length > 0) return name;
         string id = e.TrackInstrumentPluginId(trackId);
@@ -88,8 +88,8 @@ public static class RemoteParams
                 if (id == "vecx") xi = i; else if (id == "vecy") yi = i;
             }
             if (xi >= 0 && yi >= 0)
-                return (new RemoteParam(RemoteParamKind.PluginParam, trackId, -1, xi, "Vector X", "Nota Flux"),
-                        new RemoteParam(RemoteParamKind.PluginParam, trackId, -1, yi, "Vector Y", "Nota Flux"));
+                return (new RemoteParam(RemoteParamKind.PluginParam, trackId, -1, xi, "Vector X", "Flux"),
+                        new RemoteParam(RemoteParamKind.PluginParam, trackId, -1, yi, "Vector Y", "Flux"));
         }
         int devs = e.TrackDeviceCount(trackId);
         for (int d = 0; d < devs; d++)

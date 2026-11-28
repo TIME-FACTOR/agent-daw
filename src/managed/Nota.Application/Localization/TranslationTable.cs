@@ -87,7 +87,7 @@ public sealed class TranslationTable
                 || !fv.TryGetInt32(out var version))
                 return Fail("formatVersion is missing", out error);
             if (version != FormatVersion)
-                return Fail($"language file format {version} is not supported (this Nota reads format {FormatVersion})", out error);
+                return Fail($"language file format {version} is not supported (this Agent DAW reads format {FormatVersion})", out error);
 
             var code = Str(root, "code");
             if (!CodePattern.IsMatch(code)) return Fail($"invalid code '{code}'", out error);
@@ -151,7 +151,7 @@ public sealed class TranslationTable
     {
         var usable = new Dictionary<string, Translation>(StringComparer.Ordinal);
         foreach (var (key, t) in _strings)
-            if (reference.TryGet(key, out var r) && EntryProblem(t, r) is null) usable[key] = t;
+            if (reference.TryGet(key, out var r) && EntryProblem(t, r) is null) usable[key] = Brand.Translate(t, r);
         return usable;
     }
 
