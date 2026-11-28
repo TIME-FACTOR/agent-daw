@@ -277,6 +277,17 @@ internal static class SkinPreviewRenderer
 
     // ── layout and pixels ───────────────────────────────────────────────────────────────
 
+    // Agent DAW: AGENTDAW_SHOT_SCALE=2 renders the pictures at twice the pixels (Retina images for
+    // the website); 1, the default, is the size the MCP tool has always returned.
+    private static double Scale =>
+        double.TryParse(Environment.GetEnvironmentVariable("AGENTDAW_SHOT_SCALE"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var s) && s is >= 1 and <= 3 ? s : 1;
+
+    private static Vector Dpi => new(96 * Scale, 96 * Scale);
+
+    private static PixelSize Pixels(Size size) => new(
+        Math.Max(1, (int)Math.Ceiling(size.Width * Scale)), Math.Max(1, (int)Math.Ceiling(size.Height * Scale)));
+
     // One hosted surface, in the worn skin: re-skin its tree, lay it out, and draw its content on
     // the window's ground (the window itself is transparent and off screen).
     private static byte[] Snap(Window host, Control content)
@@ -286,14 +297,14 @@ internal static class SkinPreviewRenderer
         host.UpdateLayout();
         host.UpdateLayout();
         var size = content.Bounds.Size;
-        var px = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width)), Math.Max(1, (int)Math.Ceiling(size.Height)));
-        using var bitmap = new RenderTargetBitmap(px, new Vector(96, 96));
+        var px = Pixels(size);
+        using var bitmap = new RenderTargetBitmap(px, Dpi);
         using (var ctx = bitmap.CreateDrawingContext())
-            ctx.FillRectangle(host.Background ?? NotaPalette.BgApp, new Rect(0, 0, px.Width, px.Height));
-        using var top = new RenderTargetBitmap(px, new Vector(96, 96));
+            ctx.FillRectangle(host.Background ?? NotaPalette.BgApp, new Rect(size));
+        using var top = new RenderTargetBitmap(px, Dpi);
         top.Render(content);
         using (var ctx = bitmap.CreateDrawingContext(false))
-            ctx.DrawImage(top, new Rect(0, 0, px.Width, px.Height));
+            ctx.DrawImage(top, new Rect(size));
         using var ms = new MemoryStream();
         bitmap.Save(ms);
         return ms.ToArray();
@@ -301,8 +312,7 @@ internal static class SkinPreviewRenderer
 
     private static byte[] Snap(Visual visual, Size size)
     {
-        var px = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width)), Math.Max(1, (int)Math.Ceiling(size.Height)));
-        using var bitmap = new RenderTargetBitmap(px, new Vector(96, 96));
+        using var bitmap = new RenderTargetBitmap(Pixels(size), Dpi);
         bitmap.Render(visual);
         using var ms = new MemoryStream();
         bitmap.Save(ms);

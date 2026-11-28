@@ -159,11 +159,11 @@ internal static class TwinTests
         using var e = new NotaEngine();
         int t = e.AddTwinTrack();
         yield return (t > 0 && e.TrackInstrumentKind(t) == 18, "AddTwinTrack adds a kind 18 instrument");
-        yield return (e.DeviceName(t, -1) == "Nota Twin", $"instrument is Nota Twin (got '{e.DeviceName(t, -1)}')");
-        yield return (InstrumentView.Index(e, t) >= 0 && !InstrumentView.IsMini(e, t), "Nota Twin has an S / L view param and opens as L");
+        yield return (e.DeviceName(t, -1) == "Twin", $"instrument is Twin (got '{e.DeviceName(t, -1)}')");
+        yield return (InstrumentView.Index(e, t) >= 0 && !InstrumentView.IsMini(e, t), "Twin has an S / L view param and opens as L");
 
         int n = e.PluginParamCount(t, -1);
-        yield return (n == Params, $"Nota Twin exposes {Params} params (got {n})");
+        yield return (n == Params, $"Twin exposes {Params} params (got {n})");
         var ids = new HashSet<string>();
         bool named = true;
         for (int i = 0; i < n; i++)
@@ -259,7 +259,7 @@ internal static class TwinTests
             "duplicate track clones the twin patch");
 
         int other = e.AddVoltSynthTrack();
-        yield return (e.SetTrackBuiltinInstrument(other, 18) && e.TrackInstrumentKind(other) == 18, "replace swaps an instrument for Nota Twin");
+        yield return (e.SetTrackBuiltinInstrument(other, 18) && e.TrackInstrumentKind(other) == 18, "replace swaps an instrument for Twin");
 
         var silent = Render(e, 4096);
         yield return (silent.All(float.IsFinite), "the twin shell renders finite");
@@ -313,7 +313,7 @@ internal static class TwinTests
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 18).ToList();
         var folders = mine.Select(p => p.Category).Distinct().ToList();
-        yield return (mine.Count >= 110 && folders.Count >= 11, $"Nota Twin ships ≥ 110 factory presets in ≥ 11 folders ({mine.Count} in {string.Join(", ", folders)})");
+        yield return (mine.Count >= 110 && folders.Count >= 11, $"Twin ships ≥ 110 factory presets in ≥ 11 folders ({mine.Count} in {string.Join(", ", folders)})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !ids.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         yield return (bad.Count == 0, $"every Twin preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int tp = e.AddTwinTrack();
@@ -412,7 +412,7 @@ internal static class TwinTests
         }
 
         // ---- expression (US3) ---------------------------------------------------------------------
-        yield return (e.TrackInstrumentSupportsMpe(t), "Nota Twin reports MPE support");
+        yield return (e.TrackInstrumentSupportsMpe(t), "Twin reports MPE support");
         int[] six = { 48, 52, 55, 58, 62, 65 };   // no note an octave of another
         double[] fund = six.Select(n => 440 * Math.Pow(2, (n - 69) / 12.0)).ToArray();
         float[] Expr(Action<NotaEngine, int>? after)

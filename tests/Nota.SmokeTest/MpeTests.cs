@@ -16,8 +16,8 @@ internal static class MpeTests
     // Built-in kinds that take per-note expression, and one that doesn't.
     private static readonly (int Kind, string Name)[] Synths =
     {
-        (0, "Nota Synth"), (6, "Nota Volt"), (5, "Nota Aurora"), (9, "Nota Operator"), (14, "Nota Pentad"), (2, "Nota Physical"),
-        (16, "Nota Keys"),
+        (0, "Synth"), (6, "Volt"), (5, "Aurora"), (9, "Operator"), (14, "Pentad"), (2, "Physical"),
+        (16, "Keys"),
     };
     private const int NotMpeKind = 13;   // Nota Monolith (mono)
 
@@ -85,7 +85,7 @@ internal static class MpeTests
             double rTail = Rms(tail);
             var struck = Note(2, 57, blocks: 400)[^(Block * 20)..];
             yield return (bowed.All(float.IsFinite) && rTail < 0.5 && rTail > Rms(struck) * 2,
-                $"Nota Physical: pressure bows a held note — it sustains and stays bounded (tail rms {Rms(struck):F4} struck → {rTail:F4} bowed)");
+                $"Physical: pressure bows a held note — it sustains and stays bounded (tail rms {Rms(struck):F4} struck → {rTail:F4} bowed)");
         }
 
         // Only the addressed note bends: two notes, bend one, its partner stays put.

@@ -64,7 +64,7 @@ class Synth final : public Instrument {
     Synth();
 
     int32_t kind() const override { return 0; } // built-in Synth (M7-6) — project compat
-    const char* displayName() const override { return "Nota Synth"; }
+    const char* displayName() const override { return "Synth"; }
 
     void setSampleRate(double sr) override {
         sampleRate_ = sr > 0 ? sr : 44100.0;

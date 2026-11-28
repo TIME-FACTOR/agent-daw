@@ -45,7 +45,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private bool IsMosaic(int t) => E.TrackInstrumentKind(t) == MosaicModel.Kind;
 
     [McpServerTool(Name = "read_mosaic"), Description(
-        "Read a Nota Mosaic track (built-in instrument kind 17, the multisample instrument). Returns a summary, a guide, the "
+        "Read a Mosaic track (built-in instrument kind 17, the multisample instrument). Returns a summary, a guide, the "
         + "program (name, source: sfz / folder / factory / sample, the registry pack it uses), loading state (loading / ready, "
         + "files, missing files, RAM in MB), zones / roots / velocity layers / release zones, the groups (gain, tune, round-robin "
         + "length and mode) and the voices (sounding / limit, strikes per key, pedal down). includeZones lists every zone "
@@ -73,7 +73,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "set_mosaic"), Description(
-        "Shape a Nota Mosaic's shared sound (kind 17) in musical units; every argument is optional and only the given ones change. "
+        "Shape a Mosaic's shared sound (kind 17) in musical units; every argument is optional and only the given ones change. "
         + "voiceMode Poly | Mono | Choke; polyphony 16 | 32 | 64 | 128; perKey 1..4 (strikes of one key ringing together); "
         + "oldFadeMs 1..200 (how fast a stolen voice fades); releaseTriggers on/off; releaseVolumeDb -36..6; releaseDropDb 0..-24 "
         + "(how much quieter a release sample is after a 2 s hold); velocityPercent 0..100 (Vel → Vol); velocityCurve -100 (soft) "
@@ -85,7 +85,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
         double? sustainPercent = null, double? releaseMs = null, string? filter = null, double? cutoffHz = null, double? resonancePercent = null,
         double? transposeSemitones = null, double? glideMs = null, double? volumeDb = null) => Mutate(() =>
     {
-        if (!IsMosaic(trackId)) return $"error: track {trackId} is not a Nota Mosaic";
+        if (!IsMosaic(trackId)) return $"error: track {trackId} is not a Mosaic";
         var errors = new List<string>();
         static int Find(string[] names, string v) => Array.FindIndex(names, n => string.Equals(n, v.Trim(), StringComparison.OrdinalIgnoreCase));
         if (voiceMode is not null) { int m = Find(MosaicModel.VoiceNames, voiceMode); if (m < 0) errors.Add($"voiceMode '{voiceMode}'"); else Set(trackId, "voicemode", m / 2.0); }
@@ -114,7 +114,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "set_mosaic_zone"), Description(
-        "Edit one zone of a Nota Mosaic (indices from read_mosaic includeZones); only the given fields change. zone -1 adds a zone "
+        "Edit one zone of a Mosaic (indices from read_mosaic includeZones); only the given fields change. zone -1 adds a zone "
         + "playing sampleFile (an absolute path). root / keyLo / keyHi as note names (C4 = 60) or MIDI numbers; velLo / velHi 0..127; "
         + "tuneCents; gainDb; pan -1..1; loop Off | Fwd | Ping; group (index); step (round-robin position); release (a release "
         + "trigger); remove deletes the zone. One undo step. Returns the program summary.")]
@@ -122,7 +122,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
         int? velLo = null, int? velHi = null, double? tuneCents = null, double? gainDb = null, double? pan = null, string? loop = null,
         int? group = null, int? step = null, bool? release = null, bool remove = false) => Mutate(() =>
     {
-        if (!IsMosaic(trackId)) return $"error: track {trackId} is not a Nota Mosaic";
+        if (!IsMosaic(trackId)) return $"error: track {trackId} is not a Mosaic";
         var p = MosaicProgram.Parse(E.MosaicProgram(trackId));
         MosaicZone z;
         if (zone < 0)
@@ -160,12 +160,12 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "set_mosaic_group"), Description(
-        "Edit a group (layer) of a Nota Mosaic: name, gainDb, tuneCents, roundRobin (steps 1..16) and roundRobinMode Sequential | "
+        "Edit a group (layer) of a Mosaic: name, gainDb, tuneCents, roundRobin (steps 1..16) and roundRobinMode Sequential | "
         + "Random | No repeat. group -1 adds a group. One undo step.")]
     public Task<string> SetMosaicGroup(int trackId, int group, string? name = null, double? gainDb = null, double? tuneCents = null,
         int? roundRobin = null, string? roundRobinMode = null) => Mutate(() =>
     {
-        if (!IsMosaic(trackId)) return $"error: track {trackId} is not a Nota Mosaic";
+        if (!IsMosaic(trackId)) return $"error: track {trackId} is not a Mosaic";
         var p = MosaicProgram.Parse(E.MosaicProgram(trackId));
         MosaicGroup g;
         if (group < 0) { g = new MosaicGroup { Name = $"Group {p.Groups.Count + 1}" }; p.Groups.Add(g); }
@@ -186,7 +186,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "import_sfz"), Description(
-        "Load an SFZ instrument into a Nota Mosaic (trackId <= 0 adds a new Mosaic track). controllers selects an articulation "
+        "Load an SFZ instrument into a Mosaic (trackId <= 0 adds a new Mosaic track). controllers selects an articulation "
         + "the SFZ switches by CC, e.g. \"110=64\" (comma-separated). Samples load in the background. Returns what was imported "
         + "and what Mosaic ignored (modulation it doesn't play), and the articulation controllers with their values.")]
     public Task<SfzImport> ImportSfz(string path, int trackId = -1, string? controllers = null) => Mutate(() =>
@@ -210,12 +210,12 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "create_multisample"), Description(
-        "Map a folder of samples into Nota Mosaic instruments by their file names (\"trombone_gb4.wav\", \"piano_c4_f_rr2.wav\", "
+        "Map a folder of samples into Mosaic instruments by their file names (\"trombone_gb4.wav\", \"piano_c4_f_rr2.wav\", "
         + "\"x_a2_rel.wav\"): each name stem is an instrument; the note, velocity layer (pp…ff, v1…), round-robin step (rr2) and "
         + "release mark come from the name, a file without a note gets one from pitch detection, and the octave numbering "
         + "(C3 or C4 = 60) is checked by ear. dryRun (default) returns the proposal: per instrument its files, roots, layers, "
         + "gaps and every file's reading. With dryRun false, instrument (a name stem, default the first) loads into trackId "
-        + "(<= 0: a new Mosaic track) and savePresets writes a preset per instrument under Nota Mosaic → Packs → the folder's name. "
+        + "(<= 0: a new Mosaic track) and savePresets writes a preset per instrument under Mosaic → Packs → the folder's name. "
         + "octave forces the convention: \"C4\" (names as written) or \"C3\" (shift up an octave).")]
     public async Task<MultisampleResult> CreateMultisample(string folder, bool dryRun = true, string? instrument = null, int trackId = -1,
         bool savePresets = false, string? octave = null, int edgeStretch = 12)
@@ -250,14 +250,14 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     }
 
     [McpServerTool(Name = "list_mosaic_presets"), Description(
-        "List Nota Mosaic's presets: the factory multisamples (rendered on first use) and the pack presets — made for each "
+        "List Mosaic's presets: the factory multisamples (rendered on first use) and the pack presets — made for each "
         + "installed sample pack (its SFZ, else its file names) and by create_multisample. Load one with load_mosaic_preset.")]
     public Task<PresetRow[]> ListMosaicPresets() => Read(() =>
         factory.All().Where(p => p.IsInstrument && p.BuiltinKind == MosaicModel.Kind).Select(p => new PresetRow(p.DisplayName, "factory", p.Category))
             .Concat(packs.Presets().Select(p => new PresetRow(p.Name, p.Source == "sfz" ? "sfz" : "pack", p.Folder))).ToArray());
 
     [McpServerTool(Name = "load_mosaic_preset"), Description(
-        "Load a Nota Mosaic preset by name (a factory name, or a pack preset's name; folder narrows it) into trackId "
+        "Load a Mosaic preset by name (a factory name, or a pack preset's name; folder narrows it) into trackId "
         + "(<= 0: a new Mosaic track), or with chain >= 0 into that Instrument Rack chain's Mosaic. Samples load in the "
         + "background. Returns the track id, or -1 when no preset matches (or the chain holds no Mosaic).")]
     public Task<int> LoadMosaicPreset(string name, int trackId = -1, string? folder = null, int chain = -1) => Mutate(() =>
@@ -276,7 +276,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "scan_sample_packs"), Description(
-        "Make Nota Mosaic presets for every installed sample pack that has none yet (normally automatic at start and after an "
+        "Make Mosaic presets for every installed sample pack that has none yet (normally automatic at start and after an "
         + "install). Returns how many presets were written.")]
     public Task<int> ScanSamplePacks() => packs.ScanAsync();
 }

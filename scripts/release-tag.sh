@@ -29,6 +29,6 @@ git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1 \
 grep -qE "^## \[${version}\]" CHANGELOG.md || fail "CHANGELOG.md has no '## [${version}]' section"
 scripts/release-notes.sh "$version" github >/dev/null  # fails if either notes file is missing
 
-git tag -a "$tag" -m "Nota ${tag}"
+git tag -a "$tag" -m "Agent DAW ${tag}"
 echo "Created ${tag} on $(git rev-parse --short HEAD). Push it to start the release build:"
 echo "  git push origin ${tag}"

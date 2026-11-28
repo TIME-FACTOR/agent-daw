@@ -111,10 +111,10 @@ internal static class MosaicTests
             new FactoryPresetCatalog(), mosaic: packs);
         var rows = vm.Instruments;
         var mosaic = rows.FirstOrDefault(r => r.BuiltinKind == MosaicModel.Kind && r.Depth == 0);
-        if (mosaic is null) { yield return (false, "browser lists Nota Mosaic"); yield break; }
+        if (mosaic is null) { yield return (false, "browser lists Mosaic"); yield break; }
         vm.ToggleExpand(mosaic);
         var packsRow = rows.FirstOrDefault(r => r.Name == "Packs" && r.Kind == Nota.Presentation.BrowserItemKind.Folder);
-        if (packsRow is null) { yield return (false, "Nota Mosaic → Packs is listed"); yield break; }
+        if (packsRow is null) { yield return (false, "Mosaic → Packs is listed"); yield break; }
         vm.ToggleExpand(packsRow);
         var pack = rows.FirstOrDefault(r => r.Name == "Osiris" && r.Kind == Nota.Presentation.BrowserItemKind.Folder);
         if (pack is null) { yield return (false, "Packs lists the pack"); yield break; }
@@ -160,22 +160,22 @@ internal static class MosaicTests
         var esc2 = MosaicProgram.Parse(esc.Serialize());
         yield return (esc2.Name == "Grand 100% = Piano" && esc2.Files[0] == "samples:Downloaded/Osiris Piano/C4 soft.flac",
             "names and paths with spaces, % and = survive the text");
-        yield return (MosaicPaths.ToRef("/Users/x/Music/Nota Samples/Downloaded/P/a.wav", "/Users/x/Music/Nota Samples", null) == "samples:Downloaded/P/a.wav"
+        yield return (MosaicPaths.ToRef("/Users/x/Music/Agent DAW Samples/Downloaded/P/a.wav", "/Users/x/Music/Agent DAW Samples", null) == "samples:Downloaded/P/a.wav"
                       && MosaicPaths.Resolve("samples:Downloaded/P/a.wav", "/S", null) == Path.Combine("/S", "Downloaded", "P", "a.wav"),
             "sample references are relative to the Samples folder");
 
         using (var e = new NotaEngine())
         {
             int t = e.AddMosaicTrack();
-            yield return (t > 0 && e.TrackInstrumentKind(t) == MosaicModel.Kind && e.DeviceName(t, -1) == "Nota Mosaic",
-                $"AddMosaicTrack adds kind 17 Nota Mosaic (got {e.TrackInstrumentKind(t)} '{e.DeviceName(t, -1)}')");
+            yield return (t > 0 && e.TrackInstrumentKind(t) == MosaicModel.Kind && e.DeviceName(t, -1) == "Mosaic",
+                $"AddMosaicTrack adds kind 17 Mosaic (got {e.TrackInstrumentKind(t)} '{e.DeviceName(t, -1)}')");
             int pc = e.PluginParamCount(t, -1);
             var ids = new HashSet<string>();
             bool names = true;
             for (int i = 0; i < pc; i++) { ids.Add(e.PluginParamId(t, -1, i)); if (e.PluginParamName(t, -1, i).Length == 0) names = false; }
-            yield return (pc == 34 && ids.Count == pc && names, $"Nota Mosaic exposes 34 params with unique ids and names (got {pc})");
-            yield return (e.TrackInstrumentSupportsMpe(t), "Nota Mosaic reports MPE support");
-            yield return (InstrumentView.Index(e, t) >= 0 && !InstrumentView.IsMini(e, t), "Nota Mosaic has an S / L view param and opens as L");
+            yield return (pc == 34 && ids.Count == pc && names, $"Mosaic exposes 34 params with unique ids and names (got {pc})");
+            yield return (e.TrackInstrumentSupportsMpe(t), "Mosaic reports MPE support");
+            yield return (InstrumentView.Index(e, t) >= 0 && !InstrumentView.IsMini(e, t), "Mosaic has an S / L view param and opens as L");
             yield return (MosaicModel.Poly(e.PluginParamGet(t, -1, Pi(e, t, "polyphony"))) == 64 && MosaicModel.PerKey(e.PluginParamGet(t, -1, Pi(e, t, "perkey"))) == 2,
                 "defaults: Poly 64, 2 strikes per key");
 
@@ -295,7 +295,7 @@ internal static class MosaicTests
             int t3 = e.DuplicateTrack(t);
             yield return (t3 > 0 && e.MosaicProgram(t3) == text && e.TryGetMosaicStatus(t3, out var s3) && s3.State == 2,
                 "duplicating the track shares the loaded samples (ready at once)");
-            yield return (e.SetTrackBuiltinInstrument(e.AddInstrumentTrack(), 17), "a track's instrument can be swapped to Nota Mosaic");
+            yield return (e.SetTrackBuiltinInstrument(e.AddInstrumentTrack(), 17), "a track's instrument can be swapped to Mosaic");
 
             // A zone edit (same files) swaps in at once and keeps playing.
             e.TrackNoteOn(t, 60, 0.3f); Render(e, 1024);
@@ -431,7 +431,7 @@ internal static class MosaicTests
         {
             var cat = new FactoryPresetCatalog();
             var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == MosaicModel.Kind).ToList();
-            yield return (mine.Count >= 10 && mine.Any(p => p.DisplayName == "Init"), $"Nota Mosaic ships factory presets (got {mine.Count})");
+            yield return (mine.Count >= 10 && mine.Any(p => p.DisplayName == "Init"), $"Mosaic ships factory presets (got {mine.Count})");
             foreach (var src in Nota.Infrastructure.Mosaic.MosaicSources.All)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -562,8 +562,8 @@ internal static class MosaicTests
             // MCP.
             var mcp = new Nota.Mcp.Tools.MosaicTools(e, new SyncDispatch(), new NoRefresh(), lib, new FactoryPresetCatalog());
             var inst = new Nota.Mcp.Tools.InstrumentTools(e, new SyncDispatch(), new NoRefresh());
-            yield return (inst.ListInstrumentKinds().Any(k => k.Kind == 17 && k.Name == "Nota Mosaic") && inst.AddInstrumentTrack(17).Result is var mt && e.TrackInstrumentKind(mt) == 17,
-                "MCP add_instrument_track(17) adds a Nota Mosaic");
+            yield return (inst.ListInstrumentKinds().Any(k => k.Kind == 17 && k.Name == "Mosaic") && inst.AddInstrumentTrack(17).Result is var mt && e.TrackInstrumentKind(mt) == 17,
+                "MCP add_instrument_track(17) adds a Mosaic");
             var r = mcp.ReadMosaic(t, includeZones: true).Result;
             yield return (r is not null && r.Zones == 7 && r.Groups.Length == 3 && r.ZoneList?.Length == 7 && r.Loading == "ready" && r.VoiceLimit == 64,
                 $"read_mosaic reads the program ({r?.Summary})");

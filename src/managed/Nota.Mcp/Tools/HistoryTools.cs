@@ -23,7 +23,7 @@ public sealed class HistoryTools(
         [property: Description("When it was saved (ISO 8601, UTC)")] DateTimeOffset SavedAt,
         string? Label, string? Note, bool Starred,
         [property: Description("The project is at this version (its last save or switch)")] bool Current,
-        [property: Description("False when a newer Nota saved it and this build can't open it")] bool CanOpen,
+        [property: Description("False when a newer Agent DAW saved it and this build can't open it")] bool CanOpen,
         [property: Description("What it changed against its parent: tracks added/removed/renamed, tempo, meter, "
                                + "tracks whose clips (edited), devices (sound) or mixer (mix) changed, new audio files")]
         VersionChanges? Changes);
@@ -53,9 +53,9 @@ public sealed class HistoryTools(
         [Description("What this version is or what changed; optional")] string? note = null)
     {
         var path = await Read(() => project.ProjectPath)
-                   ?? throw new InvalidOperationException("The project has never been saved — ask the user to save it in Nota first.");
+                   ?? throw new InvalidOperationException("The project has never been saved — ask the user to save it in Agent DAW first.");
         if (!await await Read(() => project.SaveVersionAsync(string.IsNullOrWhiteSpace(note) ? null : note.Trim())))
-            throw new InvalidOperationException("The project couldn't be saved (see Nota's status bar).");
+            throw new InvalidOperationException("The project couldn't be saved (see Agent DAW's status bar).");
         if (!await Read(() => project.HistoryEnabled)) return null;   // saved, but versions are off
         var state = history.Read(path);
         return state.HeadVersion is { } head ? Info(head, state.Head) : null;
@@ -73,11 +73,11 @@ public sealed class HistoryTools(
         if (path is null) throw new InvalidOperationException("The project has no saved versions yet.");
         var target = history.Read(path).Versions.FirstOrDefault(v => v.Id == versionId)
                      ?? throw new ArgumentException($"No version '{versionId}' — see list_versions.");
-        if (!target.CanOpen) throw new InvalidOperationException("That version was saved by a newer Nota and can't be opened here.");
+        if (!target.CanOpen) throw new InvalidOperationException("That version was saved by a newer Agent DAW and can't be opened here.");
         if (dirty && !discardUnsavedChanges)
             throw new InvalidOperationException("The project has unsaved changes — save_version first, or pass discardUnsavedChanges: true.");
         if (!await await Read(() => project.SwitchToVersionAsync(versionId)))
-            throw new InvalidOperationException("Couldn't switch to that version (see Nota's status bar).");
+            throw new InvalidOperationException("Couldn't switch to that version (see Agent DAW's status bar).");
         var state = history.Read(path);
         return Info(state.Versions.First(v => v.Id == versionId), state.Head);
     }

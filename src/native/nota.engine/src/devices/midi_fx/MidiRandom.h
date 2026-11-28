@@ -46,7 +46,7 @@ class MidiRandom final : public MidiDevice {
     MidiRandom();
 
     int32_t midiKind() const override { return 5; }
-    const char* displayName() const override { return "Nota Random"; }
+    const char* displayName() const override { return "Random"; }
 
     void setSampleRate(double sr, int32_t) override { sr_ = sr > 0 ? sr : 44100.0; }
 

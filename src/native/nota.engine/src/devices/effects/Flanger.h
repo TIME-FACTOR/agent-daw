@@ -120,7 +120,7 @@ class Flanger : public Device {
     // Telemetry block. Called from the UI / MCP thread; lock-free against audio.
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
 
-    const char* displayName() const override { return "Nota Flanger"; }
+    const char* displayName() const override { return "Flanger"; }
     int32_t builtinKind() const override { return 23; }
 
     int32_t paramCount() const override { return kNumParams; }

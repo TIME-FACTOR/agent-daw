@@ -176,7 +176,7 @@ class AutoShift : public Device {
     // Telemetry, the pitch-class histogram, then the three histories (oldest first).
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
 
-    const char* displayName() const override { return "Nota Auto Shift"; }
+    const char* displayName() const override { return "Auto Shift"; }
     int32_t builtinKind() const override { return 10; }
 
     int32_t paramCount() const override { return kNumParams; }

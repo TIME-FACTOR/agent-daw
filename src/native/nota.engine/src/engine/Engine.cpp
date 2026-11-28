@@ -92,7 +92,7 @@ bool Engine::start() {
     for (int i = 0; i < 2000 && rendersInFlight_.load(std::memory_order_seq_cst) > 0; ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     if (rendersInFlight_.load(std::memory_order_seq_cst) > 0) {
-        audioFallbackReason_ = "a plug-in stopped responding inside the audio callback — restart Nota";
+        audioFallbackReason_ = "a plug-in stopped responding inside the audio callback — restart Agent DAW";
         return false;
     }
     bool ok = backend_->start([this](float* main, float* cue, int32_t n) { render(main, cue, n); }, bc);

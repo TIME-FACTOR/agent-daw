@@ -19,7 +19,7 @@ namespace Nota.App;
 
 internal static class MacAppMenu
 {
-    private const string AppName = "Nota";
+    private const string AppName = "Agent DAW";
     private const string ObjC = "/usr/lib/libobjc.dylib";
 
     [DllImport(ObjC)] private static extern IntPtr objc_getClass(string name);

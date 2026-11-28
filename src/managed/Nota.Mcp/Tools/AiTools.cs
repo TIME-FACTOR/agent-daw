@@ -16,16 +16,16 @@ public sealed class AiTools(
     IAudioEngine engine, IEngineDispatch dispatch, IArrangementRefresh refresh, IModelStore models, IClipAi ai)
     : EngineTools(engine, dispatch, refresh)
 {
-    private const string NotInstalled = " isn't installed. Ask the user to install it in Nota: Settings → Downloads → AI Models.";
+    private const string NotInstalled = " isn't installed. Ask the user to install it in Agent DAW: Settings → Downloads → AI Models.";
 
     public sealed record AiModelInfo(
         string Id, string Name,
-        [property: Description("The Nota feature it powers")] string Feature,
+        [property: Description("The Agent DAW feature it powers")] string Feature,
         bool Installed,
         [property: Description("What installing it would download now, in MB (the AI runtime included the first time)")] double DownloadMb);
 
     [McpServerTool(Name = "list_ai_models"), Description(
-        "List the AI models Nota can run on this computer (htdemucs → separate_stems, basic-pitch → convert_audio_to_midi) "
+        "List the AI models Agent DAW can run on this computer (htdemucs → separate_stems, basic-pitch → convert_audio_to_midi) "
         + "and whether each is installed. Only the user can install them, in Settings → Downloads → AI Models.")]
     public AiModelInfo[] ListAiModels()
         => models.Models.Select(m => new AiModelInfo(m.Id, m.Name, m.Feature, models.IsInstalled(m.Id),
@@ -56,7 +56,7 @@ public sealed class AiTools(
     public sealed record ConvertResult(int TrackId, int ClipIndex, int Notes);
 
     [McpServerTool(Name = "convert_audio_to_midi"), Description(
-        "Transcribe an audio clip into a MIDI clip on a new Nota Volt track, lined up with it, using the basic-pitch model. "
+        "Transcribe an audio clip into a MIDI clip on a new Volt track, lined up with it, using the basic-pitch model. "
         + "'harmony' keeps every note (chords, polyphony); 'melody' keeps one line, the strongest note wherever notes overlap. "
         + "Velocities follow how loud each note is.")]
     public async Task<ConvertResult> ConvertAudioToMidi(

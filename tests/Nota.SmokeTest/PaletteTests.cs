@@ -61,7 +61,7 @@ internal static class PaletteTests
     private static readonly PaletteContext Devices = new()
     {
         Origin = PaletteOrigin.Devices, TrackId = 2, TrackName = "Bass", TrackType = PaletteTrackType.Instrument,
-        InstrumentKind = 6, InstrumentName = "Nota Volt",
+        InstrumentKind = 6, InstrumentName = "Volt",
     };
 
     public static void Dump(string query)
@@ -77,29 +77,29 @@ internal static class PaletteTests
     private static readonly (string Query, string Expect)[] Golden =
     {
         // names, fuzzy (CP-9)
-        ("afl", "Nota Auto Filter"), ("nv", "Nota Vintage"), ("vintage", "Nota Vintage"), ("reverb", "Nota Reverb"),
-        ("comp", "Nota Compressor"), ("eq8", "Nota EQ-8"), ("eq 3", "Nota EQ-3"), ("volt", "Nota Volt"),
-        ("aurora", "Nota Aurora"), ("drum rack", "Nota Drum Rack"), ("pro-q", "Pro-Q 3"), ("proq", "Pro-Q 3"),
-        ("serum", "Serum"), ("valhalla", "ValhallaVintageVerb"), ("decap", "Decapitator"), ("beat repeat", "Nota Beat Repeat"),
+        ("afl", "Auto Filter"), ("vtg", "Vintage"), ("vintage", "Vintage"), ("reverb", "Reverb"),
+        ("comp", "Compressor"), ("eq8", "EQ-8"), ("eq 3", "EQ-3"), ("volt", "Volt"),
+        ("aurora", "Aurora"), ("drum rack", "Drum Rack"), ("pro-q", "Pro-Q 3"), ("proq", "Pro-Q 3"),
+        ("serum", "Serum"), ("valhalla", "ValhallaVintageVerb"), ("decap", "Decapitator"), ("beat repeat", "Beat Repeat"),
         // aliases / slang
-        ("verb", "Nota Reverb"), ("ott", "Nota Prism"), ("echo", "Nota Delay"), ("autotune", "Nota Auto Shift"),
-        ("de-esser", "De-Esser"), ("deesser", "Nota Dynamic EQ-8"), ("limiter", "Nota Ceiling"), ("bitcrusher", "Nota Crush"),
-        ("arpeggiator", "Nota Arp"), ("303", "Nota Volt"), ("wavetable", "Nota Aurora"), ("fm", "Nota Operator"), ("granular", "Nota Grain"),
+        ("verb", "Reverb"), ("ott", "Prism"), ("echo", "Delay"), ("autotune", "Auto Shift"),
+        ("de-esser", "De-Esser"), ("deesser", "Dynamic EQ-8"), ("limiter", "Ceiling"), ("bitcrusher", "Crush"),
+        ("arpeggiator", "Arp"), ("303", "Volt"), ("wavetable", "Aurora"), ("fm", "Operator"), ("granular", "Grain"),
         // typos (CP-10)
-        ("reverv", "Nota Reverb"), ("compresor", "Nota Compressor"), ("dealy", "Nota Delay"), ("chorsu", "Nota Chorus"),
+        ("reverv", "Reverb"), ("compresor", "Compressor"), ("dealy", "Delay"), ("chorsu", "Chorus"),
         // wrong layout (CP-10)
-        ("кумуки", "Nota Reverb"), ("вудфн", "Nota Delay"), ("сщьз", "Nota Compressor"), ("мщдв", "Nota Volt"),
+        ("кумуки", "Reverb"), ("вудфн", "Delay"), ("сщьз", "Compressor"), ("мщдв", "Volt"),
         // semantics (CP-14)
-        ("sidechain", "Sidechain Pump"), ("glue", "Glue Bus"), ("compressor for drums", "Nota Compressor"),
-        ("компрессор на барабаны", "Nota Compressor"), ("reverb for vocals", "Nota Reverb"), ("ревер для вокала", "Nota Reverb"),
-        ("tape saturation", "Tape Saturation"), ("тёплый перегруз", "Nota Vintage"), ("bass for techno", "Preset:*techno"),
-        ("эквалайзер", "Nota EQ-8"), ("лимитер для мастеринга", "Nota Ceiling"), ("гитарный усилитель", "Nota Valve"),
-        ("granular texture", "Nota Grain"), ("автотюн", "Nota Auto Shift"), ("тёплый пэд", "Preset:*pad"), ("warm pad", "Preset:*pad"),
-        ("dark reverb", "Nota Chamber"), ("acid bass", "Preset:*acid"), ("pluck", "Preset:*pluck"),
+        ("sidechain", "Sidechain Pump"), ("glue", "Glue Bus"), ("compressor for drums", "Compressor"),
+        ("компрессор на барабаны", "Compressor"), ("reverb for vocals", "Reverb"), ("ревер для вокала", "Reverb"),
+        ("tape saturation", "Tape Saturation"), ("тёплый перегруз", "Vintage"), ("bass for techno", "Preset:*techno"),
+        ("эквалайзер", "EQ-8"), ("лимитер для мастеринга", "Ceiling"), ("гитарный усилитель", "Valve"),
+        ("granular texture", "Grain"), ("автотюн", "Auto Shift"), ("тёплый пэд", "Preset:*pad"), ("warm pad", "Preset:*pad"),
+        ("dark reverb", "Chamber"), ("acid bass", "Preset:*acid"), ("pluck", "Preset:*pluck"),
         // actions & tracks (CP-6a)
         ("quant", "Quantize notes"), (">quant", "Quantize notes"), ("export", "Export audio…"), ("render", "Export audio…"),
         ("settings audio", "Settings: Audio"), ("hotkeys", "Settings: Shortcuts"), ("metronome", "Metronome"), ("tap tempo", "Tap tempo"),
-        ("@vox", "Lead Vox"), ("bass", "Bass"), ("phaser", "Nota Phaser"),
+        ("@vox", "Lead Vox"), ("bass", "Bass"), ("phaser", "Phaser"),
     };
 
     public static IEnumerable<(bool Ok, string Label)> Run()
@@ -156,15 +156,15 @@ internal static class PaletteTests
                       && search.Run("~lfo", Devices with { Origin = PaletteOrigin.Modular }).Items.Count > 0,
             "Modular nodes are offered only from Modular");
         var afl = search.Run("afl", Devices, flat: true).Items[0];
-        yield return (afl.Item.Name == "Nota Auto Filter" && afl.Mask == ((1UL << 5) | (1UL << 10) | (1UL << 12)),
-            "'afl' lights A·F·l in Nota Auto Filter (CP-9)");
+        yield return (afl.Item.Name == "Auto Filter" && afl.Mask == ((1UL << 0) | (1UL << 5) | (1UL << 7)),
+            "'afl' lights A·F·l in Auto Filter (CP-9)");
         var tp = search.Run("тёплый пэд", Devices, flat: true);
         var semantic = tp.Items.FirstOrDefault(h => tp.ReasonFor(h).Length > 0);
         yield return (tp.ReasonFor(semantic) == "warm · pad", $"a semantic hit says why: '{tp.ReasonFor(semantic)}' (CP-15)");
         var ru = search.Run("кумуки", Devices);
         yield return (ru.LayoutHint == "reverb", $"a query in the wrong layout is read as '{ru.LayoutHint}'");
         var exact = search.Run("vintage", Devices, flat: true).Items;
-        yield return (exact[0].Item.Name == "Nota Vintage", "an exact name beats every semantic match");
+        yield return (exact[0].Item.Name == "Vintage", "an exact name beats every semantic match");
 
         // ---- context: availability, the target line, hidden actions ----------------------------
         var none = new PaletteContext { Origin = PaletteOrigin.Arrangement };
@@ -174,10 +174,10 @@ internal static class PaletteTests
             "no track: an effect is inactive with a reason, an instrument makes a track (CP-4)");
         var audio = Devices with { TrackType = PaletteTrackType.Audio, InstrumentKind = -1, InstrumentName = "" };
         yield return (!PaletteTargets.Check(arp, audio).Ok, "a MIDI effect on an audio track says why not");
-        var sel = Devices with { Insert = new InsertPoint(ChainSection.Audio, 0, "Nota Vintage") };
-        yield return (PaletteTargets.Describe(reverb, sel, ApplyMode.Default).Text == "→ Bass · after Nota Vintage"
-                      && PaletteTargets.Describe(reverb, sel, ApplyMode.Replace).Text == "→ Bass · replaces Nota Vintage"
-                      && PaletteTargets.Describe(volt, sel, ApplyMode.Default).Text == "→ Bass · replaces Nota Volt"
+        var sel = Devices with { Insert = new InsertPoint(ChainSection.Audio, 0, "Vintage") };
+        yield return (PaletteTargets.Describe(reverb, sel, ApplyMode.Default).Text == "→ Bass · after Vintage"
+                      && PaletteTargets.Describe(reverb, sel, ApplyMode.Replace).Text == "→ Bass · replaces Vintage"
+                      && PaletteTargets.Describe(volt, sel, ApplyMode.Default).Text == "→ Bass · replaces Volt"
                       && PaletteTargets.Describe(volt, sel, ApplyMode.NewTrack).Text == "→ new MIDI track"
                       && PaletteTargets.Describe(reverb, sel, ApplyMode.KeepOpen).Text.EndsWith("keep open", StringComparison.Ordinal),
             "the target line follows the item and the modifiers (CP-6)");
@@ -192,7 +192,7 @@ internal static class PaletteTests
         var usage = new PaletteUsage(settings);
         usage.Record("d:be:3", fromPalette: true);
         var empty = search.Run("", Devices, suggested: PaletteTargets.Suggested(Devices));
-        yield return (empty.Rows.Count > 0 && empty.Rows[0].Header == "Recent" && empty.Items[0].Item.Name == "Nota Delay"
+        yield return (empty.Rows.Count > 0 && empty.Rows[0].Header == "Recent" && empty.Items[0].Item.Name == "Delay"
                       && empty.Rows.Any(r => r.Header?.StartsWith("Suggested", StringComparison.Ordinal) == true),
             "an empty query shows Recent, then Suggested for the context (CP-19)");
 
@@ -223,8 +223,8 @@ internal static class PaletteTests
 
         // Devices, card 0 selected: the palette's target vs the drag & drop gap after it.
         int a = Track(), b = Track();
-        var ctx = new PaletteContext { Origin = PaletteOrigin.Devices, TrackId = a, TrackType = PaletteTrackType.Instrument, InstrumentKind = 6, Insert = new InsertPoint(ChainSection.Audio, 0, "Nota EQ-8") };
-        var item = new PaletteItem { Kind = PaletteKind.Device, Id = "d:be:2", Name = "Nota Reverb", Role = PaletteDeviceRole.AudioEffect, Payload = reverb };
+        var ctx = new PaletteContext { Origin = PaletteOrigin.Devices, TrackId = a, TrackType = PaletteTrackType.Instrument, InstrumentKind = 6, Insert = new InsertPoint(ChainSection.Audio, 0, "EQ-8") };
+        var item = new PaletteItem { Kind = PaletteKind.Device, Id = "d:be:2", Name = "Reverb", Role = PaletteDeviceRole.AudioEffect, Payload = reverb };
         svc.Insert(reverb, PaletteInsert.TargetFor(ctx, item, ApplyMode.Default));
         svc.Insert(reverb, new InsertTarget(b, InsertPlacement.Insert, 1));
         yield return (Chain(a) == Chain(b) && Chain(a) == "0,2,3", $"Devices: the palette inserts after the selected card like a drop in that gap ({Chain(a)})");
@@ -241,7 +241,7 @@ internal static class PaletteTests
         yield return (Chain(e) == Chain(f) && Chain(e) == "0,3,2", "Arrangement: an effect goes to the end of the chain like a drop on the track");
 
         int g = Track();
-        var instItem = new PaletteItem { Kind = PaletteKind.Device, Id = "d:bi:5", Name = "Nota Aurora", Role = PaletteDeviceRole.Instrument, Payload = aurora };
+        var instItem = new PaletteItem { Kind = PaletteKind.Device, Id = "d:bi:5", Name = "Aurora", Role = PaletteDeviceRole.Instrument, Payload = aurora };
         int tracksBefore = eng.TrackCount;
         svc.Insert(aurora, PaletteInsert.TargetFor(arr with { TrackId = g }, instItem, ApplyMode.Default));
         yield return (eng.TrackInstrumentKind(g) == 5 && eng.TrackCount == tracksBefore && Chain(g) == "0,3",

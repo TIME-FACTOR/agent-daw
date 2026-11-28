@@ -334,7 +334,7 @@ int32_t BeatRepeat::scopeRead(float* out, int32_t maxSamples) const {
 }
 
 const char* BeatRepeat::displayName() const {
-    return "Nota Beat Repeat";
+    return "Beat Repeat";
 }
 int32_t BeatRepeat::builtinKind() const {
     return 11;

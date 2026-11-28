@@ -112,3 +112,26 @@ segmenting, note decoding), under the same licenses' terms.
 Portions © Apple Inc. On macOS, Nota calls the CoreAudio, CoreMIDI, AudioToolbox,
 AudioUnit, CoreAudioKit and GameController frameworks provided by the operating system.
 These are used under Apple's SDK terms and are **not** redistributed with Nota.
+
+## Agent One look faces
+VT323, Share Tech Mono, Fredoka, Space Mono, IBM Plex Mono, Cormorant Garamond, Oswald and
+Shippori Mincho, each under the **SIL Open Font License, Version 1.1** with its own copyright
+line (see [`OFL-1.1-look-fonts.txt`](OFL-1.1-look-fonts.txt)). Latin subsets, the same files
+Agent One ships for its looks, converted from WOFF2 to TTF without other change.
+
+## Michroma
+Copyright © 2011 The Michroma Project Authors.
+Licensed under the **SIL Open Font License, Version 1.1** (see
+[`OFL-1.1-Michroma.txt`](OFL-1.1-Michroma.txt)). Bundled unmodified for the Agent DAW wordmark. <https://github.com/googlefonts/Michroma-font>
+
+## Exo 2
+Copyright © 2013 The Exo 2 Project Authors.
+Licensed under the **SIL Open Font License, Version 1.1** (see
+[`OFL-1.1-Exo2.txt`](OFL-1.1-Exo2.txt)). Static instances (400, 500, 600, 700) cut from the
+variable font with fontTools, for the Agent One skins. <https://github.com/googlefonts/Exo-2.0>
+
+## Space Grotesk
+Copyright © 2020 The Space Grotesk Project Authors.
+Licensed under the **SIL Open Font License, Version 1.1** (see
+[`OFL-1.1-SpaceGrotesk.txt`](OFL-1.1-SpaceGrotesk.txt)). Static instances (400, 500, 700) cut
+from the variable font with fontTools. <https://github.com/floriankarsten/space-grotesk>

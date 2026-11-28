@@ -56,7 +56,7 @@ class MidiChord final : public MidiDevice {
     MidiChord();
 
     int32_t midiKind() const override { return 1; }
-    const char* displayName() const override { return "Nota Chord"; }
+    const char* displayName() const override { return "Chord"; }
 
     void setSampleRate(double sr, int32_t) override { sr_ = sr > 0 ? sr : 44100.0; }
 

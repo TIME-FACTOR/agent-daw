@@ -39,20 +39,21 @@ case "${ARCH}" in
   *) echo "usage: $0 arm64|x86_64" >&2; exit 2 ;;
 esac
 
-APP_NAME="Nota"
-BUNDLE_ID="com.nota.daw"
+APP_NAME="Agent DAW"
+EXE_NAME="Nota.App"   # the .NET apphost keeps its assembly name
+BUNDLE_ID="com.agentone.daw"
 VERSION="$(tr -d '[:space:]' < VERSION)"                       # single source of truth
 BUILD_NUMBER="$(echo "${VERSION}" | awk -F. '{ printf "%d%03d%03d", $1, $2, $3 }')"
 NATIVE_BUILD="$(pwd)/src/native/nota.engine/build-mac-${ARCH}"  # thin, per-arch
 OUT_DIR="${NOTA_DMG_DIR:-dist}"
-DMG="${OUT_DIR}/${APP_NAME}-${VERSION}-${ARCH}.dmg"
+DMG="${OUT_DIR}/Agent-DAW-${VERSION}-${ARCH}.dmg"
 
 WORK="$(pwd)/dist/_mac-${ARCH}"                                # scratch
 PUB="${WORK}/publish"
 APP="${WORK}/${APP_NAME}.app"
 CONTENTS="${APP}/Contents"
 
-echo "==> Nota ${VERSION} — ${ARCH} .dmg"
+echo "==> Agent DAW ${VERSION} — ${ARCH} .dmg"
 rm -rf "${WORK}"
 mkdir -p "${OUT_DIR}"
 
@@ -72,7 +73,7 @@ quiet dotnet publish src/managed/Nota.App -c Release -r "${RID}" --self-containe
 echo "==> Assembling ${APP_NAME}.app…"
 mkdir -p "${CONTENTS}/MacOS" "${CONTENTS}/Resources"
 cp -R "${PUB}/." "${CONTENTS}/MacOS/"
-chmod +x "${CONTENTS}/MacOS/${APP_NAME}.App" \
+chmod +x "${CONTENTS}/MacOS/${EXE_NAME}" \
          "${CONTENTS}/MacOS/nota-scanworker" 2>/dev/null || true
 
 echo "==> Generating app icon (${APP_NAME}.icns)…"
@@ -96,7 +97,7 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
   <key>CFBundleName</key>            <string>${APP_NAME}</string>
   <key>CFBundleDisplayName</key>     <string>${APP_NAME}</string>
   <key>CFBundleIdentifier</key>      <string>${BUNDLE_ID}</string>
-  <key>CFBundleExecutable</key>      <string>${APP_NAME}.App</string>
+  <key>CFBundleExecutable</key>      <string>${EXE_NAME}</string>
   <key>CFBundleIconFile</key>        <string>${APP_NAME}</string>
   <key>CFBundlePackageType</key>     <string>APPL</string>
   <key>CFBundleShortVersionString</key> <string>${VERSION}</string>
@@ -108,7 +109,7 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key>  <string>13.0</string>
   <key>NSHighResolutionCapable</key> <true/>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Nota records audio from your selected input device.</string>
+  <string>Agent DAW records audio from your selected input device.</string>
 </dict>
 </plist>
 PLIST
@@ -166,7 +167,7 @@ quiet "${DMGBUILD_VENV}/bin/dmgbuild" -s scripts/dmg-settings.py \
 rm -rf "${BG_TMP}"
 
 echo "==> Verifying:"
-echo -n "   apphost: "; lipo -archs "${CONTENTS}/MacOS/${APP_NAME}.App"
+echo -n "   apphost: "; lipo -archs "${CONTENTS}/MacOS/${EXE_NAME}"
 echo -n "   engine:  "; lipo -archs "${CONTENTS}/MacOS/libnota_engine.dylib"
 echo -n "   scanner: "; lipo -archs "${CONTENTS}/MacOS/nota-scanworker"
 for bin in "${APP_NAME}.App" libnota_engine.dylib nota-scanworker; do

@@ -23,7 +23,7 @@
   const STATE = ['', 'Stopped', 'Queued', 'Playing', 'Recording', 'Recording'];
 
   function guard(): boolean {
-    if (!app.canControl) { app.showToast('Nota lets this phone play notes only.'); return false; }
+    if (!app.canControl) { app.showToast('Agent DAW lets this phone play notes only.'); return false; }
     return true;
   }
 </script>

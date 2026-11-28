@@ -130,7 +130,7 @@ internal static class ArticulationManagerTests
 
             // Copy readable map files to other filenames, including a differing version of the
             // same ID. Both project-backed maps and maps only in the library must remain usable.
-            File.Copy(Path.Combine(dir, shared.Id + ArticulationMapFile.Extension), Path.Combine(dir, "copied.notamap"));
+            File.Copy(Path.Combine(dir, shared.Id + ArticulationMapFile.LegacyExtension), Path.Combine(dir, "copied.notamap"));
             var onlyInLibrary = shared.DuplicateAs("Library-only map");
             lib.Save(onlyInLibrary);
             var different = ArticulationMapFile.Read(ArticulationMapFile.Write(onlyInLibrary), "").Map!;

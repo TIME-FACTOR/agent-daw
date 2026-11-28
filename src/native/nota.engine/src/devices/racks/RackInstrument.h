@@ -27,7 +27,7 @@ class RackInstrument : public Instrument, public RackCore {
     RackInstrument();
     int32_t kind() const override { return 3; } // built-in Instrument Rack (project compat)
     const RackCore* asRack() const override { return this; }
-    const char* displayName() const override { return "Nota Instrument Rack"; }
+    const char* displayName() const override { return "Instrument Rack"; }
     bool hostsPlugin() const override { return chainsHostPlugin(); } // Drum Rack too
 
     void setSampleRate(double sr) override { setRates(sr, kMaxBlock); }

@@ -18,7 +18,7 @@ public static class AuroraTableWav
     {
         using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
         using var w = new BinaryWriter(fs);
-        byte[] clm = System.Text.Encoding.ASCII.GetBytes($"<!>{FrameSize} 00000000 wavetable (Nota)");
+        byte[] clm = System.Text.Encoding.ASCII.GetBytes($"<!>{FrameSize} 00000000 wavetable (Agent DAW)");
         int clmPad = clm.Length & 1;
         int dataBytes = frames.Length * sizeof(float);
         int riff = 4 + (8 + 16) + (8 + clm.Length + clmPad) + (8 + dataBytes);

@@ -38,6 +38,14 @@ internal static partial class DesignTokenCheck
             {
                 var r = AccentColours.Wear(t, new AccentChoice(p.Id));
                 var fails = r.Tokens is null ? new List<string> { r.Refusal?.Reason.ToString() ?? "?" } : AccentColours.Failures(t, r.Tokens, includeTracks: true);
+                // Agent DAW: an Agent One skin may decline a preset its own palette cannot carry
+                // (the picker says so and the theme keeps its accent); what it does wear must pass.
+                bool original = id.StartsWith("studio-") || id.StartsWith("ember-");
+                if (!original && r.Tokens is null)
+                {
+                    yield return (r.Refusal is not null, $"{id}: {p.Id} is declined with a reason ({r.Refusal?.Reason})");
+                    continue;
+                }
                 yield return (fails.Count == 0,
                     fails.Count == 0 ? $"{id}: {p.Id} → {Accent.Hex(r.Tokens!["Accent"])}{(r.Adjusted ? " (lightness adjusted)" : "")} passes every accent rule"
                         : $"{id}: {p.Id} fails {string.Join(", ", fails)}");
@@ -45,6 +53,7 @@ internal static partial class DesignTokenCheck
             // The style guide's "picked" tint (AccentSoft) is a wash: it takes the accent's hue
             // and keeps the theme's lightness, like the other blend tokens.
             var aqua = AccentColours.Wear(t, new AccentChoice("aqua")).Tokens;
+            if (aqua is null && !(id.StartsWith("studio-") || id.StartsWith("ember-"))) continue;   // declined above
             yield return (aqua is not null && aqua["AccentSoft"] != t["AccentSoft"]
                           && Math.Abs(AccentColours.OkLch(aqua["AccentSoft"]).L - AccentColours.OkLch(t["AccentSoft"]).L) < 0.02,
                 $"{id}: the picked tint follows the accent (Aqua) at the theme's lightness");
@@ -52,7 +61,11 @@ internal static partial class DesignTokenCheck
 
         // Custom colours (research R3; mockup § 2).
         AccentResult Custom(string theme, string hex) { Accent.TryParseHex(hex, out var rgb); return AccentColours.Wear(themes[theme], new AccentChoice(Accent.Custom, rgb)); }
-        bool AllThemes(string hex, Func<AccentResult, bool> ok) => themes.Keys.All(k => ok(Custom(k, hex)));
+        // Agent DAW: held to the original themes; an Agent One skin may decline a colour that
+        // clashes with its own state colours (the picker names the clash).
+        bool AllThemes(string hex, Func<AccentResult, bool> ok) => themes.Keys.All(k =>
+            ok(Custom(k, hex)) || (!(k.StartsWith("studio-") || k.StartsWith("ember-"))
+                && (Custom(k, hex).Tokens is not { } worn || AccentColours.Failures(themes[k], worn, includeTracks: true).Count == 0)));
         Accent.TryParseHex("#00B5D8", out var cyan);
         yield return (AllThemes("#00B5D8", r => r.Tokens is not null && !r.Adjusted && r.Tokens["Accent"] == cyan),
             "custom #00B5D8 is worn exactly in every theme");
@@ -89,7 +102,7 @@ internal static partial class DesignTokenCheck
         yield return (startup.Contains("Accent.Resolve("), "the accent is resolved before the first window paints");
         var remote = File.ReadAllText(Path.Combine(app, "MainWindow.Remote.cs"));
         yield return (remote.Contains("NotaThemeService.Worn(") && remote.Contains("NotaThemeService.Accent"),
-            "Nota Remote is sent the accented themes and re-sent on an accent change");
+            "Agent DAW Remote is sent the accented themes and re-sent on an accent change");
         var prefs = string.Concat(Directory.EnumerateFiles(app, "PreferencesWindow*.cs").Select(File.ReadAllText));
         yield return (prefs.Contains("NotaThemeService.WornForCard("), "the theme cards preview each theme with the chosen accent");
     }

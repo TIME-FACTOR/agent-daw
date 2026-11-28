@@ -1,15 +1,15 @@
-# Building Nota (dev)
+# Building Agent DAW (dev)
 
-Everything for building Nota from source: per-platform prerequisites, the build scripts,
+Everything for building Agent DAW from source: per-platform prerequisites, the build scripts,
 manual step-by-step builds, and packaging the installers and AppImages. Just want to use
-Nota? Grab a ready build from [Releases](https://github.com/nota-daw/nota/releases/latest).
+Agent DAW? Grab a ready build from [Releases](https://github.com/nota-daw/nota/releases/latest).
 
 ## Requirements (macOS)
 
 - macOS 26+, Xcode 26+ (clang, CoreAudio SDK).
 - CMake 3.24+ and Ninja — `brew install cmake ninja`.
 - .NET SDK 10.
-- Node.js 22 (or 20.19+) — `brew install node`. The build uses it to build the Nota Remote
+- Node.js 22 (or 20.19+) — `brew install node`. The build uses it to build the Agent DAW Remote
   phone page (`src/web/remote`) into `src/managed/Nota.Remote/wwwroot`, which is build output
   and not committed. To build without Node, pass `-p:NotaSkipWebBuild=true`; the phone then
   gets a "not built" page.
@@ -46,7 +46,7 @@ dotnet run --project src/managed/Nota.App
 
 ## Performance gate
 
-`scripts/perf-gate.sh` checks that an engine change does not make Nota slower. It builds
+`scripts/perf-gate.sh` checks that an engine change does not make Agent DAW slower. It builds
 the engine at two commits, renders the same scenarios with both and compares the CPU
 instructions each render does, counted by Valgrind across every engine thread:
 
@@ -86,7 +86,7 @@ grows: it ramps from 1 to 80 tracks — each with the Volt instrument plus EQ-8,
 Compressor and Auto Filter — recording DSP load and process CPU at every step while
 the transport plays. Results accumulate in `scripts/stress-test-results.csv`.
 
-It drives the app through MCP, so Nota must be running first with the MCP server
+It drives the app through MCP, so Agent DAW must be running first with the MCP server
 enabled (Preferences → Appearance → AI control; `127.0.0.1:3900`):
 
 ```bash
@@ -149,7 +149,7 @@ build directory and place it next to the binary: `libnota_engine.dylib` +
 On memory-constrained machines and containers, cap parallelism so the large JUCE
 translation units are not OOM-killed: `export CMAKE_BUILD_PARALLEL_LEVEL=2`.
 
-### Nota Pentad as a standalone VST3 (optional)
+### Pentad as a standalone VST3 (optional)
 
 For checking the Pentad synth in another host, the same DSP (`src/devices/instruments/Pentad.h`/`.cpp`) also builds
 as a VST3 with JUCE's generic editor. It is off by default and not part of the app:
@@ -158,7 +158,7 @@ as a VST3 with JUCE's generic editor. It is off by default and not part of the a
 cmake -G Ninja -S src/native/nota.engine -B build-pentad -DCMAKE_BUILD_TYPE=Release \
   -DNOTA_BUILD_PENTAD_VST3=ON
 cmake --build build-pentad --target NotaPentad_VST3
-# → build-pentad/NotaPentad_artefacts/Release/VST3/Nota Pentad.vst3
+# → build-pentad/NotaPentad_artefacts/Release/VST3/Pentad.vst3
 ```
 
 ## Building on Windows (x64)
@@ -171,7 +171,7 @@ cmake --build build-pentad --target NotaPentad_VST3
 - CMake 3.24+ and Ninja (both ship with the VS 2022 "C++ CMake tools", or
   `winget install Ninja-build.Ninja`).
 - .NET SDK 10.
-- Node.js 22 (or 20.19+), for the Nota Remote phone page — see the macOS requirements.
+- Node.js 22 (or 20.19+), for the Agent DAW Remote phone page — see the macOS requirements.
 - For the installer, Inno Setup **6.3+** (`winget install JRSoftware.InnoSetup`).
 - PowerShell 7.3+ for running build scripts.
 
@@ -181,8 +181,8 @@ Run from a **"Developer PowerShell for VS 2022"** so `cl` and `ninja` are on PAT
 
 ```powershell
 pwsh scripts/build-win.ps1            # native (x64/WASAPI) + managed + smoke
-pwsh scripts/package-win.ps1 x64      # installer dist/Nota-Setup-<ver>-x64.exe
-pwsh scripts/package-win.ps1 arm64    # installer dist/Nota-Setup-<ver>-arm64.exe (cross-built)
+pwsh scripts/package-win.ps1 x64      # installer dist/Agent DAW-Setup-<ver>-x64.exe
+pwsh scripts/package-win.ps1 arm64    # installer dist/Agent DAW-Setup-<ver>-arm64.exe (cross-built)
 ```
 
 `package-win.ps1` uses the VS generator (`-A x64|ARM64`), so both architectures build from
@@ -197,8 +197,8 @@ a single x64 host. An ARM64 build cannot be run on x64 — the smoke test is x64
   device-free part is covered by the smoke test's fake-driver self-test on every platform.
 - MIDI input is **WinMM** through RtMidi (fetched by CPM).
 - Plugin hosting is **VST3** (AU is macOS-only).
-- Settings, logs and projects are written to `%APPDATA%\Nota` (the counterpart of
-  `~/Library/Application Support/Nota`).
+- Settings, logs and projects are written to `%APPDATA%\Agent DAW` (the counterpart of
+  `~/Library/Application Support/Agent DAW`).
 - The engine builds as `nota_engine.dll`; the C ABI is exported via
   `__declspec(dllexport)`.
 
@@ -207,7 +207,7 @@ a single x64 host. An ARM64 build cannot be run on x64 — the smoke test is x64
 ### Requirements
 
 - `build-essential`, CMake 3.24+, Ninja, .NET SDK 10.
-- Node.js 22 (or 20.19+), for the Nota Remote phone page — see the macOS requirements.
+- Node.js 22 (or 20.19+), for the Agent DAW Remote phone page — see the macOS requirements.
 - Native dev packages:
 
 ```bash
@@ -239,22 +239,22 @@ All scripts write to `dist/`.
 
 **macOS** — `.app` and one `.dmg` per arch (an Apple Silicon host builds both):
 ```bash
-scripts/bundle-mac.sh              # -> /Applications/Nota.app (ad-hoc signed)
-scripts/package-dmg.sh arm64       # -> dist/Nota-<version>-arm64.dmg
-scripts/package-dmg.sh x86_64      # -> dist/Nota-<version>-x86_64.dmg
+scripts/bundle-mac.sh              # -> /Applications/Agent DAW.app (ad-hoc signed)
+scripts/package-dmg.sh arm64       # -> dist/Agent DAW-<version>-arm64.dmg
+scripts/package-dmg.sh x86_64      # -> dist/Agent DAW-<version>-x86_64.dmg
 ```
 The installer window's background comes from `assets/macos/dmg-background.png`
 (660×400) and its `@2x` (1320×800); both are required.
 
 **Windows** — Inno Setup installer (x64 / arm64; one x64 host cross-builds both):
 ```powershell
-pwsh scripts/package-win.ps1 x64     # -> dist/Nota-Setup-<version>-x64.exe
-pwsh scripts/package-win.ps1 arm64   # -> dist/Nota-Setup-<version>-arm64.exe
+pwsh scripts/package-win.ps1 x64     # -> dist/Agent DAW-Setup-<version>-x64.exe
+pwsh scripts/package-win.ps1 arm64   # -> dist/Agent DAW-Setup-<version>-arm64.exe
 ```
 
 **Linux** — portable AppImage (built for the host arch; `appimagetool` auto-downloaded):
 ```bash
-scripts/package-linux.sh       # -> dist/Nota-<version>-<arch>.AppImage
+scripts/package-linux.sh       # -> dist/Agent DAW-<version>-<arch>.AppImage
 ```
 
 ### Building a Linux AppImage from macOS/Windows
@@ -267,13 +267,13 @@ forces an **x86_64** build (via QEMU emulation — correct but noticeably slower
 Keep each command on one line when copying — line-continuation backslashes get
 dropped by some terminals and break the `apt-get` package list.
 
-**x86_64 (linux-x64)** → `dist/Nota-<version>-x86_64.AppImage`:
+**x86_64 (linux-x64)** → `dist/Agent DAW-<version>-x86_64.AppImage`:
 
 ```bash
 docker run --rm --platform linux/amd64 -e CMAKE_BUILD_PARALLEL_LEVEL=2 -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 bash -c 'apt-get update -qq && apt-get install -y --no-install-recommends curl ca-certificates gnupg && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y --no-install-recommends nodejs cmake ninja-build build-essential curl ca-certificates file squashfs-tools libasound2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libfreetype6-dev libfontconfig1-dev && scripts/package-linux.sh'
 ```
 
-**arm64 (linux-arm64)** → `dist/Nota-<version>-aarch64.AppImage` (drop `--platform`; native on Apple Silicon, fast):
+**arm64 (linux-arm64)** → `dist/Agent DAW-<version>-aarch64.AppImage` (drop `--platform`; native on Apple Silicon, fast):
 
 ```bash
 docker run --rm -e CMAKE_BUILD_PARALLEL_LEVEL=2 -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 bash -c 'apt-get update -qq && apt-get install -y --no-install-recommends curl ca-certificates gnupg && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y --no-install-recommends nodejs cmake ninja-build build-essential curl ca-certificates file squashfs-tools libasound2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libfreetype6-dev libfontconfig1-dev && scripts/package-linux.sh'

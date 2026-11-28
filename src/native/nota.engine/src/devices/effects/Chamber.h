@@ -254,7 +254,7 @@ class Chamber final : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Chamber"; }
+    const char* displayName() const override { return "Chamber"; }
     int32_t builtinKind() const override { return 20; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

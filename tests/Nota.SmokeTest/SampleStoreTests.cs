@@ -40,9 +40,9 @@ internal static class SampleStoreTests
         yield return (SampleIndex.Parse(json.Replace("\"packs\": [", "\"packs\": [{\"id\": \"half\"},")).Count == 1,
             "a malformed entry is skipped, not fatal");
         yield return (SampleIndex.Parse(json.Replace("drums.tar.gz", "drums.dmg")).Count == 0,
-            "a pack in an archive type Nota doesn't unpack for samples is skipped");
+            "a pack in an archive type Agent DAW doesn't unpack for samples is skipped");
         yield return (Throws(() => SampleIndex.Parse(json.Replace("\"schema\": 1", "\"schema\": 99"))),
-            "a newer index schema asks for a newer Nota");
+            "a newer index schema asks for a newer Agent DAW");
 
         // ---- install / update / uninstall end to end ----------------------------------------
         var tmp = Directory.CreateTempSubdirectory("nota-samples-test-").FullName;

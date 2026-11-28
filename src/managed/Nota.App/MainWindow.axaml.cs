@@ -120,6 +120,7 @@ public partial class MainWindow : Window
             if (OperatingSystem.IsMacOS()) TitleBarRow.ColumnDefinitions[0].Width = new GridLength(78 / s);
             else if (OperatingSystem.IsWindows()) TitleBarRow.Margin = new Thickness(0, 0, 180 / s, 0);
         });
+        BrandSlot.Child = BrandWordmark.Lockup(15, 10.5, NotaPalette.TextSecondary);
         DataContextChanged += OnDataContextChanged;
         BuildDownloadIndicator();
         BuildUpdateIndicator();
@@ -621,6 +622,9 @@ public partial class MainWindow : Window
             if (_deviceChain is { } dc && dc.TrackId > 0) dc.Refresh();
             if (_session?.IsVisible == true) _session.Refresh();   // session tools edit slots + scenes
         };
+        App.Services.GetRequiredService<ArrangementRefresh>().OnFitSong = () => Timeline.ZoomToFitProject();
+        App.Services.GetRequiredService<ArrangementRefresh>().OnSelectTrack = id => Timeline.SelectTrackFromOutside(id);
+        App.Services.GetRequiredService<ArrangementRefresh>().OnSaveProjectAs = SaveProjectAsAsync;
         _ = App.Services.GetRequiredService<McpService>().ApplyAsync();
 
         // TEMP visual-check hook (NOTA_DEBUG_SESSION) — Amplifier card on an audio track.

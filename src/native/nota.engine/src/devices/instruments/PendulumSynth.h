@@ -84,7 +84,7 @@ class PendulumSynth final : public Instrument {
     PendulumSynth();
 
     int32_t kind() const override { return 8; }
-    const char* displayName() const override { return "Nota Pendulum"; }
+    const char* displayName() const override { return "Pendulum"; }
 
     void setSampleRate(double sr) override { sampleRate_ = sr > 0 ? sr : 44100.0; }
     void setTransport(double beatStart, double spb, bool playing) override;

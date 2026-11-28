@@ -27,6 +27,8 @@
 // Geist and Geist Mono are bundled (assets/fonts, SIL OFL 1.1). Glyphs they lack — ■ ▾ ✓ ★,
 // and Cyrillic in Geist Mono — fall back to the system font per character.
 
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -40,6 +42,37 @@ namespace Nota.App;
 public static class NotaFonts
 {
     public const string UiUri = "avares://Nota.App/Assets/Fonts#Geist";
+
+    /// <summary>Agent DAW: typefaces bundled with the app (SIL OFL 1.1) that a theme may name by
+    /// family, as if installed: the Agent One skins' Exo 2 and Space Grotesk, and Michroma, the
+    /// wordmark face.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Bundled =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Exo 2"] = "avares://Nota.App/Assets/Fonts#Exo 2",
+            ["Space Grotesk"] = "avares://Nota.App/Assets/Fonts#Space Grotesk",
+            ["Michroma"] = "avares://Nota.App/Assets/Fonts#Michroma",
+            ["Geist"] = "avares://Nota.App/Assets/Fonts#Geist",
+            ["Geist Mono"] = "avares://Nota.App/Assets/Fonts#Geist Mono",
+            // The Agent One looks' faces (LICENSES/OFL-1.1-look-fonts.txt), by the family name each
+            // file carries.
+            ["VT323"] = "avares://Nota.App/Assets/Fonts#VT323",
+            ["Share Tech Mono"] = "avares://Nota.App/Assets/Fonts#Share Tech Mono",
+            ["Fredoka"] = "avares://Nota.App/Assets/Fonts#Fredoka Light",
+            ["Space Mono"] = "avares://Nota.App/Assets/Fonts#Space Mono",
+            ["IBM Plex Mono"] = "avares://Nota.App/Assets/Fonts#IBM Plex Mono",
+            ["Cormorant"] = "avares://Nota.App/Assets/Fonts#Cormorant Garamond Light",
+            ["Oswald"] = "avares://Nota.App/Assets/Fonts#Oswald",
+            ["Shippori Mincho"] = "avares://Nota.App/Assets/Fonts#Shippori Mincho SemiBold",
+        };
+
+    /// <summary>Michroma: the face of the AGENT DAW wordmark.</summary>
+    public static readonly FontFamily BrandFamily = new("avares://Nota.App/Assets/Fonts#Michroma");
+
+    /// <summary>The family a theme names: a bundled face by its URI, anything else as the system
+    /// knows it.</summary>
+    public static FontFamily Resolve(string name) =>
+        Bundled.TryGetValue(name, out var uri) ? new FontFamily(uri) : new FontFamily(name);
 
     public static readonly FontFamily UiFamily = new(UiUri);
 

@@ -72,7 +72,7 @@ class Eq3 : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota EQ-3"; }
+    const char* displayName() const override { return "EQ-3"; }
     int32_t builtinKind() const override { return 16; }
 
     int32_t paramCount() const override { return kNumParams; }

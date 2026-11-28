@@ -30,6 +30,8 @@
        from the .icns produced by scripts/bundle-mac.sh out of the same source PNG. -->
   <ItemGroup>
     <AvaloniaResource Include="..\..\..\assets\icons\logo.png" Link="Assets/logo.png" />
+    <!-- Agent DAW: the Agent One symbol, white on transparent, drawn as a mask in a theme brush. -->
+    <AvaloniaResource Include="..\..\..\assets\brand\agent-one-symbol.png" Link="Assets/agent-one-symbol.png" />
     <!-- Windows/Linux window icon (.ico with multiple resolutions). macOS uses the
          .icns produced by scripts/bundle-mac.sh for the dock/Finder icon. -->
     <AvaloniaResource Include="..\..\..\assets\icons\windows\nota.ico" Link="Assets/nota.ico" />

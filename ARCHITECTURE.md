@@ -3,7 +3,7 @@
 
 # Architecture
 
-Nota is a cross-platform DAW split into two halves that meet at a single, narrow
+Agent DAW is a cross-platform DAW split into two halves that meet at a single, narrow
 boundary:
 
 - a **portable C++20 audio engine** that owns all audio, MIDI, and DSP;
@@ -202,11 +202,11 @@ static `index.json` on GitHub Pages, and the repo's README documents its manifes
 match the size and sha256 pinned in the index. `ArchiveUnpacker` then unpacks it:
 zip / tar / dmg / pkg-payload / deb, and no installer ever runs. The listed bundles are
 copied into `<data>/plugins/VST3/<id>/`, which is registered as a scan path. Set
-`NOTA_PLUGIN_REGISTRY` to point Nota at another index (a URL or a local file). Set
+`NOTA_PLUGIN_REGISTRY` to point Agent DAW at another index (a URL or a local file). Set
 `NOTA_DATA_DIR` to relocate the data dir, including the native catalog and scan paths, for
 tests.
 
-This module is also the reason Nota's open build is AGPL — see
+This module is also the reason Agent DAW's open build is AGPL — see
 [`LICENSES/README.md`](LICENSES/README.md#why-agpl-and-not-gpl).
 
 ## Automation
@@ -276,11 +276,11 @@ The welcome screen asks GitHub for the latest published release (`IAppUpdater` �
 `Infrastructure/Update/AppUpdater.cs`) and picks the asset `release.yml` builds for this OS
 and architecture. **Update** downloads it into `<data>/updates/` and checks its size and the
 sha256 `digest` GitHub reports for the asset. On macOS the `.dmg` is mounted and its
-`Nota.app` copied out and version-checked. Nothing touches the installed app while Nota runs.
+`Agent DAW.app` copied out and version-checked. Nothing touches the installed app while Agent DAW runs.
 On exit (`desktop.Exit` in `App`) `RunPendingInstall` starts a small detached script. It
 waits for the process to end, then puts the new build in place: it swaps the `.app` bundle
 on macOS (rolling back on failure) or renames over the AppImage on Linux. On Windows it runs
-the Inno Setup installer with `/SILENT`, and `/relaunch=1` makes the installer start Nota
+the Inno Setup installer with `/SILENT`, and `/relaunch=1` makes the installer start Agent DAW
 again as the original user. **Restart now** quits through the normal close path, with the
 relaunch flag set.
 

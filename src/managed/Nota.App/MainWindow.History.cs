@@ -159,7 +159,7 @@ public partial class MainWindow : IHistoryHost, Nota.Mcp.IProjectVersionsAccess
         var version = _history.Read(src).Versions.FirstOrDefault(v => v.Id == versionId);
         if (version is null) return false;
 
-        string suggested = $"{Path.GetFileNameWithoutExtension(src)} ({version.CreatedAt.LocalDateTime:yyyy-MM-dd HH.mm}).nota";
+        string suggested = $"{Path.GetFileNameWithoutExtension(src)} ({version.CreatedAt.LocalDateTime:yyyy-MM-dd HH.mm}){Nota.Application.ProjectBundle.Extension}";
         var dst = await PickProjectPathAsync(Loc.T("main.history.open_version_as_a_new"), suggested);
         if (dst is null) return false;
         if (SamePath(src, dst) || (Directory.Exists(dst) && Directory.EnumerateFileSystemEntries(dst).Any()))

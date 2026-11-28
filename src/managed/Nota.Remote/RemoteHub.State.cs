@@ -266,7 +266,7 @@ public sealed partial class RemoteHub
                 ?? _tracks.FirstOrDefault(Playable);
         c.TrackId = pick?.Id ?? 0;
         _devicesDirty = true;
-        if (wasDeleted && pick is not null) Toast(c, $"That track was deleted in Nota. Now playing {pick.Name}.");
+        if (wasDeleted && pick is not null) Toast(c, $"That track was deleted in Agent DAW. Now playing {pick.Name}.");
     }
 
     private string BuildWho(RemoteClient self)

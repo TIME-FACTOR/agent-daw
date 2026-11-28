@@ -54,28 +54,28 @@ internal static class BrowserCategoryTests
         vm.SetCategoryFilter(1, "Reverb & delay");
         yield return (vm.CategoryFilter(1) == "Reverb & delay" && vm.CategoryFilter(0) == "" && Devices(vm.Instruments).Count == 17,
             "a pick narrows only its own tab");
-        yield return (vm.Effects.Select(r => r.Name).SequenceEqual(new[] { "BUILT-IN", "Nota Chamber", "Nota Delay", "Nota Reverb" }),
+        yield return (vm.Effects.Select(r => r.Name).SequenceEqual(new[] { "BUILT-IN", "Chamber", "Delay", "Reverb" }),
             $"Reverb & delay lists Chamber, Delay, Reverb ({string.Join(", ", vm.Effects.Select(r => r.Name))})");
         yield return (vm.VisibleDeviceCounts(1) == (3, 0), "the status line counts the narrowed list");
 
         // The chip stacks with search and with the Favorites chip (FR-006).
         vm.SetCategoryFilter(1, "Dynamics");
         vm.FilterTree(1, "Prism");
-        yield return (Devices(vm.Effects).SequenceEqual(new[] { "Nota Prism" }), "a chip and a search narrow together");
+        yield return (Devices(vm.Effects).SequenceEqual(new[] { "Prism" }), "a chip and a search narrow together");
         vm.FilterTree(1, "Delay");
         yield return (Devices(vm.Effects).Count == 0, "a search with no match inside the chip lists nothing");
         vm.FilterTree(1, "");
-        var compressor = vm.Effects.First(r => r.Name == "Nota Compressor");
+        var compressor = vm.Effects.First(r => r.Name == "Compressor");
         lib.SetFavorite(compressor.LibraryKey, true);
         vm.SetLibraryFilter(BrowserFilter.Favorites);
-        yield return (Devices(vm.Effects).SequenceEqual(new[] { "Nota Compressor" }), "a chip and the Favorites chip narrow together");
+        yield return (Devices(vm.Effects).SequenceEqual(new[] { "Compressor" }), "a chip and the Favorites chip narrow together");
         vm.SetLibraryFilter(BrowserFilter.None);
         lib.SetFavorite(compressor.LibraryKey, false);
 
         // Expanding a device while a chip is picked shows its presets beneath it (FR-007).
         vm.SetCategoryFilter(1, "");
         vm.SetCategoryFilter(0, "Synths");
-        var synth = vm.Instruments.First(r => r.Name == "Nota Volt");
+        var synth = vm.Instruments.First(r => r.Name == "Volt");
         vm.ToggleExpand(synth);
         int si = vm.Instruments.IndexOf(synth);
         yield return (si >= 0 && si + 1 < vm.Instruments.Count && vm.Instruments[si + 1].Depth > 0, "expanding a device under a chip lists its presets");
@@ -100,7 +100,7 @@ internal static class BrowserCategoryTests
         var pvm = new BrowserViewModel(plugins, new EmptyPresetLibrary(), new FactoryPresetCatalog());
         pvm.SetCategoryFilter(1, "Reverb & delay");
         var reverbs = pvm.Effects.Select(r => r.Name).ToList();
-        yield return (reverbs.SequenceEqual(new[] { "BUILT-IN", "Nota Chamber", "Nota Delay", "Nota Reverb", "PLUG-INS", "Ambience" }),
+        yield return (reverbs.SequenceEqual(new[] { "BUILT-IN", "Chamber", "Delay", "Reverb", "PLUG-INS", "Ambience" }),
             $"a plug-in joins its category, after the built-ins ({string.Join(", ", reverbs)})");
         yield return (pvm.CategoriesOn(1).Last() == DeviceCategories.Other, "an unrecognised plug-in adds an Other chip, last");
         pvm.SetCategoryFilter(1, DeviceCategories.Other);

@@ -146,7 +146,7 @@ internal static class HostedRenderPoolTests
             if (!Directory.Exists(fixture)) throw new DirectoryNotFoundException("Build nota-render-probe_VST3 before hosted render tests.");
             NotaEngine.ScanPlugins(worker, fixture, true);
             int catalog = Enumerable.Range(0, NotaEngine.PluginCount)
-                .First(i => NotaEngine.PluginDescription(i)?.StartsWith("Nota Render Probe |") == true);
+                .First(i => NotaEngine.PluginDescription(i)?.StartsWith("Agent DAW Render Probe |") == true);
             yield return (catalog >= 0, "real VST3 fixture scanned into isolated temporary catalog");
 
             foreach (var result in BufferChecks(catalog)) yield return result;

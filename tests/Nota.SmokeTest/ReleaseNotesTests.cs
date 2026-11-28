@@ -17,7 +17,7 @@ internal static class ReleaseNotesTests
     {
         const string sample = """
             <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-            Nota 9.9 is a **big** one.
+            Agent DAW 9.9 is a **big** one.
 
             **1. First feature**
             What it is and why it matters.
@@ -31,7 +31,7 @@ internal static class ReleaseNotesTests
             • **bold** start, plain end
             """;
         var e = ReleaseNotesParser.Parse("9.9.1", "2026-01-01", sample);
-        yield return (e.IsReleaseNotes && e.Lede == "Nota 9.9 is a **big** one.",
+        yield return (e.IsReleaseNotes && e.Lede == "Agent DAW 9.9 is a **big** one.",
             "release notes: the lede is the text before the first heading (SPDX line skipped)");
         yield return (e.Sections.Count == 3
                       && e.Sections[0].Title == "First feature"
@@ -48,7 +48,7 @@ internal static class ReleaseNotesTests
         const string link = "([a1b2c3d](https://github.com/nota-daw/nota/commit/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678))";
         var full = $"""
             <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-            Nota 9.9 has a full list.
+            Agent DAW 9.9 has a full list.
 
             **1. First feature**
             What it is.
@@ -66,7 +66,7 @@ internal static class ReleaseNotesTests
             [@ambertape](https://github.com/ambertape), [@rafi612](https://github.com/rafi612)
             """;
         var n = ReleaseNotesParser.Parse("9.9.2", "", full);
-        yield return (n.Lede == "Nota 9.9 has a full list."
+        yield return (n.Lede == "Agent DAW 9.9 has a full list."
                       && n.Sections.Select(s => (s.Title, s.Kind)).SequenceEqual(new[]
                       {
                           ("First feature", SectionKind.Feature),

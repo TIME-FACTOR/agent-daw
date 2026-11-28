@@ -111,7 +111,7 @@ public static class MosaicModel
     }
 
     public const string Guide =
-        "Nota Mosaic plays a multisample: zones (a sample on a key × velocity rectangle, with its root) in groups "
+        "Mosaic plays a multisample: zones (a sample on a key × velocity rectangle, with its root) in groups "
         + "(velocity layers with a shared gain/tune and a round-robin). Every zone covering the key, the velocity and the "
         + "group's round-robin step sounds; release zones sound when the key (or the pedal) lets go, quieter the longer the "
         + "note was held. Samples load in the background into RAM — notes are silent until the program is in. "

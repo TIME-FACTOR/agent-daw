@@ -68,15 +68,7 @@ public sealed class WelcomeWindow : NotaWindow
         var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
         header.Children.Add(new BrandMark { VerticalAlignment = VerticalAlignment.Center });
         var brand = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-        brand.Children.Add(new TextBlock
-        {
-            Text = Loc.T("common.nota"),
-            FontSize = NotaType.Title,
-            FontWeight = FontWeight.SemiBold,
-            LetterSpacing = -0.4,
-            LineHeight = NotaType.Title,
-            Foreground = NotaPalette.TextHeading,
-        });
+        brand.Children.Add(BrandWordmark.Create(NotaType.Title));
         brand.Children.Add(new TextBlock
         {
             Text = Loc.F("welcome.version_engine_desktop_daw", AppInfo.Version, App.Services.GetRequiredService<EngineBuildInfo>().Version),

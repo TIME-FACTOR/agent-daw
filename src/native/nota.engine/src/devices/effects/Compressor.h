@@ -104,7 +104,7 @@ class Compressor : public Device {
     }
     bool acceptsSidechain() const override { return true; }
 
-    const char* displayName() const override { return "Nota Compressor"; }
+    const char* displayName() const override { return "Compressor"; }
     int32_t builtinKind() const override { return 1; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

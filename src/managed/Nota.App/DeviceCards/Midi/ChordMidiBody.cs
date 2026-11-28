@@ -138,7 +138,7 @@ internal sealed class ChordMidiBody : IMidiDeviceBody
     public Control Build(DeviceCardContext ctx, int index)
     {
         var engine = ctx.Engine; int track = ctx.TrackId, mi = index;
-        if (!HasLayout(engine, track, mi)) return new TextBlock { Text = "Nota Chord", Margin = new Thickness(8) };
+        if (!HasLayout(engine, track, mi)) return new TextBlock { Text = "Chord", Margin = new Thickness(8) };
         float G(int p) => engine.MidiEffectGetParam(track, mi, p);
         int GI(int p) => (int)Math.Round(G(p));
         float Def(int p) => engine.MidiEffectParamDefault(track, mi, p);

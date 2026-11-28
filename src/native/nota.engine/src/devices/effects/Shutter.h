@@ -174,7 +174,7 @@ class Shutter : public Device {
     // as fits in maxSamples. Lock-free; torn reads are fine.
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
 
-    const char* displayName() const override { return "Nota Shutter"; }
+    const char* displayName() const override { return "Shutter"; }
     int32_t builtinKind() const override { return 19; }
 
     int32_t paramCount() const override { return kNumParams; }

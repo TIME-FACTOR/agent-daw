@@ -65,7 +65,7 @@ if (args.Contains("--hosted-render-pool"))
     var application = typeof(Nota.Application.IAudioEngine).Assembly;
     var presentation = typeof(Nota.Presentation.MainWindowViewModel).Assembly;
 
-    Check(NoRef(domain, "Avalonia", "Nota."),
+    Check(NoRef(domain, "Avalonia", "Agent DAW."),
         "Domain depends on nothing but the BCL");
     Check(NoRef(application, "Avalonia", "Nota.Infrastructure", "Nota.Presentation"),
         "Application references neither Avalonia nor Infrastructure/Presentation");
@@ -2079,15 +2079,15 @@ Console.WriteLine("-- warp pitch vs sample rate --");
 }
 
 // ============================ Nota Synth ===================================
-Console.WriteLine("-- Nota Synth --");
+Console.WriteLine("-- Synth --");
 {
     using var se = new NotaEngine();
     se.SetBpm(120); se.SetTimeSignature(4, 4);
     int t = se.AddInstrumentTrack();
-    Check(se.DeviceName(t, -1) == "Nota Synth", $"instrument is Nota Synth (got '{se.DeviceName(t, -1)}')");
+    Check(se.DeviceName(t, -1) == "Synth", $"instrument is Synth (got '{se.DeviceName(t, -1)}')");
 
     int pc = se.PluginParamCount(t, -1);
-    Check(pc == 20, $"Nota Synth exposes 20 params (got {pc})");
+    Check(pc == 20, $"Synth exposes 20 params (got {pc})");
     int cut = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -2144,7 +2144,7 @@ Console.WriteLine("-- Nota Synth --");
     se.SetClipNotes(ta, 0, new[] { new NotaNote(60, 0.0, 2.0, 0.9f) });
     var nbuf = new float[8192 * 2];
     se.Seek(0.0); se.Play(); se.RenderOffline(nbuf, 8192); se.StopTransport();
-    Check(Rms(nbuf, 8192) > 0.005f, $"Nota Synth is audible (RMS {Rms(nbuf, 8192):F3})");
+    Check(Rms(nbuf, 8192) > 0.005f, $"Synth is audible (RMS {Rms(nbuf, 8192):F3})");
 
     // A project written before the new sections carries only the first eight floats: it
     // must still load, leaving the rest at their defaults (unison 1, poly, no glide).
@@ -2229,17 +2229,17 @@ Console.WriteLine("-- Nota Synth --");
 }
 
 // ============================ Nota Physical ===============================
-Console.WriteLine("-- Nota Physical --");
+Console.WriteLine("-- Physical --");
 {
     using var pe = new NotaEngine();
     pe.SetBpm(120); pe.SetTimeSignature(4, 4);
     int t = pe.AddPhysicalSynthTrack();
     Check(t > 0, "AddPhysicalSynthTrack returns a track");
     Check(pe.TrackInstrumentKind(t) == 2, $"instrument kind is 2 (got {pe.TrackInstrumentKind(t)})");
-    Check(pe.DeviceName(t, -1) == "Nota Physical", $"instrument is Nota Physical (got '{pe.DeviceName(t, -1)}')");
+    Check(pe.DeviceName(t, -1) == "Physical", $"instrument is Physical (got '{pe.DeviceName(t, -1)}')");
 
     int pc = pe.PluginParamCount(t, -1);
-    Check(pc == 41, $"Nota Physical exposes 41 params (got {pc})");
+    Check(pc == 41, $"Physical exposes 41 params (got {pc})");
     int dec = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -2419,7 +2419,7 @@ Console.WriteLine("-- Nota Physical --");
         for (int i = 0; i < pc; i++) ids.Add(pe.PluginParamId(t, -1, i));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 2).ToList();
-        Check(mine.Count == 32, $"Nota Physical ships 32 factory presets (got {mine.Count})");
+        Check(mine.Count == 32, $"Physical ships 32 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !ids.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Physical preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int tp = pe.AddPhysicalSynthTrack();
@@ -2440,17 +2440,17 @@ Console.WriteLine("-- Nota Physical --");
 }
 
 // ============================ Nota Aurora ==================================
-Console.WriteLine("-- Nota Aurora --");
+Console.WriteLine("-- Aurora --");
 {
     using var ae = new NotaEngine();
     ae.SetBpm(120); ae.SetTimeSignature(4, 4);
     int t = ae.AddWavetableSynthTrack();
     Check(t > 0, "AddWavetableSynthTrack returns a track");
     Check(ae.TrackInstrumentKind(t) == 5, $"instrument kind is 5 (got {ae.TrackInstrumentKind(t)})");
-    Check(ae.DeviceName(t, -1) == "Nota Aurora", $"instrument is Nota Aurora (got '{ae.DeviceName(t, -1)}')");
+    Check(ae.DeviceName(t, -1) == "Aurora", $"instrument is Aurora (got '{ae.DeviceName(t, -1)}')");
 
     int pc = ae.PluginParamCount(t, -1);
-    Check(pc == 162, $"Nota Aurora exposes 162 params (got {pc})");
+    Check(pc == 162, $"Aurora exposes 162 params (got {pc})");
     int pos = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -2486,7 +2486,7 @@ Console.WriteLine("-- Nota Aurora --");
         ae.SetClipNotes(ta, 0, new[] { new NotaNote(60, 0.0, 2.0, 0.9f) });
         var nbuf = new float[8192 * 2];
         ae.Seek(0.0); ae.Play(); ae.RenderOffline(nbuf, 8192); ae.StopTransport();
-        Check(Rms(nbuf, 8192) > 0.001f, $"Nota Aurora bank {bank} is audible (RMS {Rms(nbuf, 8192):F3})");
+        Check(Rms(nbuf, 8192) > 0.001f, $"Aurora bank {bank} is audible (RMS {Rms(nbuf, 8192):F3})");
     }
 
     // v2 additions: osc2 + sub + matrix + macro params exist; osc2-only patch is audible.
@@ -2651,7 +2651,7 @@ Console.WriteLine("-- Nota Aurora --");
         for (int i = 0; i < pc; i++) auroraIds.Add(ae.PluginParamId(t, -1, i));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 5).ToList();
-        Check(mine.Count == 25, $"Nota Aurora ships 25 factory presets (got {mine.Count})");
+        Check(mine.Count == 25, $"Aurora ships 25 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !auroraIds.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Aurora preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int tp = ae.AddWavetableSynthTrack();
@@ -2661,17 +2661,17 @@ Console.WriteLine("-- Nota Aurora --");
 }
 
 // ============================ Nota Volt ====================================
-Console.WriteLine("-- Nota Volt --");
+Console.WriteLine("-- Volt --");
 {
     using var ve = new NotaEngine();
     ve.SetBpm(120); ve.SetTimeSignature(4, 4);
     int t = ve.AddVoltSynthTrack();
     Check(t > 0, "AddVoltSynthTrack returns a track");
     Check(ve.TrackInstrumentKind(t) == 6, $"instrument kind is 6 (got {ve.TrackInstrumentKind(t)})");
-    Check(ve.DeviceName(t, -1) == "Nota Volt", $"instrument is Nota Volt (got '{ve.DeviceName(t, -1)}')");
+    Check(ve.DeviceName(t, -1) == "Volt", $"instrument is Volt (got '{ve.DeviceName(t, -1)}')");
 
     int pc = ve.PluginParamCount(t, -1);
-    Check(pc == 150, $"Nota Volt exposes 150 params (got {pc})");
+    Check(pc == 150, $"Volt exposes 150 params (got {pc})");
     int cut = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -2707,7 +2707,7 @@ Console.WriteLine("-- Nota Volt --");
         ve.SetClipNotes(ta, 0, new[] { new NotaNote(60, 0.0, 2.0, 0.9f) });
         var nbuf = new float[8192 * 2];
         ve.Seek(0.0); ve.Play(); ve.RenderOffline(nbuf, 8192); ve.StopTransport();
-        Check(Rms(nbuf, 8192) > 0.001f, $"Nota Volt wave {wave} is audible (RMS {Rms(nbuf, 8192):F3})");
+        Check(Rms(nbuf, 8192) > 0.001f, $"Volt wave {wave} is audible (RMS {Rms(nbuf, 8192):F3})");
     }
 
     // Automation: a plugin-param lane on the cutoff must drive the param during playback.
@@ -2893,7 +2893,7 @@ Console.WriteLine("-- Nota Volt --");
         for (int i = 0; i < pc; i++) voltIds.Add(ve.PluginParamId(t, -1, i));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 6).ToList();
-        Check(mine.Count == 25 + 24 + 25, $"Nota Volt ships 74 factory presets (got {mine.Count})");
+        Check(mine.Count == 25 + 24 + 25, $"Volt ships 74 factory presets (got {mine.Count})");
         int ported = cat.All().Count(p => p.IsInstrument && p.BuiltinKind is 0 or 7 && p.Category.Length > 0);
         Check(ported == 24 + 25, $"every filed Synth / Bass preset has a Volt port ({ported})");
         var silent = new List<string>();
@@ -2919,17 +2919,17 @@ Console.WriteLine("-- Nota Volt --");
 }
 
 // ============================ Nota Bass ====================================
-Console.WriteLine("-- Nota Bass --");
+Console.WriteLine("-- Bass --");
 {
     using var be = new NotaEngine();
     be.SetBpm(120); be.SetTimeSignature(4, 4);
     int t = be.AddBassSynthTrack();
     Check(t > 0, "AddBassSynthTrack returns a track");
     Check(be.TrackInstrumentKind(t) == 7, $"instrument kind is 7 (got {be.TrackInstrumentKind(t)})");
-    Check(be.DeviceName(t, -1) == "Nota Bass", $"instrument is Nota Bass (got '{be.DeviceName(t, -1)}')");
+    Check(be.DeviceName(t, -1) == "Bass", $"instrument is Bass (got '{be.DeviceName(t, -1)}')");
 
     int pc = be.PluginParamCount(t, -1);
-    Check(pc == 45, $"Nota Bass exposes 45 params (got {pc})");
+    Check(pc == 45, $"Bass exposes 45 params (got {pc})");
     int cut = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -2962,7 +2962,7 @@ Console.WriteLine("-- Nota Bass --");
         be.SetClipNotes(ta, 0, new[] { new NotaNote(36, 0.0, 2.0, 0.9f), new NotaNote(43, 0.5, 1.5, 0.9f) });
         var nbuf = new float[8192 * 2];
         be.Seek(0.0); be.Play(); be.RenderOffline(nbuf, 8192); be.StopTransport();
-        Check(Rms(nbuf, 8192) > 0.001f, $"Nota Bass {(m == 1 ? "mono" : "poly")} is audible (RMS {Rms(nbuf, 8192):F3})");
+        Check(Rms(nbuf, 8192) > 0.001f, $"Bass {(m == 1 ? "mono" : "poly")} is audible (RMS {Rms(nbuf, 8192):F3})");
     }
 
     // Automation: a plugin-param lane on the cutoff must drive the param during playback.
@@ -3033,7 +3033,7 @@ Console.WriteLine("-- Nota Bass --");
         var b = BassRender(new[] { new NotaNote(36, 0.0, 0.52, 0.9f), new NotaNote(36, 0.5, 0.5, 0.9f) }, BF(1.2),
             ("mono", m), ("release", 0f));
         float mid = BassRms(b, BF(0.7), BF(0.95));
-        Check(mid > 0.01f, $"Nota Bass {(m == 1 ? "mono" : "poly")}: an overlapping repeat of the same note keeps sounding (RMS {mid:F3})");
+        Check(mid > 0.01f, $"Bass {(m == 1 ? "mono" : "poly")}: an overlapping repeat of the same note keeps sounding (RMS {mid:F3})");
     }
 
     // Mono, overlapping different pitches on a plucky patch (sustain 0, glide on): every
@@ -3045,8 +3045,8 @@ Console.WriteLine("-- Nota Bass --");
         var retrig = BassRender(line, BF(1.0), pluck);
         var legato = BassRender(line, BF(1.0), pluck.Append(("legato", 1f)).ToArray());
         float rAtt = BassRms(retrig, BF(0.5), BF(0.6)), lAtt = BassRms(legato, BF(0.5), BF(0.6));
-        Check(rAtt > 0.02f, $"Nota Bass mono: an overlapping note attacks afresh (RMS {rAtt:F3})");
-        Check(rAtt > lAtt * 2f, $"Nota Bass legato: an overlapping note slides without a new attack ({rAtt:F3} vs {lAtt:F3})");
+        Check(rAtt > 0.02f, $"Bass mono: an overlapping note attacks afresh (RMS {rAtt:F3})");
+        Check(rAtt > lAtt * 2f, $"Bass legato: an overlapping note slides without a new attack ({rAtt:F3} vs {lAtt:F3})");
     }
 
     // v2: the pitch-bend wheel and the output pan.
@@ -3062,21 +3062,21 @@ Console.WriteLine("-- Nota Bass --");
         var bent = BassRender(note, 8192, sine.Append(("bend", 1f)).Append(("bendrange", 1f)).ToArray());
         bool fin = true; foreach (var x in bent) if (!float.IsFinite(x) || Math.Abs(x) > 8f) { fin = false; break; }
         int cf = Crossings(flat, 8192), cb = Crossings(bent, 8192);
-        Check(fin && cb > cf * 1.5, $"Nota Bass: pitch bend +12 st raises the pitch ({cf} → {cb} crossings)");
+        Check(fin && cb > cf * 1.5, $"Bass: pitch bend +12 st raises the pitch ({cf} → {cb} crossings)");
 
         var left = BassRender(note, 8192, ("outpan", 0f));
         float l = BassRms(left, 0, 8192, 0), r = BassRms(left, 0, 8192, 1);
-        Check(l > 0.01f && r < l * 0.01f, $"Nota Bass: pan hard left silences the right channel (L {l:F3} / R {r:F3})");
+        Check(l > 0.01f && r < l * 0.01f, $"Bass: pan hard left silences the right channel (L {l:F3} / R {r:F3})");
         var centre = BassRender(note, 8192);
         float cl = BassRms(centre, 0, 8192, 0), cr = BassRms(centre, 0, 8192, 1);
-        Check(Math.Abs(cl - cr) < 1e-5f && Math.Abs(cl - l) < l * 0.05f, $"Nota Bass: centred pan keeps unity level on both sides ({cl:F3} / {cr:F3})");
+        Check(Math.Abs(cl - cr) < 1e-5f && Math.Abs(cl - l) < l * 0.05f, $"Bass: centred pan keeps unity level on both sides ({cl:F3} / {cr:F3})");
 
         // The mod wheel opens the LFO onto the cutoff: silent at 0, audible when up.
         (string, float)[] wob = { ("filfreq", 0.35f), ("fillfo", 0.5f), ("lforate", 0.6f), ("filenv", 0.5f) };
         var down = BassRender(note, 8192, wob);
         var up = BassRender(note, 8192, wob.Append(("modwheel", 1f)).ToArray());
         float d = 0; for (int i = 0; i < down.Length; i++) d += Math.Abs(down[i] - up[i]);
-        Check(d / down.Length > 1e-3f, "Nota Bass: the mod wheel moves the cutoff through the LFO");
+        Check(d / down.Length > 1e-3f, "Bass: the mod wheel moves the cutoff through the LFO");
     }
 
     // Factory presets: 25 ship, every named param is a real Bass id, each applies in place.
@@ -3085,7 +3085,7 @@ Console.WriteLine("-- Nota Bass --");
         for (int i = 0; i < pc; i++) bassIds.Add(be.PluginParamId(t, -1, i));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 7).ToList();
-        Check(mine.Count == 25, $"Nota Bass ships 25 factory presets (got {mine.Count})");
+        Check(mine.Count == 25, $"Bass ships 25 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !bassIds.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Bass preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int tp = be.AddBassSynthTrack();
@@ -3107,17 +3107,17 @@ Console.WriteLine("-- Nota Bass --");
 }
 
 // ============================ Nota Monolith ================================
-Console.WriteLine("-- Nota Monolith --");
+Console.WriteLine("-- Monolith --");
 {
     using var me = new NotaEngine();
     me.SetBpm(120); me.SetTimeSignature(4, 4);
     int t = me.AddMonolithTrack();
     Check(t > 0, "AddMonolithTrack returns a track");
     Check(me.TrackInstrumentKind(t) == 13, $"instrument kind is 13 (got {me.TrackInstrumentKind(t)})");
-    Check(me.DeviceName(t, -1) == "Nota Monolith", $"instrument is Nota Monolith (got '{me.DeviceName(t, -1)}')");
+    Check(me.DeviceName(t, -1) == "Monolith", $"instrument is Monolith (got '{me.DeviceName(t, -1)}')");
 
     int pc = me.PluginParamCount(t, -1);
-    Check(pc == 58, $"Nota Monolith exposes 58 params (got {pc})");
+    Check(pc == 58, $"Monolith exposes 58 params (got {pc})");
     int cut = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -3150,7 +3150,7 @@ Console.WriteLine("-- Nota Monolith --");
         me.SetClipNotes(ta, 0, new[] { new NotaNote(48, 0.0, 2.0, 0.9f), new NotaNote(55, 0.5, 1.5, 0.9f) });
         var nbuf = new float[8192 * 2];
         me.Seek(0.0); me.Play(); me.RenderOffline(nbuf, 8192); me.StopTransport();
-        Check(Rms(nbuf, 8192) > 0.001f, $"Nota Monolith priority {p} is audible (RMS {Rms(nbuf, 8192):F3})");
+        Check(Rms(nbuf, 8192) > 0.001f, $"Monolith priority {p} is audible (RMS {Rms(nbuf, 8192):F3})");
     }
 
     // Automation: a plugin-param lane on the cutoff must drive the param during playback.
@@ -3170,17 +3170,17 @@ Console.WriteLine("-- Nota Monolith --");
 }
 
 // ============================ Nota Pentad ==================================
-Console.WriteLine("-- Nota Pentad --");
+Console.WriteLine("-- Pentad --");
 {
     using var pe = new NotaEngine();
     pe.SetBpm(120); pe.SetTimeSignature(4, 4);
     int t = pe.AddPentadTrack();
     Check(t > 0, "AddPentadTrack returns a track");
     Check(pe.TrackInstrumentKind(t) == 14, $"instrument kind is 14 (got {pe.TrackInstrumentKind(t)})");
-    Check(pe.DeviceName(t, -1) == "Nota Pentad", $"instrument is Nota Pentad (got '{pe.DeviceName(t, -1)}')");
+    Check(pe.DeviceName(t, -1) == "Pentad", $"instrument is Pentad (got '{pe.DeviceName(t, -1)}')");
 
     int pc = pe.PluginParamCount(t, -1);
-    Check(pc == 82, $"Nota Pentad exposes 82 params (got {pc})");
+    Check(pc == 82, $"Pentad exposes 82 params (got {pc})");
     var ids = new HashSet<string>();
     bool namesOk = true;
     for (int i = 0; i < pc; i++) { ids.Add(pe.PluginParamId(t, -1, i)); if (pe.PluginParamName(t, -1, i).Length == 0) namesOk = false; }
@@ -3215,9 +3215,9 @@ Console.WriteLine("-- Nota Pentad --");
         int voices = pe.InstrumentVoiceCount(ta);
         pe.StopTransport();
         bool finite = pbuf.All(float.IsFinite);
-        Check(finite && Rms(pbuf, 8192) > 0.001f, $"Nota Pentad {name} is audible + finite (RMS {Rms(pbuf, 8192):F3}, {voices} voices)");
+        Check(finite && Rms(pbuf, 8192) > 0.001f, $"Pentad {name} is audible + finite (RMS {Rms(pbuf, 8192):F3}, {voices} voices)");
         int want = name == "Poly" ? 4 : name == "Unison" ? 5 : 1;
-        Check(voices == want, $"Nota Pentad {name} sounds {want} voice(s) for a 4-note chord (got {voices})");
+        Check(voices == want, $"Pentad {name} sounds {want} voice(s) for a 4-note chord (got {voices})");
         pe.RemoveTrack(ta);
     }
 
@@ -3234,7 +3234,7 @@ Console.WriteLine("-- Nota Pentad --");
         pe.Seek(0.0); pe.Play(); pe.RenderOffline(pbuf, 4096);
         int v = pe.InstrumentVoiceCount(ta);
         pe.StopTransport();
-        Check(v == want, $"Nota Pentad {(poly < 0.5f ? 5 : 16)}-voice mode sounds {want} of 8 held notes (got {v})");
+        Check(v == want, $"Pentad {(poly < 0.5f ? 5 : 16)}-voice mode sounds {want} of 8 held notes (got {v})");
         pe.RemoveTrack(ta);
     }
 
@@ -3259,8 +3259,8 @@ Console.WriteLine("-- Nota Pentad --");
     var ra = RenderPhrase(0.5f, 4096); var rb = RenderPhrase(0.5f, 128); var rc = RenderPhrase(0.5f, 777); var rd = RenderPhrase(0.9f, 4096);
     double dAB = 0, dAC = 0, dAD = 0;
     for (int i = 0; i < ra.Length; i++) { dAB = Math.Max(dAB, Math.Abs(ra[i] - rb[i])); dAC = Math.Max(dAC, Math.Abs(ra[i] - rc[i])); dAD = Math.Max(dAD, Math.Abs(ra[i] - rd[i])); }
-    Check(Rms(ra, 44100) > 0.001f && dAB == 0 && dAC == 0, $"Nota Pentad null test: same seed renders bit-identically at blocks 4096/128/777 (maxdiff {Math.Max(dAB, dAC):G3})");
-    Check(dAD > 1e-3, $"Nota Pentad: a different vintage seed changes the render (maxdiff {dAD:F3})");
+    Check(Rms(ra, 44100) > 0.001f && dAB == 0 && dAC == 0, $"Pentad null test: same seed renders bit-identically at blocks 4096/128/777 (maxdiff {Math.Max(dAB, dAC):G3})");
+    Check(dAD > 1e-3, $"Pentad: a different vintage seed changes the render (maxdiff {dAD:F3})");
 
     // Extreme settings never produce NaN/Inf (resonance 100 % + Poly-Mod at max + sync + 16-voice unison).
     {
@@ -3274,7 +3274,7 @@ Console.WriteLine("-- Nota Pentad --");
         pe.Seek(0.0); pe.Play(); pe.RenderOffline(pbuf, 44100 * 4);
         SetId(pe, ta, "cutoff", 0f); pe.RenderOffline(pbuf, 44100 * 2);
         pe.StopTransport();
-        Check(pbuf.All(float.IsFinite), "Nota Pentad stays finite at resonance 100 % + Poly-Mod max + 16-voice unison");
+        Check(pbuf.All(float.IsFinite), "Pentad stays finite at resonance 100 % + Poly-Mod max + 16-voice unison");
         pe.RemoveTrack(ta);
     }
 
@@ -3306,7 +3306,7 @@ Console.WriteLine("-- Nota Pentad --");
             worst = Math.Max(worst, Math.Sqrt(re[i] * re[i] + im[i] * im[i]));
         }
         double db = 20 * Math.Log10(worst / peak + 1e-30);
-        Check(db <= -80, $"Nota Pentad {wave} at {f0:0} Hz, ×{(os > 0.5f ? 4 : 2)} oversampling: worst alias {db:0.0} dB (≤ -80)");
+        Check(db <= -80, $"Pentad {wave} at {f0:0} Hz, ×{(os > 0.5f ? 4 : 2)} oversampling: worst alias {db:0.0} dB (≤ -80)");
     }
 
     // Stress (13.4): 16-voice unison + max resonance + Poly-Mod renders 128-frame blocks in real time.
@@ -3327,7 +3327,7 @@ Console.WriteLine("-- Nota Pentad --");
         int active = se.InstrumentVoiceCount(ta);
         se.StopTransport();
         double budget = 128 / 44.1;
-        var (pentadOk, pentadLabel) = TimingBudget.Check(active == 16, totalMs / blocks < budget * 0.5, $"Nota Pentad stress: 16-voice unison ×4 OS avg {totalMs / blocks:0.000} ms, worst {worstMs:0.000} ms per 128-frame block (budget {budget:0.00} ms)");
+        var (pentadOk, pentadLabel) = TimingBudget.Check(active == 16, totalMs / blocks < budget * 0.5, $"Pentad stress: 16-voice unison ×4 OS avg {totalMs / blocks:0.000} ms, worst {worstMs:0.000} ms per 128-frame block (budget {budget:0.00} ms)");
         Check(pentadOk, pentadLabel);
     }
 
@@ -3362,7 +3362,7 @@ Console.WriteLine("-- Nota Pentad --");
         fe.StopTransport(); fe.EndFreeze(ft);
         fe.Seek(0); fe.Play(); var frozen = new float[N * 2]; fe.RenderOffline(frozen, N); fe.StopTransport();
         double md = 0; for (int i = 0; i < live.Length; i++) md = Math.Max(md, Math.Abs(live[i] - frozen[i]));
-        Check(fe.IsTrackFrozen(ft) && Rms(live, N) > 1e-3f && md < 1e-5, $"Nota Pentad freeze == live render (maxdiff {md:G3})");
+        Check(fe.IsTrackFrozen(ft) && Rms(live, N) > 1e-3f && md < 1e-5, $"Pentad freeze == live render (maxdiff {md:G3})");
     }
 
     // Paste Bounced Audio (⌘⇧V): a range bounce captures exactly what the chain plays from the
@@ -3408,7 +3408,7 @@ Console.WriteLine("-- Nota Pentad --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 14).ToList();
-        Check(mine.Count == 40, $"Nota Pentad ships 40 factory presets (got {mine.Count})");
+        Check(mine.Count == 40, $"Pentad ships 40 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !ids.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Pentad preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int ta = pe.AddPentadTrack();
@@ -3422,15 +3422,15 @@ Console.WriteLine("-- Nota Pentad --");
     {
         var mcp = new Nota.Mcp.Tools.InstrumentTools(pe, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
         int mt = mcp.AddInstrumentTrack(14).Result;
-        Check(mt > 0 && pe.TrackInstrumentKind(mt) == 14, "MCP add_instrument_track(14) adds a Nota Pentad");
-        Check(mcp.ListInstrumentKinds().Any(k => k.Kind == 14 && k.Name == "Nota Pentad"), "MCP list_instrument_kinds includes Nota Pentad");
+        Check(mt > 0 && pe.TrackInstrumentKind(mt) == 14, "MCP add_instrument_track(14) adds a Pentad");
+        Check(mcp.ListInstrumentKinds().Any(k => k.Kind == 14 && k.Name == "Pentad"), "MCP list_instrument_kinds includes Pentad");
         Check(mcp.SetInstrumentParamById(mt, "pmoscb", 0.4f).Result && Math.Abs(pe.PluginParamGet(mt, -1, P(pe, mt, "pmoscb")) - 0.4f) < 1e-4, "MCP set_instrument_param_by_id sets Poly-Mod Osc-B");
         Check(!mcp.SetInstrumentParamById(mt, "nope", 0.4f).Result, "MCP set_instrument_param_by_id rejects an unknown id");
     }
 }
 
 // ============================ Nota Consort =================================
-Console.WriteLine("-- Nota Consort --");
+Console.WriteLine("-- Consort --");
 {
     using var ce = new NotaEngine();
     ce.SetBpm(120); ce.SetTimeSignature(4, 4);
@@ -3457,9 +3457,9 @@ Console.WriteLine("-- Nota Consort --");
     int t = ce.AddConsortTrack();
     Check(t > 0, "AddConsortTrack returns a track");
     Check(ce.TrackInstrumentKind(t) == 15, $"instrument kind is 15 (got {ce.TrackInstrumentKind(t)})");
-    Check(ce.DeviceName(t, -1) == "Nota Consort", $"instrument is Nota Consort (got '{ce.DeviceName(t, -1)}')");
+    Check(ce.DeviceName(t, -1) == "Consort", $"instrument is Consort (got '{ce.DeviceName(t, -1)}')");
     int pc = ce.PluginParamCount(t, -1);
-    Check(pc == 151, $"Nota Consort exposes 151 params (got {pc})");
+    Check(pc == 151, $"Consort exposes 151 params (got {pc})");
     var cids = new HashSet<string>();
     bool cnames = true;
     for (int i = 0; i < pc; i++) { cids.Add(ce.PluginParamId(t, -1, i)); if (ce.PluginParamName(t, -1, i).Length == 0) cnames = false; }
@@ -3481,7 +3481,7 @@ Console.WriteLine("-- Nota Consort --");
     {
         int voices = -1;
         var b = Play((e, tr) => { CS(e, tr, "voicemode", mode); CS(e, tr, "truepoly", poly); }, cchord, 8192, 512, (e, tr) => voices = e.InstrumentVoiceCount(tr));
-        Check(b.All(float.IsFinite) && Rms(b, 8192) > 0.01f && voices == want, $"Nota Consort {name}: a chord is audible + finite, {want} note(s) sound (RMS {Rms(b, 8192):F3}, {voices})");
+        Check(b.All(float.IsFinite) && Rms(b, 8192) > 0.01f && voices == want, $"Consort {name}: a chord is audible + finite, {want} note(s) sound (RMS {Rms(b, 8192):F3}, {voices})");
     }
     // Paraphony: the notes land on the oscillators (scope telemetry).
     {
@@ -3491,13 +3491,13 @@ Console.WriteLine("-- Nota Consort --");
         var tmp = new float[4096 * 2]; e.Seek(0); e.Play(); e.RenderOffline(tmp, 4096);
         var sc = new float[32]; e.InstrumentScope(tr, sc); e.StopTransport();
         var oscNotes = sc.Skip(12).Take(4).Select(v => (int)v).OrderBy(v => v).ToArray();
-        Check(oscNotes.SequenceEqual(new[] { -1, 48, 55, 62 }), $"Nota Consort PARA assigns 3 held notes to 3 oscillators, the 4th idle without unison (got {string.Join(",", oscNotes)})");
+        Check(oscNotes.SequenceEqual(new[] { -1, 48, 55, 62 }), $"Consort PARA assigns 3 held notes to 3 oscillators, the 4th idle without unison (got {string.Join(",", oscNotes)})");
     }
     // Filter modes and waves render finite + audible at high resonance.
     foreach (var fm in new[] { 0f, 0.5f, 1f })
     {
         var b = Play((e, tr) => { CS(e, tr, "filtmode", fm); CS(e, tr, "reso", 0.95f); }, new[] { new NotaNote(48, 0, 2, 0.9f) }, 22050);
-        Check(b.All(float.IsFinite) && Rms(b, 22050) > 0.003f, $"Nota Consort filter mode {fm:0.0} audible + finite at resonance 95 % (RMS {Rms(b, 22050):F4})");
+        Check(b.All(float.IsFinite) && Rms(b, 22050) > 0.003f, $"Consort filter mode {fm:0.0} audible + finite at resonance 95 % (RMS {Rms(b, 22050):F4})");
     }
 
     // Sequencer: 1/16 at 120 BPM = 8 steps a second, locked to the host grid; ARP walks the chord.
@@ -3505,15 +3505,15 @@ Console.WriteLine("-- Nota Consort --");
         var steps = new HashSet<int>(); var seqNotes = new HashSet<int>();
         Play((e, tr) => { CS(e, tr, "seqmode", 0.5f); }, new[] { new NotaNote(60, 0, 8, 0.9f) }, 44100 * 2, 256,
              (e, tr) => { var sc = new float[32]; e.InstrumentScope(tr, sc); steps.Add((int)sc[7]); if (sc[24] >= 0) seqNotes.Add((int)sc[24]); });
-        Check(steps.Contains(0) && steps.Contains(15) && steps.Count >= 16, $"Nota Consort SEQ runs all 16 steps in 2 s at 1/16, 120 BPM (saw {steps.Count} distinct)");
-        Check(seqNotes.SetEquals(new[] { 60, 63, 65, 67, 70, 72 }), $"Nota Consort SEQ transposes the default pattern from the held key (got {string.Join(",", seqNotes.OrderBy(x => x))})");
+        Check(steps.Contains(0) && steps.Contains(15) && steps.Count >= 16, $"Consort SEQ runs all 16 steps in 2 s at 1/16, 120 BPM (saw {steps.Count} distinct)");
+        Check(seqNotes.SetEquals(new[] { 60, 63, 65, 67, 70, 72 }), $"Consort SEQ transposes the default pattern from the held key (got {string.Join(",", seqNotes.OrderBy(x => x))})");
         var arpNotes = new HashSet<int>();
         Play((e, tr) => { CS(e, tr, "seqmode", 1f); CS(e, tr, "arpoct", 0.5f); }, new[] { new NotaNote(60, 0, 8, 0.9f), new NotaNote(64, 0, 8, 0.9f), new NotaNote(67, 0, 8, 0.9f) }, 44100 * 2, 256,
              (e, tr) => { var sc = new float[32]; e.InstrumentScope(tr, sc); if (sc[24] >= 0) arpNotes.Add((int)sc[24]); });
-        Check(arpNotes.SetEquals(new[] { 60, 64, 67, 72, 76, 79 }), $"Nota Consort ARP plays the chord over 2 octaves (got {string.Join(",", arpNotes.OrderBy(x => x))})");
+        Check(arpNotes.SetEquals(new[] { 60, 64, 67, 72, 76, 79 }), $"Consort ARP plays the chord over 2 octaves (got {string.Join(",", arpNotes.OrderBy(x => x))})");
         // rests are silent: an all-rest pattern plays nothing
         var rest = Play((e, tr) => { CS(e, tr, "seqmode", 0.5f); for (int s2 = 1; s2 <= 16; s2++) CS(e, tr, $"st{s2}", 1f); }, new[] { new NotaNote(60, 0, 8, 0.9f) }, 44100);
-        Check(Rms(rest, 44100) < 1e-4f, $"Nota Consort SEQ: an all-rest pattern is silent (RMS {Rms(rest, 44100):G3})");
+        Check(Rms(rest, 44100) < 1e-4f, $"Consort SEQ: an all-rest pattern is silent (RMS {Rms(rest, 44100):G3})");
     }
 
     // BBD delay: echoes after the note, each repeat ~fb lower (−6 dB at 50 %), BBD and digital alike.
@@ -3525,7 +3525,7 @@ Console.WriteLine("-- Nota Consort --");
         double T = 0.02 * Math.Pow(75, 0.62);
         float Pk(int k) { int c0 = (int)(k * T * 44100), c1 = c0 + 4000; float pk = 0; for (int i = c0; i < c1; i++) pk = Math.Max(pk, Math.Abs(b[i * 2])); return pk; }
         double r = 20 * Math.Log10(Pk(3) / Pk(2));
-        Check(Pk(1) > 0.01f && r < -4.5 && r > -8.5, $"Nota Consort {(dig > 0 ? "digital" : "BBD")} delay repeats decay ~6 dB at 50 % feedback ({r:0.0} dB)");
+        Check(Pk(1) > 0.01f && r < -4.5 && r > -8.5, $"Consort {(dig > 0 ? "digital" : "BBD")} delay repeats decay ~6 dB at 50 % feedback ({r:0.0} dB)");
     }
 
     // Patch bay: a cable changes the sound; Noise → Filt in breaks the mixer normal; LFO → Gate 2 gates the VCA.
@@ -3533,19 +3533,19 @@ Console.WriteLine("-- Nota Consort --");
         var note = new[] { new NotaNote(57, 0, 2, 0.9f) };
         var dry = Play((e, tr) => { }, note, 22050);
         var vib = Play((e, tr) => Cable(e, tr, 1, 1, 4, 0.5f), note, 22050);
-        Check(MaxDiff(dry, vib) > 0.05, "Nota Consort: LFO → Osc pitch changes the render");
+        Check(MaxDiff(dry, vib) > 0.05, "Consort: LFO → Osc pitch changes the render");
         var silentMix = Play((e, tr) => { foreach (var m in new[] { "mix1", "mix2", "mix3", "mix4" }) CS(e, tr, m, 0f); }, note, 22050);
         var noiseIn = Play((e, tr) => { foreach (var m in new[] { "mix1", "mix2", "mix3", "mix4" }) CS(e, tr, m, 0f); Cable(e, tr, 1, 8, 13, 1f); CS(e, tr, "cutoff", 0.8f); }, note, 22050);
-        Check(Rms(silentMix, 22050) < 1e-3f && Rms(noiseIn, 22050) > 0.01f, $"Nota Consort: Noise → Filt in replaces the (silent) mixer normal (RMS {Rms(silentMix, 22050):G2} → {Rms(noiseIn, 22050):F3})");
+        Check(Rms(silentMix, 22050) < 1e-3f && Rms(noiseIn, 22050) > 0.01f, $"Consort: Noise → Filt in replaces the (silent) mixer normal (RMS {Rms(silentMix, 22050):G2} → {Rms(noiseIn, 22050):F3})");
         var gated = Play((e, tr) => { CS(e, tr, "lfowave", 0.6f); CS(e, tr, "lforate", 0.577f); CS(e, tr, "arelease", 0.05f); CS(e, tr, "aattack", 0f); Cable(e, tr, 1, 1, 3, 1f); }, note, 44100);
         float lo = 1, hi = 0; for (int w = 2; w < 20; w++) { float r = RmsRange(gated, w * 2205, (w + 1) * 2205); lo = Math.Min(lo, r); hi = Math.Max(hi, r); }
-        Check(hi > 0.01f && lo < hi * 0.2f, $"Nota Consort: LFO square → Gate 2 in chops the amp envelope (min {lo:F4} / max {hi:F3})");
+        Check(hi > 0.01f && lo < hi * 0.2f, $"Consort: LFO square → Gate 2 in chops the amp envelope (min {lo:F4} / max {hi:F3})");
         var extreme = Play((e, tr) =>
         {
             for (int k = 1; k <= 12; k++) Cable(e, tr, k, 1 + (k * 7) % 20, 1 + (k * 5) % 22, k % 2 == 0 ? 1f : -1f);
             foreach (var id in new[] { "reso", "mixnoise", "mixext", "mixdrive", "fenvamt", "lfocut", "lfopwm", "dlyfb", "dlymix", "truepoly", "oversample", "unison", "o2sync", "o4sync" }) CS(e, tr, id, 1f);
         }, new[] { new NotaNote(24, 0, 4, 1f), new NotaNote(108, 0, 4, 1f), new NotaNote(60, 1, 4, 1f) }, 44100 * 3);
-        Check(extreme.All(float.IsFinite), "Nota Consort stays finite with all 12 cables at ±100 %, resonance, feedback and drive at max");
+        Check(extreme.All(float.IsFinite), "Consort stays finite with all 12 cables at ±100 %, resonance, feedback and drive at max");
     }
 
     // Determinism (Freeze: offline == realtime): bit-identical at any block size.
@@ -3553,7 +3553,7 @@ Console.WriteLine("-- Nota Consort --");
         Action<NotaEngine, int> st = (e, tr) => { CS(e, tr, "drift", 0.8f); CS(e, tr, "mixnoise", 0.3f); CS(e, tr, "dlymix", 0.4f); CS(e, tr, "seqmode", 1f); CS(e, tr, "seqorder", 1f); CS(e, tr, "lfowave", 0.8f); Cable(e, tr, 1, 1, 10, 0.6f); Cable(e, tr, 2, 6, 5, 0.2f); };
         NotaNote[] ph = { new(60, 0, 1.5, 0.8f), new(64, 0.25, 1, 0.7f), new(67, 0.5, 1.5, 0.9f) };
         var a = Play(st, ph, 44100, 4096); var b2 = Play(st, ph, 44100, 128); var c = Play(st, ph, 44100, 777);
-        Check(Rms(a, 44100) > 0.001f && MaxDiff(a, b2) == 0 && MaxDiff(a, c) == 0, $"Nota Consort null test: bit-identical at blocks 4096/128/777 (maxdiff {Math.Max(MaxDiff(a, b2), MaxDiff(a, c)):G3})");
+        Check(Rms(a, 44100) > 0.001f && MaxDiff(a, b2) == 0 && MaxDiff(a, c) == 0, $"Consort null test: bit-identical at blocks 4096/128/777 (maxdiff {Math.Max(MaxDiff(a, b2), MaxDiff(a, c)):G3})");
     }
     // Freeze captures exactly what the live chain plays.
     {
@@ -3572,7 +3572,7 @@ Console.WriteLine("-- Nota Consort --");
         fe.StopTransport(); fe.EndFreeze(ft);
         fe.Seek(0); fe.Play(); var frozen = new float[N * 2]; fe.RenderOffline(frozen, N); fe.StopTransport();
         double md = MaxDiff(live, frozen);
-        Check(fe.IsTrackFrozen(ft) && Rms(live, N) > 1e-3f && md < 1e-5, $"Nota Consort freeze == live render (maxdiff {md:G3})");
+        Check(fe.IsTrackFrozen(ft) && Rms(live, N) > 1e-3f && md < 1e-5, $"Consort freeze == live render (maxdiff {md:G3})");
     }
     // Automation drives the cutoff and a cable's depth.
     {
@@ -3603,7 +3603,7 @@ Console.WriteLine("-- Nota Consort --");
         for (int i = 0; i < blocks; i++) se.RenderOffline(blk, 128);
         sw.Stop();
         double budget = 128 / 44.1, avg = sw.Elapsed.TotalMilliseconds / blocks;
-        var (consortOk, consortLabel) = TimingBudget.Check(se.InstrumentVoiceCount(ta) == 16, avg < budget * 0.5, $"Nota Consort stress: 16 voices ×4 OS avg {avg:0.000} ms per 128-frame block (budget {budget:0.00} ms)");
+        var (consortOk, consortLabel) = TimingBudget.Check(se.InstrumentVoiceCount(ta) == 16, avg < budget * 0.5, $"Consort stress: 16 voices ×4 OS avg {avg:0.000} ms per 128-frame block (budget {budget:0.00} ms)");
         Check(consortOk, consortLabel);
         se.StopTransport();
     }
@@ -3611,7 +3611,7 @@ Console.WriteLine("-- Nota Consort --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 15).ToList();
-        Check(mine.Count == 28, $"Nota Consort ships 28 factory presets (got {mine.Count})");
+        Check(mine.Count == 28, $"Consort ships 28 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !cids.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Consort preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int ta = ce.AddConsortTrack();
@@ -3630,8 +3630,8 @@ Console.WriteLine("-- Nota Consort --");
     {
         var mcp = new Nota.Mcp.Tools.InstrumentTools(ce, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
         int mt = mcp.AddInstrumentTrack(15).Result;
-        Check(mt > 0 && ce.TrackInstrumentKind(mt) == 15, "MCP add_instrument_track(15) adds a Nota Consort");
-        Check(mcp.ListInstrumentKinds().Any(k => k.Kind == 15 && k.Name == "Nota Consort"), "MCP list_instrument_kinds includes Nota Consort");
+        Check(mt > 0 && ce.TrackInstrumentKind(mt) == 15, "MCP add_instrument_track(15) adds a Consort");
+        Check(mcp.ListInstrumentKinds().Any(k => k.Kind == 15 && k.Name == "Consort"), "MCP list_instrument_kinds includes Consort");
         Check(mcp.SetInstrumentParamById(mt, "c1amt", 0.3f).Result && Math.Abs(ce.PluginParamGet(mt, -1, CI(ce, mt, "c1amt")) - 0.3f) < 1e-4, "MCP set_instrument_param_by_id sets a Consort cable depth");
     }
 }
@@ -3664,17 +3664,17 @@ static void Fft(double[] re, double[] im)
 }
 
 // ============================ Nota Pendulum ================================
-Console.WriteLine("-- Nota Pendulum --");
+Console.WriteLine("-- Pendulum --");
 {
     using var pe = new NotaEngine();
     pe.SetBpm(120); pe.SetTimeSignature(4, 4);
     int t = pe.AddPendulumSynthTrack();
     Check(t > 0, "AddPendulumSynthTrack returns a track");
     Check(pe.TrackInstrumentKind(t) == 8, $"instrument kind is 8 (got {pe.TrackInstrumentKind(t)})");
-    Check(pe.DeviceName(t, -1) == "Nota Pendulum", $"instrument is Nota Pendulum (got '{pe.DeviceName(t, -1)}')");
+    Check(pe.DeviceName(t, -1) == "Pendulum", $"instrument is Pendulum (got '{pe.DeviceName(t, -1)}')");
 
     int pc = pe.PluginParamCount(t, -1);
-    Check(pc == 26, $"Nota Pendulum exposes 26 params (got {pc})");
+    Check(pc == 26, $"Pendulum exposes 26 params (got {pc})");
     int rateI = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++)
     {
@@ -3711,7 +3711,7 @@ Console.WriteLine("-- Nota Pendulum --");
     pe.StopTransport();
     float rms = Rms(nbuf, 16384); bool finite = true;
     foreach (var s in nbuf) if (!float.IsFinite(s) || Math.Abs(s) > 8f) { finite = false; break; }
-    Check(rms > 0.001f && finite, $"Nota Pendulum arpeggiates a held chord (RMS {rms:F3})");
+    Check(rms > 0.001f && finite, $"Pendulum arpeggiates a held chord (RMS {rms:F3})");
 
     // Display names group by head in the automation menu (ids unchanged).
     Check(pe.PluginParamName(t, -1, rateI) == "Motion Rate", $"pendulum names group by head (rate → '{pe.PluginParamName(t, -1, rateI)}')");
@@ -3775,7 +3775,7 @@ Console.WriteLine("-- Nota Pendulum --");
         for (int i = 0; i < pc; i++) ids.Add(pe.PluginParamId(t, -1, i));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 8).ToList();
-        Check(mine.Count >= 25, $"Nota Pendulum ships ≥ 25 factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Pendulum ships ≥ 25 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !ids.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Pendulum preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         var quiet = new List<string>();
@@ -3812,17 +3812,17 @@ Console.WriteLine("-- Nota Pendulum --");
 }
 
 // ============================ Nota Operator ================================
-Console.WriteLine("-- Nota Operator --");
+Console.WriteLine("-- Operator --");
 {
     using var oe = new NotaEngine();
     oe.SetBpm(120); oe.SetTimeSignature(4, 4);
     int t = oe.AddOperatorSynthTrack();
     Check(t > 0, "AddOperatorSynthTrack returns a track");
     Check(oe.TrackInstrumentKind(t) == 9, $"instrument kind is 9 (got {oe.TrackInstrumentKind(t)})");
-    Check(oe.DeviceName(t, -1) == "Nota Operator", $"instrument is Nota Operator (got '{oe.DeviceName(t, -1)}')");
+    Check(oe.DeviceName(t, -1) == "Operator", $"instrument is Operator (got '{oe.DeviceName(t, -1)}')");
 
     int pc = oe.PluginParamCount(t, -1);
-    Check(pc == 60, $"Nota Operator exposes 60 params (got {pc})");
+    Check(pc == 60, $"Operator exposes 60 params (got {pc})");
     int algoI = -1; bool idsOk = true;
     var opIds = new System.Collections.Generic.HashSet<string>();
     for (int i = 0; i < pc; i++)
@@ -3942,7 +3942,7 @@ Console.WriteLine("-- Nota Operator --");
         for (int i = 0; i < oe.PluginParamCount(t, -1); i++) opIdSet.Add(oe.PluginParamId(t, -1, i));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 9).ToList();
-        Check(mine.Count == 25, $"Nota Operator ships 25 factory presets (got {mine.Count})");
+        Check(mine.Count == 25, $"Operator ships 25 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !opIdSet.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Operator preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int tp = oe.AddOperatorSynthTrack();
@@ -3952,16 +3952,16 @@ Console.WriteLine("-- Nota Operator --");
 }
 
 // ============================ Nota Grain ===================================
-Console.WriteLine("-- Nota Grain --");
+Console.WriteLine("-- Grain --");
 {
     using var ge = new NotaEngine();
     ge.SetBpm(120);
     int t = ge.AddGrainSynthTrack();
     Check(t > 0, "AddGrainSynthTrack returns a track");
     Check(ge.TrackInstrumentKind(t) == 10, $"instrument kind is 10 (got {ge.TrackInstrumentKind(t)})");
-    Check(ge.DeviceName(t, -1) == "Nota Grain", $"instrument is Nota Grain (got '{ge.DeviceName(t, -1)}')");
+    Check(ge.DeviceName(t, -1) == "Grain", $"instrument is Grain (got '{ge.DeviceName(t, -1)}')");
     int pc = ge.PluginParamCount(t, -1);
-    Check(pc == 23, $"Nota Grain exposes 23 params (got {pc})");
+    Check(pc == 23, $"Grain exposes 23 params (got {pc})");
     int posI = -1; bool idsOk = true;
     for (int i = 0; i < pc; i++) { if (ge.PluginParamId(t, -1, i).Length == 0) idsOk = false; if (ge.PluginParamId(t, -1, i) == "position") posI = i; }
     Check(idsOk && posI >= 0, "params have ids; position present");
@@ -3973,7 +3973,7 @@ Console.WriteLine("-- Nota Grain --");
     ge.Seek(0.0); ge.Play(); ge.RenderOffline(nbuf, 16384); ge.StopTransport();
     float rms = Rms(nbuf, 16384); bool finite = true;
     foreach (var s in nbuf) if (!float.IsFinite(s) || Math.Abs(s) > 8f) { finite = false; break; }
-    Check(rms > 0.001f && finite, $"Nota Grain granulates the default sample (RMS {rms:F3})");
+    Check(rms > 0.001f && finite, $"Grain granulates the default sample (RMS {rms:F3})");
 
     // State + clone.
     ge.PluginParamSet(t, -1, posI, 0.66f);
@@ -3985,7 +3985,7 @@ Console.WriteLine("-- Nota Grain --");
     // Load a real sample, then round-trip the project so the bundled sample survives.
     string gpath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "nota-grain-" + System.Guid.NewGuid().ToString("N") + ".wav");
     { int n = 16000; var sp = new float[n]; for (int i = 0; i < n; i++) sp[i] = (float)(Math.Sin(2 * Math.PI * 330 * i / 32000.0) * 0.5); using var w = new Nota.Infrastructure.WavWriter(gpath, 32000, 1, WavBitDepth.Float32); w.WriteFrames(sp, n); }
-    Check(ge.SetTrackGrainSample(t, gpath, 60), "loads a sample into Nota Grain");
+    Check(ge.SetTrackGrainSample(t, gpath, 60), "loads a sample into Grain");
     Check(ge.TryGetGrainInfo(t, out var giS) && giS.SampleId != 0, "grain reports its loaded sample id");
     Check(ge.SetTrackGrainRoot(t, 57) && ge.TryGetGrainInfo(t, out var giRoot) && giRoot.RootNote == 57 && giRoot.SampleId == giS.SampleId,
         "set grain root keeps the sample and reports the new root");
@@ -4113,7 +4113,7 @@ Console.WriteLine("-- Nota Grain --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 10).ToList();
-        Check(mine.Count == 50, $"Nota Grain ships 50 factory presets (got {mine.Count})");
+        Check(mine.Count == 50, $"Grain ships 50 factory presets (got {mine.Count})");
         var folders = mine.Select(p => p.Category).Distinct().ToList();
         Check(folders.Count >= 8 && mine.All(p => p.Category.Length > 0), $"Grain presets are filed in folders ({string.Join(", ", folders)})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !gIds.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
@@ -4164,17 +4164,17 @@ Console.WriteLine("-- Nota Grain --");
 }
 
 // ============================ Nota Flux ====================================
-Console.WriteLine("-- Nota Flux --");
+Console.WriteLine("-- Flux --");
 {
     using var fe = new NotaEngine();
     fe.SetBpm(120); fe.SetTimeSignature(4, 4);
     int t = fe.AddFluxSynthTrack();
     Check(t > 0, "AddFluxSynthTrack returns a track");
     Check(fe.TrackInstrumentKind(t) == 11, $"instrument kind is 11 (got {fe.TrackInstrumentKind(t)})");
-    Check(fe.DeviceName(t, -1) == "Nota Flux", $"instrument is Nota Flux (got '{fe.DeviceName(t, -1)}')");
+    Check(fe.DeviceName(t, -1) == "Flux", $"instrument is Flux (got '{fe.DeviceName(t, -1)}')");
 
     int pc = fe.PluginParamCount(t, -1);
-    Check(pc == 13, $"Nota Flux exposes 13 params (got {pc})");
+    Check(pc == 13, $"Flux exposes 13 params (got {pc})");
     var fIds = new System.Collections.Generic.HashSet<string>();
     bool idsOk = true;
     for (int i = 0; i < pc; i++)
@@ -4210,7 +4210,7 @@ Console.WriteLine("-- Nota Flux --");
     Check(t2 > 0 && Math.Abs(fe.PluginParamGet(t2, -1, vx) - 0.73f) < 1e-4, "duplicate track clones Flux params");
 
     // React: an instrument sidechain source round-trips + drives the analysis scope.
-    Check(fe.InstrumentAcceptsSidechain(t), "Nota Flux accepts a sidechain (React)");
+    Check(fe.InstrumentAcceptsSidechain(t), "Flux accepts a sidechain (React)");
     int drum = fe.AddInstrumentTrack();
     fe.AddMidiClip(drum, 0.0, 4.0);
     fe.SetClipNotes(drum, 0, new[] { new NotaNote(48, 0.0, 0.25f, 1.0f), new NotaNote(48, 1.0, 0.25f, 1.0f), new NotaNote(48, 2.0, 0.25f, 1.0f), new NotaNote(48, 3.0, 0.25f, 1.0f) });
@@ -4291,7 +4291,7 @@ Console.WriteLine("-- Nota Flux --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 11).ToList();
-        Check(mine.Count == 25, $"Nota Flux ships 25 factory presets (got {mine.Count})");
+        Check(mine.Count == 25, $"Flux ships 25 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !fIds.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Flux preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         fe.SetClipNotes(t, 0, new[] { new NotaNote(48, 0.0, 1.5, 0.9f), new NotaNote(55, 0.0, 1.5, 0.9f), new NotaNote(62, 0.5, 1.0, 0.9f) });
@@ -4325,9 +4325,9 @@ Console.WriteLine("-- Sampler --");
 
     int t = se.AddSamplerInstrumentTrack();
     Check(t > 0 && se.TrackInstrumentKind(t) == 1, "AddSamplerInstrumentTrack → kind 1");
-    Check(se.DeviceName(t, -1) == "Nota Sampler", $"instrument is Nota Sampler (got '{se.DeviceName(t, -1)}')");
+    Check(se.DeviceName(t, -1) == "Sampler", $"instrument is Sampler (got '{se.DeviceName(t, -1)}')");
     int pc = se.PluginParamCount(t, -1);
-    Check(pc == 30, $"Nota Sampler exposes 30 params (got {pc})");
+    Check(pc == 30, $"Sampler exposes 30 params (got {pc})");
     se.AddMidiClip(t, 0.0, 4.0);
     se.SetClipNotes(t, 0, new[] { new NotaNote(60, 0.0, 3.0, 0.9f) });
 
@@ -4494,7 +4494,7 @@ Console.WriteLine("-- Sampler --");
         var ids = new HashSet<string>(ni.Keys);
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == 1).ToList();
-        Check(mine.Count >= 25, $"Nota Sampler ships ≥ 25 factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Sampler ships ≥ 25 factory presets (got {mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !ids.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Sampler preset param id exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         var broken = new List<string>();
@@ -4773,7 +4773,7 @@ Check(m4Dry > 1e-4f, $"instrument audible (rms={m4Dry:0.0000})");
 
 int eqDev = engine.AddBuiltinDevice(fxT, 0); // 0 = EQ-8 (flat by default = passthrough)
 Check(eqDev >= 0, "add built-in EQ-8");
-Check(engine.DeviceName(fxT, eqDev) == "Nota EQ-8", "EQ-8 device name");
+Check(engine.DeviceName(fxT, eqDev) == "EQ-8", "EQ-8 device name");
 Check(engine.DeviceParamCount(fxT, eqDev) == 64, "EQ-8 exposes 64 params (8 bands × 5, slopes, channels, globals, analyzer range and peak, labels, view)");
 engine.Seek(0);
 engine.RenderOffline(buf, frames);
@@ -4781,7 +4781,7 @@ Check(Rms(buf, frames) > 1e-4f, $"audio flows through flat EQ-8 (rms={Rms(buf, f
 
 int compDev = engine.AddBuiltinDevice(fxT, 1); // 1 = Compressor
 Check(compDev >= 0, "add built-in Compressor");
-Check(engine.DeviceName(fxT, compDev) == "Nota Compressor", "Compressor device name");
+Check(engine.DeviceName(fxT, compDev) == "Compressor", "Compressor device name");
 engine.DeviceSetParam(fxT, compDev, 0, -24f); // Threshold
 Check(Math.Abs(engine.DeviceGetParam(fxT, compDev, 0) - (-24f)) < 0.001f, "device param round-trips");
 engine.Seek(0);
@@ -4790,21 +4790,21 @@ Check(Rms(buf, frames) > 1e-4f, $"audio flows through EQ + Compressor chain (rms
 
 // -- M6-3: Reverb / Delay / Utility built-ins --
 int revDev = engine.AddBuiltinDevice(fxT, 2);
-Check(revDev >= 0 && engine.DeviceName(fxT, revDev) == "Nota Reverb" && engine.DeviceParamCount(fxT, revDev) == 22, "add built-in Reverb (22 params, View appended)");
+Check(revDev >= 0 && engine.DeviceName(fxT, revDev) == "Reverb" && engine.DeviceParamCount(fxT, revDev) == 22, "add built-in Reverb (22 params, View appended)");
 int delDev = engine.AddBuiltinDevice(fxT, 3);
-Check(delDev >= 0 && engine.DeviceName(fxT, delDev) == "Nota Delay" && engine.DeviceParamCount(fxT, delDev) == 25, "add built-in Delay (25 params, View appended)");
+Check(delDev >= 0 && engine.DeviceName(fxT, delDev) == "Delay" && engine.DeviceParamCount(fxT, delDev) == 25, "add built-in Delay (25 params, View appended)");
 int utilDev = engine.AddBuiltinDevice(fxT, 4);
-Check(utilDev >= 0 && engine.DeviceName(fxT, utilDev) == "Nota Utility" && engine.DeviceParamCount(fxT, utilDev) == 18, "add built-in Utility (18 params, View appended)");
+Check(utilDev >= 0 && engine.DeviceName(fxT, utilDev) == "Utility" && engine.DeviceParamCount(fxT, utilDev) == 18, "add built-in Utility (18 params, View appended)");
 Check(engine.DeviceParamName(fxT, utilDev, 17) == "View" && !Nota.Application.DeviceView.IsMini(engine, fxT, utilDev), "Utility's View param (card size, #531) defaults to L");
 engine.DeviceSetParam(fxT, delDev, 12, 0.5f); // Delay Dry/Wet (index 12)
 Check(Math.Abs(engine.DeviceGetParam(fxT, delDev, 12) - 0.5f) < 0.001f, "Delay param round-trips");
 int ampDev = engine.AddBuiltinDevice(fxT, 6);
-Check(ampDev >= 0 && engine.DeviceName(fxT, ampDev) == "Nota Valve" && engine.DeviceParamCount(fxT, ampDev) == 24, "add built-in Nota Valve (24 params, View appended)");
-Check(Math.Abs(engine.DeviceGetParam(fxT, ampDev, 0) - 2f) < 0.001f, $"Nota Valve defaults to Blues model (Model={engine.DeviceGetParam(fxT, ampDev, 0)})");
+Check(ampDev >= 0 && engine.DeviceName(fxT, ampDev) == "Valve" && engine.DeviceParamCount(fxT, ampDev) == 24, "add built-in Valve (24 params, View appended)");
+Check(Math.Abs(engine.DeviceGetParam(fxT, ampDev, 0) - 2f) < 0.001f, $"Valve defaults to Blues model (Model={engine.DeviceGetParam(fxT, ampDev, 0)})");
 Check(engine.DeviceParamName(fxT, ampDev, 8) == "Cab On" && engine.DeviceParamName(fxT, ampDev, 9) == "Cabinet"
       && engine.DeviceParamName(fxT, ampDev, 11) == "Axis" && engine.DeviceParamName(fxT, ampDev, 12) == "Gate", "mockup-2m params present (Cab On/Cabinet/Axis/Gate)");
 engine.DeviceSetParam(fxT, ampDev, 1, 7.5f); // Gain
-Check(Math.Abs(engine.DeviceGetParam(fxT, ampDev, 1) - 7.5f) < 0.001f, "Nota Valve param round-trips");
+Check(Math.Abs(engine.DeviceGetParam(fxT, ampDev, 1) - 7.5f) < 0.001f, "Valve param round-trips");
 // Cabinet toggle off changes the sound (removes the speaker band-pass) — isolated engine so
 // it doesn't disturb the shared chain-flow render below.
 {
@@ -4830,7 +4830,7 @@ Check(Rms(buf, frames) > 1e-4f, $"audio flows through EQ+Comp+Reverb+Delay+Utili
 engine.StopTransport();
 
 // ============================ Nota Delay ====================================
-Console.WriteLine("-- Nota Delay --");
+Console.WriteLine("-- Delay --");
 {
     using var de = new NotaEngine();
     de.SetBpm(120); de.SetTimeSignature(4, 4);
@@ -4842,7 +4842,7 @@ Console.WriteLine("-- Nota Delay --");
               Freeze = 11, DryWet = 12, Output = 13, DryLevel = 14, Diffuse = 15, LowCut = 16,
               HighCut = 17, TapeMode = 18, FadeChange = 19, WidthP = 20, BassMono = 21,
               WetOnly = 22, LatencyComp = 23;
-    Check(dd >= 0 && de.TrackDeviceBuiltinKind(dt, dd) == 3, "add built-in Nota Delay (kind 3)");
+    Check(dd >= 0 && de.TrackDeviceBuiltinKind(dt, dd) == 3, "add built-in Delay (kind 3)");
     Check(de.DeviceParamName(dt, dd, DryLevel) == "Dry Level" && de.DeviceParamName(dt, dd, Diffuse) == "Diffuse"
           && de.DeviceParamName(dt, dd, LowCut) == "Low Cut" && de.DeviceParamName(dt, dd, HighCut) == "High Cut"
           && de.DeviceParamName(dt, dd, TapeMode) == "Tape Mode" && de.DeviceParamName(dt, dd, FadeChange) == "Fade on Change"
@@ -4983,7 +4983,7 @@ Console.WriteLine("-- Nota Delay --");
 }
 
 // ============================ Nota Compressor ===============================
-Console.WriteLine("-- Nota Compressor --");
+Console.WriteLine("-- Compressor --");
 {
     using var ce = new NotaEngine();
     ce.SetBpm(120); ce.SetTimeSignature(4, 4);
@@ -4993,8 +4993,8 @@ Console.WriteLine("-- Nota Compressor --");
     int cd = ce.AddBuiltinDevice(ct, 1);
     const int Thresh = 0, Ratio = 1, Attack = 2, Release = 3, Lookahead = 7, Detection = 8, Character = 12,
               ScHP = 13, ScListen = 15, ScGain = 16, Hold = 17, ScQ = 18, External = 19, StereoLink = 20;
-    Check(cd >= 0 && ce.TrackDeviceBuiltinKind(ct, cd) == 1 && ce.DeviceName(ct, cd) == "Nota Compressor"
-          && ce.DeviceParamCount(ct, cd) == 22, $"add built-in Nota Compressor (kind 1, 22 params, View appended — got {ce.DeviceParamCount(ct, cd)})");
+    Check(cd >= 0 && ce.TrackDeviceBuiltinKind(ct, cd) == 1 && ce.DeviceName(ct, cd) == "Compressor"
+          && ce.DeviceParamCount(ct, cd) == 22, $"add built-in Compressor (kind 1, 22 params, View appended — got {ce.DeviceParamCount(ct, cd)})");
     Check(ce.DeviceParamName(ct, cd, ScGain) == "SC Gain" && ce.DeviceParamName(ct, cd, Hold) == "Hold"
           && ce.DeviceParamName(ct, cd, ScQ) == "SC Q" && ce.DeviceParamName(ct, cd, External) == "External Key"
           && ce.DeviceParamName(ct, cd, StereoLink) == "Stereo Link", "Compressor names its appended params");
@@ -5140,7 +5140,7 @@ Console.WriteLine("-- Nota Compressor --");
 }
 
 // ============================ Nota Reverb ===================================
-Console.WriteLine("-- Nota Reverb --");
+Console.WriteLine("-- Reverb --");
 {
     using var re = new NotaEngine();
     re.SetBpm(120); re.SetTimeSignature(4, 4);
@@ -5150,7 +5150,7 @@ Console.WriteLine("-- Nota Reverb --");
     int rd = re.AddBuiltinDevice(rt, 2);
     const int Decay = 0, HFDamp = 1, PreDelay = 2, Size = 3, Algorithm = 10, Freeze = 11, DryWet = 12, Output = 13,
               DryLevel = 14, EarlyRefl = 15, ModOnTail = 16, Vintage = 17, BassMono = 18, WetOnly = 19, LatencyComp = 20;
-    Check(rd >= 0 && re.TrackDeviceBuiltinKind(rt, rd) == 2 && re.DeviceParamCount(rt, rd) == 22, "add built-in Nota Reverb (kind 2, 22 params, View appended)");
+    Check(rd >= 0 && re.TrackDeviceBuiltinKind(rt, rd) == 2 && re.DeviceParamCount(rt, rd) == 22, "add built-in Reverb (kind 2, 22 params, View appended)");
     Check(re.ReverbWrapSelfTest(), "Reverb comb read stays inside its delay line at the wrap edge (no metallic burst)");
     Check(re.DeviceParamName(rt, rd, Decay) == "Decay" && re.DeviceParamName(rt, rd, Output) == "Output"
           && re.DeviceParamName(rt, rd, DryLevel) == "Dry Level" && re.DeviceParamName(rt, rd, EarlyRefl) == "Early Refl"
@@ -5287,7 +5287,7 @@ Console.WriteLine("-- Nota Reverb --");
 }
 
 // ============================ Nota Crush ====================================
-Console.WriteLine("-- Nota Crush --");
+Console.WriteLine("-- Crush --");
 {
     using var ce = new NotaEngine();
     ce.SetBpm(120); ce.SetTimeSignature(4, 4);
@@ -5295,11 +5295,11 @@ Console.WriteLine("-- Nota Crush --");
     ce.AddMidiClip(ct, 0.0, 4.0);
     ce.SetClipNotes(ct, 0, new[] { new NotaNote(60, 0.0, 3.0, 0.9f) });
     int cd = ce.AddBuiltinDevice(ct, 12);
-    Check(cd >= 0, "add built-in Nota Crush");
-    Check(ce.DeviceName(ct, cd) == "Nota Crush", $"device name is Nota Crush (got '{ce.DeviceName(ct, cd)}')");
+    Check(cd >= 0, "add built-in Crush");
+    Check(ce.DeviceName(ct, cd) == "Crush", $"device name is Crush (got '{ce.DeviceName(ct, cd)}')");
     Check(ce.TrackDeviceBuiltinKind(ct, cd) == 12, $"builtin kind is 12 (got {ce.TrackDeviceBuiltinKind(ct, cd)})");
     int pc = ce.DeviceParamCount(ct, cd);
-    Check(pc == 14, $"Nota Crush exposes 14 params, View appended (got {pc})");
+    Check(pc == 14, $"Crush exposes 14 params, View appended (got {pc})");
     string[] crNames = { "Bits", "Rate", "Mode", "Dither", "Jitter", "Noise Floor", "Post Filter", "Dry/Wet", "Anti-Alias", "Output", "Drive", "Auto Gain", "DC Filter", "View" };
     bool crNamesOk = pc == crNames.Length;
     for (int p = 0; p < Math.Min(pc, crNames.Length); p++) crNamesOk &= ce.DeviceParamName(ct, cd, p) == crNames[p];
@@ -5313,7 +5313,7 @@ Console.WriteLine("-- Nota Crush --");
     // Audible: default params pass audio.
     var cb = new float[8192 * 2];
     ce.Seek(0); ce.Play(); ce.RenderOffline(cb, 8192); ce.StopTransport();
-    Check(Rms(cb, 8192) > 0.001f, $"Nota Crush passes audio (rms {Rms(cb, 8192):F3})");
+    Check(Rms(cb, 8192) > 0.001f, $"Crush passes audio (rms {Rms(cb, 8192):F3})");
 
     // Heavy crush → still finite, different from bypass.
     ce.DeviceSetParam(ct, cd, 0, 0.1f);   // ~3 bit
@@ -5505,7 +5505,7 @@ Console.WriteLine("-- Nota Crush --");
 }
 
 // ============================ Nota Dynamic EQ-8 =============================
-Console.WriteLine("-- Nota Dynamic EQ-8 --");
+Console.WriteLine("-- Dynamic EQ-8 --");
 {
     using var de = new NotaEngine();
     de.SetBpm(120); de.SetTimeSignature(4, 4);
@@ -5513,8 +5513,8 @@ Console.WriteLine("-- Nota Dynamic EQ-8 --");
     de.AddMidiClip(dt, 0.0, 4.0);
     de.SetClipNotes(dt, 0, new[] { new NotaNote(60, 0.0, 3.0, 1.0f) });
     int dd = de.AddBuiltinDevice(dt, 13);
-    Check(dd >= 0, "add built-in Nota Dynamic EQ-8");
-    Check(de.DeviceName(dt, dd) == "Nota Dynamic EQ-8", $"name is Nota Dynamic EQ-8 (got '{de.DeviceName(dt, dd)}')");
+    Check(dd >= 0, "add built-in Dynamic EQ-8");
+    Check(de.DeviceName(dt, dd) == "Dynamic EQ-8", $"name is Dynamic EQ-8 (got '{de.DeviceName(dt, dd)}')");
     Check(de.TrackDeviceBuiltinKind(dt, dd) == 13, $"builtin kind is 13 (got {de.TrackDeviceBuiltinKind(dt, dd)})");
     int dpc = de.DeviceParamCount(dt, dd);
     Check(dpc == 93, $"Dynamic EQ-8 exposes 93 params, View appended (got {dpc})");
@@ -5686,7 +5686,7 @@ Console.WriteLine("-- Nota Dynamic EQ-8 --");
 }
 
 // ============================ Nota Ceiling =================================
-Console.WriteLine("-- Nota Ceiling --");
+Console.WriteLine("-- Ceiling --");
 {
     using var le = new NotaEngine();
     le.SetBpm(120); le.SetTimeSignature(4, 4);
@@ -5694,11 +5694,11 @@ Console.WriteLine("-- Nota Ceiling --");
     le.AddMidiClip(lt, 0.0, 4.0);
     le.SetClipNotes(lt, 0, new[] { new NotaNote(60, 0.0, 3.0, 1.0f) });
     int ld = le.AddBuiltinDevice(lt, 14);
-    Check(ld >= 0, "add built-in Nota Ceiling");
-    Check(le.DeviceName(lt, ld) == "Nota Ceiling", $"name is Nota Ceiling (got '{le.DeviceName(lt, ld)}')");
+    Check(ld >= 0, "add built-in Ceiling");
+    Check(le.DeviceName(lt, ld) == "Ceiling", $"name is Ceiling (got '{le.DeviceName(lt, ld)}')");
     Check(le.TrackDeviceBuiltinKind(lt, ld) == 14, $"builtin kind is 14 (got {le.TrackDeviceBuiltinKind(lt, ld)})");
     int lpc = le.DeviceParamCount(lt, ld);
-    Check(lpc == 12, $"Nota Ceiling exposes 12 params (got {lpc})");
+    Check(lpc == 12, $"Ceiling exposes 12 params (got {lpc})");
     Check(le.DeviceParamDefault(lt, ld, 11) == 0f && Nota.Application.DeviceView.Index(le, lt, ld) == 11 && !Nota.Application.DeviceView.IsMini(le, lt, ld),
         "appended View param (card size, #531) defaults to L");
     string[] lnames = { "Ceiling", "Gain", "Release", "AutoRelease", "Character", "Lookahead", "StereoLink", "True Peak", "Delta", "SC HP", "Target", "View" };
@@ -5905,7 +5905,7 @@ Console.WriteLine("-- Nota Ceiling --");
 }
 
 // ============================ Nota Strata ==================================
-Console.WriteLine("-- Nota Strata --");
+Console.WriteLine("-- Strata --");
 {
     using var se = new NotaEngine();
     se.SetBpm(120); se.SetTimeSignature(4, 4);
@@ -5913,10 +5913,10 @@ Console.WriteLine("-- Nota Strata --");
     se.AddMidiClip(st, 0.0, 4.0);
     se.SetClipNotes(st, 0, new[] { new NotaNote(60, 0.0, 3.5, 1.0f) });
     int sd = se.AddBuiltinDevice(st, 15);
-    Check(sd >= 0, "add built-in Nota Strata");
-    Check(se.DeviceName(st, sd) == "Nota Strata", $"name is Nota Strata (got '{se.DeviceName(st, sd)}')");
+    Check(sd >= 0, "add built-in Strata");
+    Check(se.DeviceName(st, sd) == "Strata", $"name is Strata (got '{se.DeviceName(st, sd)}')");
     Check(se.TrackDeviceBuiltinKind(st, sd) == 15, $"builtin kind is 15 (got {se.TrackDeviceBuiltinKind(st, sd)})");
-    Check(se.DeviceParamCount(st, sd) == 8, $"Nota Strata exposes 8 params, View appended (got {se.DeviceParamCount(st, sd)})");
+    Check(se.DeviceParamCount(st, sd) == 8, $"Strata exposes 8 params, View appended (got {se.DeviceParamCount(st, sd)})");
 
     // Param round-trip (Feedback = 0).
     se.DeviceSetParam(st, sd, 0, 72f);
@@ -6021,7 +6021,7 @@ Console.WriteLine("-- Nota Strata --");
 }
 
 // ============================ Nota EQ-3 ====================================
-Console.WriteLine("-- Nota EQ-3 --");
+Console.WriteLine("-- EQ-3 --");
 {
     // EQ-3 = 3-band isolator (kind 16). Bands: 0 Low 1 Mid 2 High (Isolator law: 0.8 = 0 dB),
     // 3/4/5 kills, 6/7 crossovers, 8 slope, 9 output gain, 10 Range (appended).
@@ -6029,10 +6029,10 @@ Console.WriteLine("-- Nota EQ-3 --");
     engine.AddMidiClip(qt, 0.0, 4.0);
     engine.SetClipNotes(qt, 0, new[] { new NotaNote(45, 0.0, 3.0, 0.9f) });   // low note → energy in all bands
     int q3 = engine.AddBuiltinDevice(qt, 16);
-    Check(q3 >= 0, "add built-in Nota EQ-3");
-    Check(engine.DeviceName(qt, q3) == "Nota EQ-3", $"name is Nota EQ-3 (got '{engine.DeviceName(qt, q3)}')");
+    Check(q3 >= 0, "add built-in EQ-3");
+    Check(engine.DeviceName(qt, q3) == "EQ-3", $"name is EQ-3 (got '{engine.DeviceName(qt, q3)}')");
     Check(engine.TrackDeviceBuiltinKind(qt, q3) == 16, $"builtin kind is 16 (got {engine.TrackDeviceBuiltinKind(qt, q3)})");
-    Check(engine.DeviceParamCount(qt, q3) == 12 && engine.DeviceParamName(qt, q3, 10) == "Range" && engine.DeviceParamName(qt, q3, 11) == "View", $"Nota EQ-3 exposes 12 params, Range and View appended (got {engine.DeviceParamCount(qt, q3)})");
+    Check(engine.DeviceParamCount(qt, q3) == 12 && engine.DeviceParamName(qt, q3, 10) == "Range" && engine.DeviceParamName(qt, q3, 11) == "View", $"EQ-3 exposes 12 params, Range and View appended (got {engine.DeviceParamCount(qt, q3)})");
     Check(engine.DeviceGetParam(qt, q3, 10) > 0.5f && Math.Abs(engine.DeviceGetParam(qt, q3, 0) - 0.8f) < 1e-4, "a new EQ-3 is in the Isolator range at 0 dB (0.8)");
 
     // Param round-trip.
@@ -6203,7 +6203,7 @@ Console.WriteLine("-- Nota EQ-3 --");
 }
 
 // ============================ Nota Shutter =================================
-Console.WriteLine("-- Nota Shutter --");
+Console.WriteLine("-- Shutter --");
 {
     // Shutter = noise gate / ducker (kind 19). Own engine (it silences the signal, which would
     // skew the shared master mix used by later tests). Audio: smooth 50 ms tone bursts peaking at
@@ -6235,10 +6235,10 @@ Console.WriteLine("-- Nota Shutter --");
         int gt = ge.AddAudioTrack();
         ge.AddAudioClip(gt, burstWav, 0.0);
         int gd = ge.AddBuiltinDevice(gt, 19);
-        Check(gd >= 0, "add built-in Nota Shutter");
-        Check(ge.DeviceName(gt, gd) == "Nota Shutter", $"name is Nota Shutter (got '{ge.DeviceName(gt, gd)}')");
+        Check(gd >= 0, "add built-in Shutter");
+        Check(ge.DeviceName(gt, gd) == "Shutter", $"name is Shutter (got '{ge.DeviceName(gt, gd)}')");
         Check(ge.TrackDeviceBuiltinKind(gt, gd) == 19, $"builtin kind is 19 (got {ge.TrackDeviceBuiltinKind(gt, gd)})");
-        Check(ge.DeviceParamCount(gt, gd) == 61, $"Nota Shutter exposes 61 params (got {ge.DeviceParamCount(gt, gd)})");
+        Check(ge.DeviceParamCount(gt, gd) == 61, $"Shutter exposes 61 params (got {ge.DeviceParamCount(gt, gd)})");
         Check(ge.DeviceParamName(gt, gd, 16) == "Pattern Target" && ge.DeviceParamName(gt, gd, 27) == "Pattern Out"
               && ge.DeviceParamName(gt, gd, 28) == "Step 1" && ge.DeviceParamName(gt, gd, 59) == "Step 32", "Shutter appends the Pattern params and Step 1..32");
         Check(ge.DeviceParamDefault(gt, gd, 16) < 0.01f, "Pattern is off by default (the gate sounds as before)");
@@ -6456,9 +6456,9 @@ Console.WriteLine("-- Nota Shutter --");
             for (int k = 0; k < ge.DeviceParamCount(gt, gd); k++) names.Add(ge.DeviceParamName(gt, gd, k));
             var cat = new FactoryPresetCatalog();
             var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 19).ToList();
-            Check(mine.Count >= 40, $"Nota Shutter ships ≥ 40 factory presets ({mine.Count})");
+            Check(mine.Count >= 40, $"Shutter ships ≥ 40 factory presets ({mine.Count})");
             Check(mine.Count(p => p.Id.StartsWith("shutter/") && cat.Document(p.Id)!.NamedParams!.ContainsKey("Pattern Target")) == 15,
-                  "Nota Shutter ships 15 pattern presets");
+                  "Shutter ships 15 pattern presets");
             var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
             Check(bad.Count == 0, $"every Shutter preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
             int pf = 0;
@@ -6490,7 +6490,7 @@ Console.WriteLine("-- Nota Shutter --");
 }
 
 // ============================ Nota Chamber =================================
-Console.WriteLine("-- Nota Chamber --");
+Console.WriteLine("-- Chamber --");
 {
     // Chamber = hybrid reverb (kind 20). Own engine. IR shaping rebuilds kernels on a worker
     // thread, so the test waits a moment after IR-shaping edits before rendering.
@@ -6502,11 +6502,11 @@ Console.WriteLine("-- Nota Chamber --");
     ce.AddMidiClip(ct, 0.0, 8.0);
     ce.SetClipNotes(ct, 0, new[] { new NotaNote(60, 0.0, 0.5, 0.8f) });   // a short note, then the tail
     int cd = ce.AddBuiltinDevice(ct, 20);
-    Check(cd >= 0, "add built-in Nota Chamber");
-    Check(ce.DeviceName(ct, cd) == "Nota Chamber", $"name is Nota Chamber (got '{ce.DeviceName(ct, cd)}')");
+    Check(cd >= 0, "add built-in Chamber");
+    Check(ce.DeviceName(ct, cd) == "Chamber", $"name is Chamber (got '{ce.DeviceName(ct, cd)}')");
     Check(ce.TrackDeviceBuiltinKind(ct, cd) == 20, $"builtin kind is 20 (got {ce.TrackDeviceBuiltinKind(ct, cd)})");
     int cpc = ce.DeviceParamCount(ct, cd);
-    Check(cpc == 46, $"Nota Chamber exposes 46 params, View appended (got {cpc})");
+    Check(cpc == 46, $"Chamber exposes 46 params, View appended (got {cpc})");
     var cnames = Enumerable.Range(0, cpc).Select(i => ce.DeviceParamName(ct, cd, i)).ToList();
     Check(cnames.Distinct().Count() == cpc && cnames.All(n => n.Length > 0), "Chamber param names are unique and non-empty");
     ce.DeviceSetParam(ct, cd, AlgoDecay, 0.42f);
@@ -6673,7 +6673,7 @@ Console.WriteLine("-- Nota Chamber --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 20).ToList();
-        Check(mine.Count >= 16, $"Nota Chamber ships factory presets ({mine.Count})");
+        Check(mine.Count >= 16, $"Chamber ships factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !cnames.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Chamber preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int pf = 0;
@@ -6694,13 +6694,13 @@ Console.WriteLine("-- Nota Chamber --");
     // MCP: kind listed, IR text + file load through the tools.
     {
         var dt = new Nota.Mcp.Tools.DeviceTools(ce, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
-        Check(dt.ListDeviceKinds().Any(k => k.Kind == 20 && k.Name == "Nota Chamber"), "MCP lists Nota Chamber (kind 20)");
+        Check(dt.ListDeviceKinds().Any(k => k.Kind == 20 && k.Name == "Chamber"), "MCP lists Chamber (kind 20)");
         Check(dt.GetDeviceText(ct, cd, 0).Result.Length > 0, "MCP reads the Chamber IR name");
     }
 }
 
 // ============================ Nota Prism ===================================
-Console.WriteLine("-- Nota Prism --");
+Console.WriteLine("-- Prism --");
 {
     // Prism = three-band dynamics (kind 21). Own engines (it changes level). The input is a
     // deterministic clip — one steady sine per band (80 Hz / 800 Hz / 6 kHz) — so renders
@@ -6724,11 +6724,11 @@ Console.WriteLine("-- Nota Prism --");
     var (qe, qt, qd) = Make(quietWav);
     try
     {
-        Check(pd >= 0, "add built-in Nota Prism");
-        Check(pe.DeviceName(pt, pd) == "Nota Prism", $"name is Nota Prism (got '{pe.DeviceName(pt, pd)}')");
+        Check(pd >= 0, "add built-in Prism");
+        Check(pe.DeviceName(pt, pd) == "Prism", $"name is Prism (got '{pe.DeviceName(pt, pd)}')");
         Check(pe.TrackDeviceBuiltinKind(pt, pd) == 21, $"builtin kind is 21 (got {pe.TrackDeviceBuiltinKind(pt, pd)})");
         int ppc = pe.DeviceParamCount(pt, pd);
-        Check(ppc == 53, $"Nota Prism exposes 53 params (got {ppc})");
+        Check(ppc == 53, $"Prism exposes 53 params (got {ppc})");
         var pnames = Enumerable.Range(0, ppc).Select(i => pe.DeviceParamName(pt, pd, i)).ToList();
         Check(pnames.Distinct().Count() == ppc && pnames.All(n => n.Length > 0), "Prism param names are unique and non-empty");
         Check(pe.DeviceAcceptsSidechain(pt, pd), "Prism accepts a sidechain");
@@ -6881,7 +6881,7 @@ Console.WriteLine("-- Nota Prism --");
         {
             var cat = new FactoryPresetCatalog();
             var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 21).ToList();
-            Check(mine.Count >= 10, $"Nota Prism ships factory presets ({mine.Count})");
+            Check(mine.Count >= 10, $"Prism ships factory presets ({mine.Count})");
             var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !pnames.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
             Check(bad.Count == 0, $"every Prism preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
             int pf = 0;
@@ -6900,7 +6900,7 @@ Console.WriteLine("-- Nota Prism --");
 
         // MCP lists the kind.
         var dt = new Nota.Mcp.Tools.DeviceTools(pe, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
-        Check(dt.ListDeviceKinds().Any(k => k.Kind == 21 && k.Name == "Nota Prism"), "MCP lists Nota Prism (kind 21)");
+        Check(dt.ListDeviceKinds().Any(k => k.Kind == 21 && k.Name == "Prism"), "MCP lists Prism (kind 21)");
     }
     finally
     {
@@ -6910,7 +6910,7 @@ Console.WriteLine("-- Nota Prism --");
 }
 
 // ============================ Nota Lens ====================================
-Console.WriteLine("-- Nota Lens --");
+Console.WriteLine("-- Lens --");
 {
     // Lens = analyzer (kind 22). Own engine, fed a deterministic 1 kHz sine so the
     // spectrum peak, the scope period and the third-octave table are all predictable.
@@ -6934,11 +6934,11 @@ Console.WriteLine("-- Nota Lens --");
     int ld = le.AddBuiltinDevice(lt, 22);
     try
     {
-        Check(ld >= 0, "add built-in Nota Lens");
-        Check(le.DeviceName(lt, ld) == "Nota Lens", $"name is Nota Lens (got '{le.DeviceName(lt, ld)}')");
+        Check(ld >= 0, "add built-in Lens");
+        Check(le.DeviceName(lt, ld) == "Lens", $"name is Lens (got '{le.DeviceName(lt, ld)}')");
         Check(le.TrackDeviceBuiltinKind(lt, ld) == 22, $"builtin kind is 22 (got {le.TrackDeviceBuiltinKind(lt, ld)})");
         int lpc = le.DeviceParamCount(lt, ld);
-        Check(lpc == 43, $"Nota Lens exposes 43 params (got {lpc})");
+        Check(lpc == 43, $"Lens exposes 43 params (got {lpc})");
         var lnames = Enumerable.Range(0, lpc).Select(i => le.DeviceParamName(lt, ld, i)).ToList();
         Check(lnames.Distinct().Count() == lpc && lnames.All(n => n.Length > 0), "Lens param names are unique and non-empty");
         le.DeviceSetParam(lt, ld, TiltP, 0.42f);
@@ -7086,7 +7086,7 @@ Console.WriteLine("-- Nota Lens --");
         {
             var cat = new FactoryPresetCatalog();
             var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 22).ToList();
-            Check(mine.Count >= 25, $"Nota Lens ships at least 25 factory presets ({mine.Count})");
+            Check(mine.Count >= 25, $"Lens ships at least 25 factory presets ({mine.Count})");
             var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !lnames.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
             Check(bad.Count == 0, $"every Lens preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
             float rRef = Render(1);   // same block count as the per-preset renders below
@@ -7113,7 +7113,7 @@ Console.WriteLine("-- Nota Lens --");
         // MCP: the kind is listed and read_analyzer returns a parsed reading.
         {
             var dt = new Nota.Mcp.Tools.DeviceTools(le, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
-            Check(dt.ListDeviceKinds().Any(k => k.Kind == 22 && k.Name == "Nota Lens"), "MCP lists Nota Lens (kind 22)");
+            Check(dt.ListDeviceKinds().Any(k => k.Kind == 22 && k.Name == "Lens"), "MCP lists Lens (kind 22)");
             Render();
             var reading = dt.ReadAnalyzer(lt, ld).Result;
             Check(reading.Bands.Length == 31, $"MCP read_analyzer returns 31 bands (got {reading.Bands.Length})");
@@ -7131,7 +7131,7 @@ Console.WriteLine("-- Nota Lens --");
 }
 
 // ============================ Nota Level ===================================
-Console.WriteLine("-- Nota Level (AutoGain) --");
+Console.WriteLine("-- Level (AutoGain) --");
 {
     // Nota Level = loudness leveler (kind 18). Own engine (it changes level, which would skew the
     // shared master mix used by later tests). 10 params: the original 9 + Gain (manual) appended.
@@ -7141,11 +7141,11 @@ Console.WriteLine("-- Nota Level (AutoGain) --");
     ae.AddMidiClip(at, 0.0, 32.0);
     ae.SetClipNotes(at, 0, new[] { new NotaNote(57, 0.0, 31.5, 0.5f) });   // quiet, sustained source → needs boost
     int ag = ae.AddBuiltinDevice(at, 18);
-    Check(ag >= 0, "add built-in Nota Level");
-    Check(ae.DeviceName(at, ag) == "Nota Level", $"name is Nota Level (got '{ae.DeviceName(at, ag)}')");
+    Check(ag >= 0, "add built-in Level");
+    Check(ae.DeviceName(at, ag) == "Level", $"name is Level (got '{ae.DeviceName(at, ag)}')");
     Check(ae.TrackDeviceBuiltinKind(at, ag) == 18, $"builtin kind is 18 (got {ae.TrackDeviceBuiltinKind(at, ag)})");
     Check(ae.DeviceParamCount(at, ag) == 11 && ae.DeviceParamName(at, ag, 9) == "Gain" && ae.DeviceParamName(at, ag, 10) == "View",
-          $"Nota Level exposes 11 params, Gain and View appended (got {ae.DeviceParamCount(at, ag)})");
+          $"Level exposes 11 params, Gain and View appended (got {ae.DeviceParamCount(at, ag)})");
     Check(Math.Abs(ae.DeviceParamDefault(at, ag, 9) - 0.5f) < 1e-4 && Math.Abs(ae.DeviceParamDefault(at, ag, 0) - 0.611f) < 1e-3,
           "Level defaults: Gain 0 dB, Target −14 LUFS");
 
@@ -7314,13 +7314,13 @@ Console.WriteLine("-- Nota Level (AutoGain) --");
         ae.Seek(0); ae.Play(); ae.RenderOffline(ab, 8192); ae.StopTransport();
         foreach (var v in ab) if (!float.IsFinite(v)) { lRenderOk = false; Console.WriteLine($"    non-finite output in {info.DisplayName}"); break; }
     }
-    Check(lPresets >= 25, $"Nota Level ships at least 25 factory presets (got {lPresets})");
+    Check(lPresets >= 25, $"Level ships at least 25 factory presets (got {lPresets})");
     Check(lNamesOk, "every Level preset names real params");
     Check(lRenderOk, "every Level preset renders finite");
 }
 
 // ============================ Nota Forge ===================================
-Console.WriteLine("-- Nota Forge --");
+Console.WriteLine("-- Forge --");
 {
     // Own engine instance (a driven saturator would pollute the shared master mix used by
     // later tests). Forge = multi-stage saturation (kind 17), 36 params: the original 27 (incl.
@@ -7331,10 +7331,10 @@ Console.WriteLine("-- Nota Forge --");
     fe.AddMidiClip(ft2, 0.0, 4.0);
     fe.SetClipNotes(ft2, 0, new[] { new NotaNote(57, 0.0, 3.0, 0.9f) });
     int fg = fe.AddBuiltinDevice(ft2, 17);
-    Check(fg >= 0, "add built-in Nota Forge");
-    Check(fe.DeviceName(ft2, fg) == "Nota Forge", $"name is Nota Forge (got '{fe.DeviceName(ft2, fg)}')");
+    Check(fg >= 0, "add built-in Forge");
+    Check(fe.DeviceName(ft2, fg) == "Forge", $"name is Forge (got '{fe.DeviceName(ft2, fg)}')");
     Check(fe.TrackDeviceBuiltinKind(ft2, fg) == 17, $"builtin kind is 17 (got {fe.TrackDeviceBuiltinKind(ft2, fg)})");
-    Check(fe.DeviceParamCount(ft2, fg) == 37, $"Nota Forge exposes 37 params, View appended (got {fe.DeviceParamCount(ft2, fg)})");
+    Check(fe.DeviceParamCount(ft2, fg) == 37, $"Forge exposes 37 params, View appended (got {fe.DeviceParamCount(ft2, fg)})");
     // Append-only layout: the old indices keep their names, the per-stage shape sits at 27..35, neutral.
     Check(fe.DeviceParamName(ft2, fg, 0) == "Amount" && fe.DeviceParamName(ft2, fg, 12) == "S1 Drive" && fe.DeviceParamName(ft2, fg, 26) == "Oversampling"
           && fe.DeviceParamName(ft2, fg, 27) == "S1 Bias" && fe.DeviceParamName(ft2, fg, 31) == "S2 Tone" && fe.DeviceParamName(ft2, fg, 35) == "S3 Width",
@@ -7675,7 +7675,7 @@ Console.WriteLine("-- EQ-8 --");
 }
 
 // ============================ Nota Arp (MIDI FX) ===========================
-Console.WriteLine("-- Nota Arp (MIDI effect) --");
+Console.WriteLine("-- Arp (MIDI effect) --");
 {
     using var ae = new NotaEngine();
     ae.SetBpm(120); ae.SetTimeSignature(4, 4);
@@ -7687,11 +7687,11 @@ Console.WriteLine("-- Nota Arp (MIDI effect) --");
     Check(arp == 0, "AddMidiEffect returns index 0");
     Check(ae.TrackMidiEffectCount(t) == 1, "track has 1 MIDI effect");
     Check(ae.MidiEffectKind(t, 0) == 0, "MIDI effect kind is 0 (Arp)");
-    Check(ae.MidiEffectName(t, 0) == "Nota Arp", $"MIDI effect name is Nota Arp (got '{ae.MidiEffectName(t, 0)}')");
+    Check(ae.MidiEffectName(t, 0) == "Arp", $"MIDI effect name is Arp (got '{ae.MidiEffectName(t, 0)}')");
     int pc = ae.MidiEffectParamCount(t, 0);
-    Check(pc == 127, $"Nota Arp exposes 127 params (got {pc})");
-    Check(ae.MidiEffectParamName(t, 0, 125) == "VelAmt" && ae.MidiEffectParamName(t, 0, 126) == "View", "Nota Arp appends VelAmt + View");
-    Check(ae.MidiEffectParamMax(t, 0, 6) == 8f && ae.MidiEffectParamMax(t, 0, 9) == 2f, "Nota Arp: 9 orders, 3 retrig modes");
+    Check(pc == 127, $"Arp exposes 127 params (got {pc})");
+    Check(ae.MidiEffectParamName(t, 0, 125) == "VelAmt" && ae.MidiEffectParamName(t, 0, 126) == "View", "Arp appends VelAmt + View");
+    Check(ae.MidiEffectParamMax(t, 0, 6) == 8f && ae.MidiEffectParamMax(t, 0, 9) == 2f, "Arp: 9 orders, 3 retrig modes");
 
     // Param round-trip (Gate).
     int gate = -1; for (int i = 0; i < pc; i++) if (ae.MidiEffectParamName(t, 0, i) == "Gate") gate = i;
@@ -7747,7 +7747,7 @@ Console.WriteLine("-- Nota Arp (MIDI effect) --");
     // resets what the preset leaves out (Ratchet Build → Up 1/16 clears the ratchets) but
     // keeps the card size (View).
     var arpPresets = factory.All().Where(p => p.IsMidiEffect && p.BuiltinKind == 0).ToList();
-    Check(arpPresets.Count >= 25, $"Nota Arp ships >= 25 presets (got {arpPresets.Count})");
+    Check(arpPresets.Count >= 25, $"Arp ships >= 25 presets (got {arpPresets.Count})");
     int pt = ae.AddInstrumentTrack(); int pm = ae.AddMidiEffect(pt, 0);
     var arpNames = Enumerable.Range(0, ae.MidiEffectParamCount(pt, pm)).Select(i => ae.MidiEffectParamName(pt, pm, i)).ToHashSet();
     foreach (var ap in arpPresets)
@@ -7766,7 +7766,7 @@ Console.WriteLine("-- Nota Arp (MIDI effect) --");
 
 // Nota Arp — note orders walk the whole octave range, one note per step. The played pitches
 // are read back through a Nota Scale placed after the arp (its last-IN = the arp's output).
-Console.WriteLine("-- Nota Arp orders / retrig / telemetry --");
+Console.WriteLine("-- Arp orders / retrig / telemetry --");
 {
     int[] Played(int order, int octaves, int retrig = 1, int steps = 10)
     {
@@ -7825,15 +7825,15 @@ Console.WriteLine("-- Nota Arp orders / retrig / telemetry --");
 }
 
 // ===================== Nota Chord (MIDI kind 1) — almanac rework =====================
-Console.WriteLine("-- Nota Chord --");
+Console.WriteLine("-- Chord --");
 {
     using var e = new NotaEngine();
     e.SetBpm(120); e.SetTimeSignature(4, 4);
     int t = e.AddInstrumentTrack();
     int m = e.AddMidiEffect(t, 1);
-    Check(m == 0 && e.MidiEffectName(t, 0) == "Nota Chord" && e.MidiEffectKind(t, 0) == 1, "add Nota Chord");
+    Check(m == 0 && e.MidiEffectName(t, 0) == "Chord" && e.MidiEffectKind(t, 0) == 1, "add Chord");
     int pc = e.MidiEffectParamCount(t, 0);
-    Check(pc == 25, $"Nota Chord exposes 25 params (got {pc})");
+    Check(pc == 25, $"Chord exposes 25 params (got {pc})");
     string[] expect = { "Voice 1", "Voice 6", "Strum", "Keep Root", "Spread", "Fold", "Vel 1", "Vel 6", "On 1", "On 6", "Fold Key", "Fold Mode", "View" };
     int[] at = { 0, 5, 6, 7, 8, 9, 10, 15, 16, 21, 22, 23, 24 };
     bool layout = true; for (int i = 0; i < expect.Length; i++) layout &= e.MidiEffectParamName(t, 0, at[i]) == expect[i];
@@ -7932,7 +7932,7 @@ Console.WriteLine("-- Nota Chord --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsMidiEffect && p.BuiltinKind == 1).ToList();
-        Check(mine.Count >= 25, $"Nota Chord ships 25+ factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Chord ships 25+ factory presets (got {mine.Count})");
         var names = new System.Collections.Generic.HashSet<string>();
         for (int i = 0; i < pc; i++) names.Add(e.MidiEffectParamName(t, 0, i));
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
@@ -7953,15 +7953,15 @@ Console.WriteLine("-- Nota Chord --");
 }
 
 // ===================== Nota Scale (MIDI kind 2) — almanac rework =====================
-Console.WriteLine("-- Nota Scale --");
+Console.WriteLine("-- Scale --");
 {
     using var e = new NotaEngine();
     e.SetBpm(120); e.SetTimeSignature(4, 4);
     int t = e.AddInstrumentTrack();
     int m = e.AddMidiEffect(t, 2);
-    Check(m == 0 && e.MidiEffectName(t, 0) == "Nota Scale" && e.MidiEffectKind(t, 0) == 2, "add Nota Scale");
+    Check(m == 0 && e.MidiEffectName(t, 0) == "Scale" && e.MidiEffectKind(t, 0) == 2, "add Scale");
     int pc = e.MidiEffectParamCount(t, 0);
-    Check(pc == 21, $"Nota Scale exposes 21 params (got {pc})");
+    Check(pc == 21, $"Scale exposes 21 params (got {pc})");
     string[] expect = { "Root", "Scale", "Transpose", "Mask 0", "Mask 11", "Fold", "Follow Key", "Range Low", "Range High", "Learn", "View" };
     int[] at = { 0, 1, 2, 3, 14, 15, 16, 17, 18, 19, 20 };
     bool layout = true; for (int i = 0; i < expect.Length; i++) layout &= e.MidiEffectParamName(t, 0, at[i]) == expect[i];
@@ -8112,7 +8112,7 @@ Console.WriteLine("-- Nota Scale --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsMidiEffect && p.BuiltinKind == 2).ToList();
-        Check(mine.Count >= 25, $"Nota Scale ships 25+ factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Scale ships 25+ factory presets (got {mine.Count})");
         var names = new System.Collections.Generic.HashSet<string>();
         for (int i = 0; i < pc; i++) names.Add(e.MidiEffectParamName(t, 0, i));
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
@@ -8137,16 +8137,16 @@ Console.WriteLine("-- Nota Scale --");
 }
 
 // ===================== Nota Length (MIDI kind 3) — almanac rework =====================
-Console.WriteLine("-- Nota Length --");
+Console.WriteLine("-- Length --");
 {
     static float RmsRange(float[] b, int from, int to) { double sum = 0; for (int i = from * 2; i < to * 2; i++) sum += b[i] * (double)b[i]; return (float)Math.Sqrt(sum / Math.Max(1, (to - from) * 2)); }
     using var e = new NotaEngine();
     e.SetBpm(120); e.SetTimeSignature(4, 4);
     int t = e.AddInstrumentTrack();
     int m = e.AddMidiEffect(t, 3);
-    Check(m == 0 && e.MidiEffectName(t, 0) == "Nota Length" && e.MidiEffectKind(t, 0) == 3, $"add Nota Length (got '{e.MidiEffectName(t, 0)}')");
+    Check(m == 0 && e.MidiEffectName(t, 0) == "Length" && e.MidiEffectKind(t, 0) == 3, $"add Length (got '{e.MidiEffectName(t, 0)}')");
     int pc = e.MidiEffectParamCount(t, 0);
-    Check(pc == 13, $"Nota Length exposes 13 params (got {pc})");
+    Check(pc == 13, $"Length exposes 13 params (got {pc})");
     string[] expect = { "Rate", "Gate", "Mode", "Ms", "Percent", "Trigger", "Vel to Len", "Key to Len", "Random", "Legato", "Clip Limit", "Division", "View" };
     bool layout = true; for (int i = 0; i < expect.Length; i++) layout &= e.MidiEffectParamName(t, 0, i) == expect[i];
     Check(layout, "param layout is append-only (… Clip Limit, then Division / View)");
@@ -8281,7 +8281,7 @@ Console.WriteLine("-- Nota Length --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsMidiEffect && p.BuiltinKind == 3).ToList();
-        Check(mine.Count >= 25, $"Nota Length ships 25+ factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Length ships 25+ factory presets (got {mine.Count})");
         var names = new System.Collections.Generic.HashSet<string>();
         for (int i = 0; i < pc; i++) names.Add(e.MidiEffectParamName(t, 0, i));
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
@@ -8302,15 +8302,15 @@ Console.WriteLine("-- Nota Length --");
 }
 
 // ===================== Nota Velocity (MIDI kind 4) — almanac rework =====================
-Console.WriteLine("-- Nota Velocity --");
+Console.WriteLine("-- Velocity --");
 {
     using var e = new NotaEngine();
     e.SetBpm(120); e.SetTimeSignature(4, 4);
     int t = e.AddInstrumentTrack();
     int m = e.AddMidiEffect(t, 4);
-    Check(m == 0 && e.MidiEffectName(t, 0) == "Nota Velocity" && e.MidiEffectKind(t, 0) == 4, "add Nota Velocity");
+    Check(m == 0 && e.MidiEffectName(t, 0) == "Velocity" && e.MidiEffectKind(t, 0) == 4, "add Velocity");
     int pc = e.MidiEffectParamCount(t, 0);
-    Check(pc == 9, $"Nota Velocity exposes 9 params (got {pc})");
+    Check(pc == 9, $"Velocity exposes 9 params (got {pc})");
     string[] expect = { "Drive", "Fixed", "Out Low", "Random", "Mode", "Out High", "Random Dir", "Random On", "View" };
     bool layout = true; for (int i = 0; i < expect.Length; i++) layout &= e.MidiEffectParamName(t, 0, i) == expect[i];
     Check(layout, "param layout is append-only (… Random Dir, then Random On / View)");
@@ -8411,7 +8411,7 @@ Console.WriteLine("-- Nota Velocity --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsMidiEffect && p.BuiltinKind == 4).ToList();
-        Check(mine.Count >= 25, $"Nota Velocity ships 25+ factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Velocity ships 25+ factory presets (got {mine.Count})");
         var names = new System.Collections.Generic.HashSet<string>();
         for (int i = 0; i < pc; i++) names.Add(e.MidiEffectParamName(t, 0, i));
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
@@ -8456,15 +8456,15 @@ Console.WriteLine("-- Nota Velocity --");
 }
 
 // ===================== Nota Random (MIDI kind 5) rework =====================
-Console.WriteLine("-- Nota Random --");
+Console.WriteLine("-- Random --");
 {
     using var e = new NotaEngine();
     e.SetBpm(120); e.SetTimeSignature(4, 4);
     int t = e.AddInstrumentTrack();
     int m = e.AddMidiEffect(t, 5);
-    Check(m == 0 && e.MidiEffectName(t, 0) == "Nota Random", "add Nota Random");
+    Check(m == 0 && e.MidiEffectName(t, 0) == "Random", "add Random");
     int pc = e.MidiEffectParamCount(t, 0);
-    Check(pc == 13, $"Nota Random exposes 13 params (got {pc})");
+    Check(pc == 13, $"Random exposes 13 params (got {pc})");
     Check(e.MidiEffectParamName(t, 0, 0) == "Chance" && e.MidiEffectParamName(t, 0, 10) == "Seed" && e.MidiEffectParamName(t, 0, 11) == "View"
           && e.MidiEffectParamName(t, 0, 12) == "Lock Bar", "param layout is append-only (… Seed, then View / Lock Bar)");
     var pn = new System.Collections.Generic.HashSet<string>();
@@ -8630,7 +8630,7 @@ Console.WriteLine("-- Nota Random --");
     {
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => p.IsMidiEffect && p.BuiltinKind == 5).ToList();
-        Check(mine.Count >= 25, $"Nota Random ships 25+ factory presets (got {mine.Count})");
+        Check(mine.Count >= 25, $"Random ships 25+ factory presets (got {mine.Count})");
         var names = new System.Collections.Generic.HashSet<string>();
         for (int i = 0; i < pc; i++) names.Add(e.MidiEffectParamName(t, 0, i));
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
@@ -8654,7 +8654,7 @@ Console.WriteLine("-- Nota Random --");
 Console.WriteLine("-- MIDI FX phase 2 --");
 {
     // Each new effect transforms the note stream: its render must differ from bypass.
-    string[] names = { "Nota Chord", "Nota Scale", "Nota Length", "Nota Velocity", "Nota Random" };
+    string[] names = { "Chord", "Scale", "Length", "Velocity", "Random" };
     var configs = new Action<NotaEngine, int, int>[]
     {
         (e, t, m) => { }, // Chord: default major-triad already active
@@ -10334,11 +10334,11 @@ Console.WriteLine("-- Instrument Rack: C ABI + persistence --");
     Check(rt > 0, "rack track created");
     Check(re.RackChainCount(rt) == 0, "a new rack starts with no chains");
     re.RackAddChain(rt, 6);
-    Check(re.RackChainCount(rt) == 1 && re.RackChainInstrumentKind(rt, 0) == 6, "chain 0 hosts Nota Volt");
+    Check(re.RackChainCount(rt) == 1 && re.RackChainInstrumentKind(rt, 0) == 6, "chain 0 hosts Volt");
 
     int c2 = re.RackAddChain(rt, 2);   // Nota Physical
     Check(c2 == 1 && re.RackChainCount(rt) == 2, "second chain added");
-    Check(re.RackChainInstrumentKind(rt, 1) == 2, "chain 1 hosts Nota Physical");
+    Check(re.RackChainInstrumentKind(rt, 1) == 2, "chain 1 hosts Physical");
     Check(re.RackChainInstrumentVoiceCount(rt, 1) == 0 && re.RackChainInstrumentHeldNotes(rt, 1, new int[16]) == 0,
           "chain instrument telemetry reaches the chain's own instrument (idle Physical: 0 voices)");
 
@@ -10534,7 +10534,7 @@ Console.WriteLine("-- Drum Rack: engine + C ABI + persistence --");
     int p2 = re.RackAddSamplerChain(t, wav, 40, false); re.RackSetChainTriggerNote(t, p2, 40); // pad E1 (Sampler from wav)
     Check(re.RackChainCount(t) == 3, "three pads added");
     Check(re.RackChainTriggerNote(t, p0) == 36 && re.RackChainTriggerNote(t, p1) == 38, "pad trigger notes round-trip");
-    Check(re.RackChainInstrumentKind(t, p1) == 2, "pad 1 hosts Nota Physical");
+    Check(re.RackChainInstrumentKind(t, p1) == 2, "pad 1 hosts Physical");
     Check(p2 >= 0 && re.RackChainInstrumentKind(t, p2) == 1, "sampler pad added (kind 1)");
 
     // Rich Sampler editing per pad: chain param id/count/default + Sampler info/root all
@@ -11146,15 +11146,15 @@ Console.WriteLine("-- Auto Filter (effect kind 7) --");
 }
 
 // ===================== Nota Valve (effect kind 6) ==========================
-Console.WriteLine("-- Nota Valve (effect kind 6) --");
+Console.WriteLine("-- Valve (effect kind 6) --");
 {
     using var aveng = new NotaEngine();
     int avt = aveng.AddAudioTrack();
     aveng.AddAudioClip(avt, wav, 0.0);
     int avd = aveng.AddBuiltinDevice(avt, 6);
-    Check(avd >= 0 && aveng.DeviceName(avt, avd) == "Nota Valve" && aveng.TrackDeviceBuiltinKind(avt, avd) == 6, "add Nota Valve (kind 6)");
+    Check(avd >= 0 && aveng.DeviceName(avt, avd) == "Valve" && aveng.TrackDeviceBuiltinKind(avt, avd) == 6, "add Valve (kind 6)");
     int avpc = aveng.DeviceParamCount(avt, avd);
-    Check(avpc == 24, $"Nota Valve exposes 24 params, View appended ({avpc})");
+    Check(avpc == 24, $"Valve exposes 24 params, View appended ({avpc})");
     const int AModel = 0, AGain = 1, AMiddle = 3, AOutput = 6, AMix = 7, ACabOn = 8, ACab = 9, AMic = 10, AAxis = 11, AGate = 12, AOs = 13,
         AMidFreq = 14, ADist = 15, APos = 16, ALowCut = 17, AHighCut = 18, AEven = 19, AComp = 20, ABright = 21, ADeep = 22;
     Check(aveng.DeviceParamName(avt, avd, AMidFreq) == "Mid Freq" && aveng.DeviceParamName(avt, avd, ADist) == "Mic Distance"
@@ -11298,7 +11298,7 @@ Console.WriteLine("-- Nota Valve (effect kind 6) --");
         for (int k = 0; k < avpc; k++) names.Add(aveng.DeviceParamName(avt, avd, k));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 6).ToList();
-        Check(mine.Count >= 25, $"Nota Valve ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Valve ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Valve preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         aveng.SetDeviceBypassed(avt, avd, true); ARender(16384); float dryRef = Rms(abuf, 4096); aveng.SetDeviceBypassed(avt, avd, false);
@@ -11325,7 +11325,7 @@ Console.WriteLine("-- Nota Valve (effect kind 6) --");
 }
 
 // ===================== Nota Utility (effect kind 4) ========================
-Console.WriteLine("-- Nota Utility (effect kind 4) --");
+Console.WriteLine("-- Utility (effect kind 4) --");
 {
     // 8 s of stereo: a 60 Hz tone in anti-phase (pure side) under a 2 kHz tone in phase (pure mid).
     string uwav = Path.Combine(Path.GetTempPath(), "nota_smoke_utility.wav");
@@ -11338,9 +11338,9 @@ Console.WriteLine("-- Nota Utility (effect kind 4) --");
     int ut = ueng.AddAudioTrack();
     ueng.AddAudioClip(ut, uwav, 0.0);
     int ud = ueng.AddBuiltinDevice(ut, 4);
-    Check(ud >= 0 && ueng.DeviceName(ut, ud) == "Nota Utility" && ueng.TrackDeviceBuiltinKind(ut, ud) == 4, "add Nota Utility (kind 4)");
+    Check(ud >= 0 && ueng.DeviceName(ut, ud) == "Utility" && ueng.TrackDeviceBuiltinKind(ut, ud) == 4, "add Utility (kind 4)");
     int upc = ueng.DeviceParamCount(ut, ud);
-    Check(upc == 18, $"Nota Utility exposes 18 params, View appended ({upc})");
+    Check(upc == 18, $"Utility exposes 18 params, View appended ({upc})");
     const int UGain = 0, UBal = 1, UWidth = 2, UMode = 3, UMonoF = 4, UMono = 5, UMute = 6, UInvL = 7, UWMode = 9, USlope = 10,
         UAuto = 11, UMatchTo = 12, UTarget = 13, UMeter = 14, UTp = 15, UCeil = 16;
     string[] uNames = { "Gain", "Balance", "Width", "Channel Mode", "Mono Freq", "Mono Below", "Mute", "Invert L", "Invert R",
@@ -11519,7 +11519,7 @@ Console.WriteLine("-- Nota Utility (effect kind 4) --");
         for (int k = 0; k < upc; k++) names.Add(ueng.DeviceParamName(ut, ud, k));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 4).ToList();
-        Check(mine.Count >= 25, $"Nota Utility ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Utility ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Utility preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         Check(new[] { "Stereo Widener", "Bass Mono", "Mono Maker", "Narrow", "Trim −6 dB", "Swap L/R" }.All(n => mine.Any(p => p.DisplayName == n)),
@@ -11544,17 +11544,17 @@ Console.WriteLine("-- Nota Utility (effect kind 4) --");
 }
 
 // ===================== Nota Vintage (effect kind 8) ========================
-Console.WriteLine("-- Nota Vintage (effect kind 8) --");
+Console.WriteLine("-- Vintage (effect kind 8) --");
 {
     using var vveng = new NotaEngine();
     int vvt = vveng.AddAudioTrack();
     vveng.AddAudioClip(vvt, wav, 0.0);
     int vvdi = vveng.AddBuiltinDevice(vvt, 8);
-    Check(vvdi >= 0, "add Nota Vintage device");
-    Check(vveng.DeviceName(vvt, vvdi) == "Nota Vintage", $"device is Nota Vintage (got '{vveng.DeviceName(vvt, vvdi)}')");
+    Check(vvdi >= 0, "add Vintage device");
+    Check(vveng.DeviceName(vvt, vvdi) == "Vintage", $"device is Vintage (got '{vveng.DeviceName(vvt, vvdi)}')");
     Check(vveng.TrackDeviceBuiltinKind(vvt, vvdi) == 8, "device reports builtin kind 8");
     int vvpc = vveng.DeviceParamCount(vvt, vvdi);
-    Check(vvpc == 25, $"Nota Vintage exposes 25 params, View appended ({vvpc})");
+    Check(vvpc == 25, $"Vintage exposes 25 params, View appended ({vvpc})");
     const int VMode = 0, VDrive = 1, VWow = 3, VFlutter = 4, VNoise = 5, VCrackle = 6, VWear = 7, VMix = 8, VOutput = 9,
         VLow = 11, VHigh = 12, VModel = 13, VChar = 14, VComp = 15, VWowRate = 16, VFlutRate = 17, VWowSync = 18,
         VHissHp = 19, VFollow = 20, VStereo = 21, VStage = 22, VEven = 23;
@@ -11688,7 +11688,7 @@ Console.WriteLine("-- Nota Vintage (effect kind 8) --");
         for (int k = 0; k < vvpc; k++) names.Add(vveng.DeviceParamName(vvt, vvdi, k));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 8).ToList();
-        Check(mine.Count >= 25, $"Nota Vintage ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Vintage ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Vintage preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         vveng.SetDeviceBypassed(vvt, vvdi, true); VRender(16384); float dryRef = Rms(vbuf, 4096); vveng.SetDeviceBypassed(vvt, vvdi, false);
@@ -11713,7 +11713,7 @@ Console.WriteLine("-- Nota Vintage (effect kind 8) --");
 }
 
 // ===================== Nota Orbit (effect kind 9) ======================
-Console.WriteLine("-- Nota Orbit (effect kind 9) --");
+Console.WriteLine("-- Orbit (effect kind 9) --");
 {
     // Params (AutoPan.h): 0 Rate, 1 Amount, 2 Waveform, 3 Shape, 4 Phase, 5 Mix, 6 Sync, 7 Division.
     // Scope: 0 in, 1 out L, 2 out R (dBFS) · 3 gain L, 4 gain R · 5 pan · 6 window phase · 7 rate Hz ·
@@ -11723,11 +11723,11 @@ Console.WriteLine("-- Nota Orbit (effect kind 9) --");
     int apt = apeng.AddAudioTrack();
     apeng.AddAudioClip(apt, wav, 0.0);
     int apdi = apeng.AddBuiltinDevice(apt, 9);
-    Check(apdi >= 0, "add Nota Orbit device");
-    Check(apeng.DeviceName(apt, apdi) == "Nota Orbit", $"device is Nota Orbit (got '{apeng.DeviceName(apt, apdi)}')");
+    Check(apdi >= 0, "add Orbit device");
+    Check(apeng.DeviceName(apt, apdi) == "Orbit", $"device is Orbit (got '{apeng.DeviceName(apt, apdi)}')");
     Check(apeng.TrackDeviceBuiltinKind(apt, apdi) == 9, "device reports builtin kind 9");
     int appc = apeng.DeviceParamCount(apt, apdi);
-    Check(appc == 9, $"Nota Orbit exposes 9 params ({appc})");
+    Check(appc == 9, $"Orbit exposes 9 params ({appc})");
     Check(apeng.DeviceParamName(apt, apdi, 8) == "View" && !Nota.Application.DeviceView.IsMini(apeng, apt, apdi), "Orbit's appended View param (card size, #531) defaults to L");
     Check(apeng.DeviceParamName(apt, apdi, 0) == "Rate" && apeng.DeviceParamName(apt, apdi, 5) == "Mix"
           && apeng.DeviceParamName(apt, apdi, 6) == "Sync" && apeng.DeviceParamName(apt, apdi, 7) == "Division",
@@ -11857,7 +11857,7 @@ Console.WriteLine("-- Nota Orbit (effect kind 9) --");
         for (int k = 0; k < appc; k++) names.Add(apeng.DeviceParamName(apt, apdi, k));
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 9).ToList();
-        Check(mine.Count >= 25, $"Nota Orbit ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Orbit ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Orbit preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int pf = 0;
@@ -11877,7 +11877,7 @@ Console.WriteLine("-- Nota Orbit (effect kind 9) --");
 }
 
 // ===================== Nota Flanger (effect kind 23) =====================
-Console.WriteLine("-- Nota Flanger (effect kind 23) --");
+Console.WriteLine("-- Flanger (effect kind 23) --");
 {
     // Params (Flanger.h): 0 Rate, 1 Delay, 2 Depth, 3 Feedback, 4 Mix, 5 Waveform, 6 Sync, 7 Division, 8 Stereo.
     // Scope: 0 in, 1 out L, 2 out R (dBFS) · 3 / 4 τ L / R ms · 5 window phase · 6 rate Hz · 7 BPM · 8 playing ·
@@ -11887,11 +11887,11 @@ Console.WriteLine("-- Nota Flanger (effect kind 23) --");
     int ft = fe.AddAudioTrack();
     fe.AddAudioClip(ft, wav, 0.0);                      // 1 s sine @ 440 Hz
     int fdi = fe.AddBuiltinDevice(ft, 23);
-    Check(fdi >= 0, "add Nota Flanger device");
-    Check(fe.DeviceName(ft, fdi) == "Nota Flanger", $"device is Nota Flanger (got '{fe.DeviceName(ft, fdi)}')");
+    Check(fdi >= 0, "add Flanger device");
+    Check(fe.DeviceName(ft, fdi) == "Flanger", $"device is Flanger (got '{fe.DeviceName(ft, fdi)}')");
     Check(fe.TrackDeviceBuiltinKind(ft, fdi) == 23, "device reports builtin kind 23");
     int fpc = fe.DeviceParamCount(ft, fdi);
-    Check(fpc == 10, $"Nota Flanger exposes 10 params, View appended ({fpc})");
+    Check(fpc == 10, $"Flanger exposes 10 params, View appended ({fpc})");
     var fnames = Enumerable.Range(0, fpc).Select(i => fe.DeviceParamName(ft, fdi, i)).ToArray();
     Check(string.Join(",", fnames) == "Rate,Delay,Depth,Feedback,Mix,Waveform,Sync,Division,Stereo,View", $"param layout ({string.Join(",", fnames)})");
     Check(Math.Abs(fe.DeviceParamDefault(ft, fdi, 1) - 0.735f) < 1e-3f && Math.Abs(fe.DeviceParamDefault(ft, fdi, 3) - (0.5f + 0.7f / 1.9f)) < 1e-3f
@@ -12028,7 +12028,7 @@ Console.WriteLine("-- Nota Flanger (effect kind 23) --");
     // MCP: listed, read and set in units.
     {
         var ftools = new Nota.Mcp.Tools.DeviceTools(fe, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
-        Check(ftools.ListDeviceKinds().Any(k => k.Kind == 23 && k.Name == "Nota Flanger"), "MCP lists Nota Flanger (kind 23)");
+        Check(ftools.ListDeviceKinds().Any(k => k.Kind == 23 && k.Name == "Flanger"), "MCP lists Flanger (kind 23)");
         FRender();
         var r0 = ftools.ReadFlanger(ft, fdi).Result;
         Check(r0.Waveform == "Triangle" && !r0.Sync && Math.Abs(r0.DelayMs - 2.5) < 0.02 && Math.Abs(r0.FeedbackPercent - 70) < 0.6
@@ -12052,7 +12052,7 @@ Console.WriteLine("-- Nota Flanger (effect kind 23) --");
         var names = new HashSet<string>(fnames);
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 23).ToList();
-        Check(mine.Count >= 25, $"Nota Flanger ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Flanger ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Flanger preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int pf = 0;
@@ -12073,7 +12073,7 @@ Console.WriteLine("-- Nota Flanger (effect kind 23) --");
 }
 
 // ===================== Nota Phaser (effect kind 24) =====================
-Console.WriteLine("-- Nota Phaser (effect kind 24) --");
+Console.WriteLine("-- Phaser (effect kind 24) --");
 {
     // Params (Phaser.h): 0 Rate, 1 Center, 2 Depth, 3 Feedback, 4 Mix, 5 Waveform, 6 Sync, 7 Division, 8 Stereo, 9 Stages.
     // Scope: 0 in, 1 out L, 2 out R (dBFS) · 3 / 4 fc L / R Hz · 5 window phase · 6 rate Hz · 7 BPM · 8 playing ·
@@ -12083,11 +12083,11 @@ Console.WriteLine("-- Nota Phaser (effect kind 24) --");
     int pt = pe.AddAudioTrack();
     pe.AddAudioClip(pt, wav, 0.0);                      // 1 s sine @ 440 Hz
     int pdi = pe.AddBuiltinDevice(pt, 24);
-    Check(pdi >= 0, "add Nota Phaser device");
-    Check(pe.DeviceName(pt, pdi) == "Nota Phaser", $"device is Nota Phaser (got '{pe.DeviceName(pt, pdi)}')");
+    Check(pdi >= 0, "add Phaser device");
+    Check(pe.DeviceName(pt, pdi) == "Phaser", $"device is Phaser (got '{pe.DeviceName(pt, pdi)}')");
     Check(pe.TrackDeviceBuiltinKind(pt, pdi) == 24, "device reports builtin kind 24");
     int ppc = pe.DeviceParamCount(pt, pdi);
-    Check(ppc == 11, $"Nota Phaser exposes 11 params, View appended ({ppc})");
+    Check(ppc == 11, $"Phaser exposes 11 params, View appended ({ppc})");
     var pnames = Enumerable.Range(0, ppc).Select(i => pe.DeviceParamName(pt, pdi, i)).ToArray();
     Check(string.Join(",", pnames) == "Rate,Center,Depth,Feedback,Mix,Waveform,Sync,Division,Stereo,Stages,View", $"param layout ({string.Join(",", pnames)})");
     Check(Math.Abs(pe.DeviceParamDefault(pt, pdi, 1) - 0.602f) < 1e-3f && Math.Abs(pe.DeviceParamDefault(pt, pdi, 3) - (0.5f + 0.4f / 1.9f)) < 1e-3f
@@ -12253,7 +12253,7 @@ Console.WriteLine("-- Nota Phaser (effect kind 24) --");
     // MCP: listed, read and set in units.
     {
         var ptools = new Nota.Mcp.Tools.DeviceTools(pe, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
-        Check(ptools.ListDeviceKinds().Any(k => k.Kind == 24 && k.Name == "Nota Phaser"), "MCP lists Nota Phaser (kind 24)");
+        Check(ptools.ListDeviceKinds().Any(k => k.Kind == 24 && k.Name == "Phaser"), "MCP lists Phaser (kind 24)");
         PRender();
         var r0 = ptools.ReadPhaser(pt, pdi).Result;
         Check(r0.Waveform == "Sine" && !r0.Sync && r0.Stages == 4 && r0.Notches == 2 && Math.Abs(r0.CenterHz - 800) < 2
@@ -12280,7 +12280,7 @@ Console.WriteLine("-- Nota Phaser (effect kind 24) --");
         var names = new HashSet<string>(pnames);
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 24).ToList();
-        Check(mine.Count >= 25, $"Nota Phaser ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Phaser ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Phaser preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int pf = 0;
@@ -12301,7 +12301,7 @@ Console.WriteLine("-- Nota Phaser (effect kind 24) --");
 }
 
 // ===================== Nota Chorus (effect kind 25) =====================
-Console.WriteLine("-- Nota Chorus (effect kind 25) --");
+Console.WriteLine("-- Chorus (effect kind 25) --");
 {
     // Params (Chorus.h): 0 Rate, 1 Mode, 2 Sync, 3 Division, 4 Offset, 5 HPF, 6 Amount, 7 Feedback, 8 Width, 9 Warmth, 10 Mix.
     // Scope: 0 in, 1 out L, 2 out R (dBFS) · 3..5 τ per voice ms · 6..8 cents per voice · 9 window phase · 10 rate Hz ·
@@ -12311,11 +12311,11 @@ Console.WriteLine("-- Nota Chorus (effect kind 25) --");
     int ct = ce.AddAudioTrack();
     ce.AddAudioClip(ct, wav, 0.0);                      // 1 s sine @ 440 Hz
     int cdi = ce.AddBuiltinDevice(ct, 25);
-    Check(cdi >= 0, "add Nota Chorus device");
-    Check(ce.DeviceName(ct, cdi) == "Nota Chorus", $"device is Nota Chorus (got '{ce.DeviceName(ct, cdi)}')");
+    Check(cdi >= 0, "add Chorus device");
+    Check(ce.DeviceName(ct, cdi) == "Chorus", $"device is Chorus (got '{ce.DeviceName(ct, cdi)}')");
     Check(ce.TrackDeviceBuiltinKind(ct, cdi) == 25, "device reports builtin kind 25");
     int cpc = ce.DeviceParamCount(ct, cdi);
-    Check(cpc == 12, $"Nota Chorus exposes 12 params, View appended ({cpc})");
+    Check(cpc == 12, $"Chorus exposes 12 params, View appended ({cpc})");
     var cnames = Enumerable.Range(0, cpc).Select(i => ce.DeviceParamName(ct, cdi, i)).ToArray();
     Check(string.Join(",", cnames) == "Rate,Mode,Sync,Division,Offset,HPF,Amount,Feedback,Width,Warmth,Mix,View", $"param layout ({string.Join(",", cnames)})");
     Check(Math.Abs(ce.DeviceParamDefault(ct, cdi, 0) - 0.6157f) < 1e-3f && ce.DeviceParamDefault(ct, cdi, 1) == 0f
@@ -12470,7 +12470,7 @@ Console.WriteLine("-- Nota Chorus (effect kind 25) --");
     // MCP: listed, read and set in units.
     {
         var ctools = new Nota.Mcp.Tools.DeviceTools(ce, new Nota.SmokeTest.SyncDispatch(), new Nota.SmokeTest.NoRefresh());
-        Check(ctools.ListDeviceKinds().Any(k => k.Kind == 25 && k.Name == "Nota Chorus"), "MCP lists Nota Chorus (kind 25)");
+        Check(ctools.ListDeviceKinds().Any(k => k.Kind == 25 && k.Name == "Chorus"), "MCP lists Chorus (kind 25)");
         CRender();
         var r0 = ctools.ReadChorus(ct, cdi).Result;
         Check(r0.Mode == "Classic" && r0.Voices == 2 && !r0.Sync && Math.Abs(r0.RateHz - 0.8) < 0.01 && r0.OffsetDeg == 180 && r0.HpfHz == 0
@@ -12498,7 +12498,7 @@ Console.WriteLine("-- Nota Chorus (effect kind 25) --");
         var names = new HashSet<string>(cnames);
         var cat = new FactoryPresetCatalog();
         var mine = cat.All().Where(p => !p.IsInstrument && !p.IsMidiEffect && p.BuiltinKind == 25).ToList();
-        Check(mine.Count >= 25, $"Nota Chorus ships ≥ 25 factory presets ({mine.Count})");
+        Check(mine.Count >= 25, $"Chorus ships ≥ 25 factory presets ({mine.Count})");
         var bad = mine.SelectMany(p => cat.Document(p.Id)!.NamedParams!.Keys.Where(k => !names.Contains(k)).Select(k => $"{p.DisplayName}:{k}")).ToList();
         Check(bad.Count == 0, $"every Chorus preset param name exists{(bad.Count > 0 ? " — bad: " + string.Join(", ", bad) : "")}");
         int pf = 0;
@@ -12519,7 +12519,7 @@ Console.WriteLine("-- Nota Chorus (effect kind 25) --");
 }
 
 // ===================== Nota Auto Shift (effect kind 10) ===================
-Console.WriteLine("-- Nota Auto Shift (effect kind 10) --");
+Console.WriteLine("-- Auto Shift (effect kind 10) --");
 {
     // Params (AutoShift.h): 0 Key, 1 Scale, 2 Amount, 3 Speed, 4 Shift, 5 Mix, 6 Range, 7 Formant,
     // 8 Key Source, 9 Follow, 10 Human, 11 Fine, 12 Formant Shift, 13 Det Low, 14 Det High,
@@ -12530,11 +12530,11 @@ Console.WriteLine("-- Nota Auto Shift (effect kind 10) --");
     int ast = aseng.AddAudioTrack();
     aseng.AddAudioClip(ast, wav, 0.0);   // 1 s sine @ 440 Hz = A4 (MIDI 69)
     int asdi = aseng.AddBuiltinDevice(ast, 10);
-    Check(asdi >= 0, "add Nota Auto Shift device");
-    Check(aseng.DeviceName(ast, asdi) == "Nota Auto Shift", $"device is Nota Auto Shift (got '{aseng.DeviceName(ast, asdi)}')");
+    Check(asdi >= 0, "add Auto Shift device");
+    Check(aseng.DeviceName(ast, asdi) == "Auto Shift", $"device is Auto Shift (got '{aseng.DeviceName(ast, asdi)}')");
     Check(aseng.TrackDeviceBuiltinKind(ast, asdi) == 10, "device reports builtin kind 10");
     int aspc = aseng.DeviceParamCount(ast, asdi);
-    Check(aspc == 37, $"Nota Auto Shift exposes 37 params ({aspc})");
+    Check(aspc == 37, $"Auto Shift exposes 37 params ({aspc})");
     Check(aseng.DeviceParamName(ast, asdi, 36) == "View" && aseng.DeviceParamDefault(ast, asdi, 36) == 0f
           && Nota.Application.DeviceView.Index(aseng, ast, asdi) == 36 && !Nota.Application.DeviceView.IsMini(aseng, ast, asdi),
         "appended View param (card size, #531) defaults to L");
@@ -12787,7 +12787,7 @@ Console.WriteLine("-- Nota Auto Shift (effect kind 10) --");
 }
 
 // ===================== Nota Beat Repeat (effect kind 11) ==================
-Console.WriteLine("-- Nota Beat Repeat (effect kind 11) --");
+Console.WriteLine("-- Beat Repeat (effect kind 11) --");
 {
     using var breng = new NotaEngine();
     int brt = breng.AddAudioTrack();
@@ -12799,11 +12799,11 @@ Console.WriteLine("-- Nota Beat Repeat (effect kind 11) --");
     var dry = Render(44100);
 
     int brdi = breng.AddBuiltinDevice(brt, 11);
-    Check(brdi >= 0, "add Nota Beat Repeat device");
-    Check(breng.DeviceName(brt, brdi) == "Nota Beat Repeat", $"device is Nota Beat Repeat (got '{breng.DeviceName(brt, brdi)}')");
+    Check(brdi >= 0, "add Beat Repeat device");
+    Check(breng.DeviceName(brt, brdi) == "Beat Repeat", $"device is Beat Repeat (got '{breng.DeviceName(brt, brdi)}')");
     Check(breng.TrackDeviceBuiltinKind(brt, brdi) == 11, "device reports builtin kind 11");
     int brpc = breng.DeviceParamCount(brt, brdi);
-    Check(brpc == 21, $"Nota Beat Repeat exposes 21 params ({brpc})");
+    Check(brpc == 21, $"Beat Repeat exposes 21 params ({brpc})");
     Check(breng.DeviceParamName(brt, brdi, 20) == "View" && breng.DeviceParamDefault(brt, brdi, 20) == 0f
           && Nota.Application.DeviceView.Index(breng, brt, brdi) == 20 && !Nota.Application.DeviceView.IsMini(breng, brt, brdi),
         "appended View param (card size, #531) defaults to L");
@@ -14135,14 +14135,14 @@ Console.WriteLine("-- track reorder --");
 }
 
 // ============ Nota Rhythm (drum machine, kind 12) ========================
-Console.WriteLine("-- Nota Rhythm --");
+Console.WriteLine("-- Rhythm --");
 {
     using var re = new NotaEngine();
     re.SetBpm(120); re.SetTimeSignature(4, 4);
     int t = re.AddRhythmTrack();
     Check(t > 0, "add Rhythm track");
     Check(re.TrackInstrumentKind(t) == 12, $"instrument kind is 12 ({re.TrackInstrumentKind(t)})");
-    Check(re.DeviceName(t, -1) == "Nota Rhythm", $"name is Nota Rhythm ('{re.DeviceName(t, -1)}')");
+    Check(re.DeviceName(t, -1) == "Rhythm", $"name is Rhythm ('{re.DeviceName(t, -1)}')");
     int pc = re.PluginParamCount(t, -1);
     Check(pc == 93, $"param count 93 — 85 + eight macros (got {pc})");
     int RIdx(NotaEngine e, int tr, string id) { for (int i = 0; i < e.PluginParamCount(tr, -1); i++) if (e.PluginParamId(tr, -1, i) == id) return i; return -1; }
@@ -14262,7 +14262,7 @@ Console.WriteLine("-- Nota Rhythm --");
     // keeps the steps, is recognised by name, and a user preset can still be saved.
     {
         var cat = new FactoryPresetCatalog();
-        Check(!cat.All().Any(p => p.IsInstrument && p.BuiltinKind == 12), "Nota Rhythm ships no synth presets of its own");
+        Check(!cat.All().Any(p => p.IsInstrument && p.BuiltinKind == 12), "Rhythm ships no synth presets of its own");
         var kitSvc = new DrumKitService();
         var quiet = new List<string>();
         foreach (var k in kitSvc.All())
@@ -14295,7 +14295,7 @@ Console.WriteLine("-- Nota Rhythm --");
 }
 
 // ============ Nota Rhythm — per-voice samples (Phase 2) ==================
-Console.WriteLine("-- Nota Rhythm samples --");
+Console.WriteLine("-- Rhythm samples --");
 {
     string smpWav = Path.Combine(Path.GetTempPath(), "nota-rhythm-" + Guid.NewGuid().ToString("N") + ".wav");
     Nota.SmokeTest.WavWriter.WriteSine(smpWav, seconds: 0.3, freq: 220.0, sampleRate: 44100);
@@ -15086,7 +15086,7 @@ Console.WriteLine("-- MCP tools --");
     var pdoc = Nota.Infrastructure.PresetService.Capture(pe, ot, -1, "My Operator");
     Check(pdoc is not null, "Operator preset captures (was returning null before the fix)");
     Check(pdoc is { Type: "builtin-instrument", BuiltinKind: 9 }, "preset is a builtin-instrument for kind 9");
-    Check(pdoc?.DeviceName == "Nota Operator", $"preset records the device name ({pdoc?.DeviceName})");
+    Check(pdoc?.DeviceName == "Operator", $"preset records the device name ({pdoc?.DeviceName})");
 
     // Apply onto a second Operator track (param nudged away first) → the saved value restores.
     int ot2 = pe.AddOperatorSynthTrack();
@@ -15776,7 +15776,7 @@ Console.WriteLine("-- background audio import --");
           "instrument, effect and MIDI presets carry their category; Init stays unfiled");
 
     var bvm = new Nota.Presentation.BrowserViewModel(new EmptyPluginCatalog(), new EmptyPresetLibrary(), fcat);
-    var synth = bvm.Instruments.First(i => i.Name == "Nota Sampler");
+    var synth = bvm.Instruments.First(i => i.Name == "Sampler");
     Check(synth.Children[0] is { Name: "Init", Kind: Nota.Presentation.BrowserItemKind.Preset, Depth: 1 }
           && synth.Children.Skip(1).All(c => c.Kind == Nota.Presentation.BrowserItemKind.Folder && c.Depth == 1),
           "a device holds its Init loose on top, then category folders");
@@ -15795,12 +15795,12 @@ Console.WriteLine("-- background audio import --");
     Check(!bvm.Instruments.Any(i => i.Path == "factory:sampler/Warm Pad"), "…and collapsing hides them again");
 
     bvm.FilterTree(0, "Glacier");
-    Check(bvm.Instruments.Select(i => i.Name).SequenceEqual(new[] { "BUILT-IN", "Nota Aurora", "Pads", "Glacier Pad" }),
+    Check(bvm.Instruments.Select(i => i.Name).SequenceEqual(new[] { "BUILT-IN", "Aurora", "Pads", "Glacier Pad" }),
           $"search opens the folder around a hit ({string.Join(" / ", bvm.Instruments.Select(i => i.Name))})");
     bvm.FilterTree(0, "");
     bvm.FilterTree(1, "Mastering");
     var ceiling = bvm.Effects.ToList();
-    int ci = ceiling.FindIndex(i => i.Name == "Nota Ceiling");
+    int ci = ceiling.FindIndex(i => i.Name == "Ceiling");
     Check(ci >= 0 && ceiling[ci + 1] is { Name: "Mastering", Kind: Nota.Presentation.BrowserItemKind.Folder }
           && ceiling.Any(i => i.Path == "factory:ceiling/Master Safe"),
           "searching a category name lists that folder with all its presets");
@@ -16128,6 +16128,10 @@ foreach (var (ok, label) in ModelStoreTests.Run()) Check(ok, label);
 // --- self-update: release parsing, download + verify, install helpers ---
 Console.WriteLine("-- self-update --");
 foreach (var (ok, label) in AppUpdaterTests.Run()) Check(ok, label);
+
+// --- Agent DAW brand pass ---
+Console.WriteLine("-- brand --");
+foreach (var (ok, label) in Nota.SmokeTest.BrandTests.Run()) Check(ok, label);
 
 Console.WriteLine(failures == 0 ? "SMOKE TEST PASSED" : $"SMOKE TEST FAILED ({failures})");
 return failures == 0 ? 0 : 1;

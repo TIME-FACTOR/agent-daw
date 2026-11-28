@@ -23,7 +23,7 @@
   const noInstrument = $derived(t?.kind === 'audio' && (app.screen === 'Pads' || app.screen === 'Keys'));
   const dim = $derived(app.link === 'lost' || app.link === 'connecting');
 
-  // Wear the theme: Nota's, or under Follow phone the pick for the phone's scheme (spec 014).
+  // Wear the theme: Agent DAW’s, or under Follow phone the pick for the phone's scheme (spec 014).
   $effect(() => look.apply(app.prefs.theme));
 </script>
 

@@ -1,6 +1,6 @@
 # AGENT DAW: collaboration support in this fork
 
-This fork of [Nota](https://github.com/nota-daw/nota) (AGPL-3.0) adds what a host program needs to let several producers work on one project. It adds **no networking and no accounts**: the DAW stays a standalone program and works exactly as before without any host.
+This fork of [Agent DAW](https://github.com/nota-daw/nota) (AGPL-3.0) adds what a host program needs to let several producers work on one project. It adds **no networking and no accounts**: the DAW stays a standalone program and works exactly as before without any host.
 
 ## What was added
 
@@ -17,8 +17,8 @@ The shared-master service (proposals, unanimous approval, relay, presence, Liste
 
 ## Licensing
 
-Everything in this repository outside `collab-protocol/` is under Nota's license (AGPL-3.0). `collab-protocol/` was written from the protocol specification, not derived from Nota's source, and is Apache-2.0 (`collab-protocol/LICENSE`).
+Everything in this repository outside `collab-protocol/` is under Agent DAW's license (AGPL-3.0). `collab-protocol/` was written from the protocol specification, not derived from Agent DAW's source, and is Apache-2.0 (`collab-protocol/LICENSE`).
 
 ## Status
 
-Work in progress on the branch `agentdaw/p0-stable-ids`. Not endorsed by or affiliated with the Nota maintainers.
+Work in progress on the branch `agentdaw/p0-stable-ids`. Not endorsed by or affiliated with the Agent DAW maintainers.

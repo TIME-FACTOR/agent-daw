@@ -9,7 +9,7 @@
 # Requires Inno Setup 6.3+ (iscc / ISCC.exe) for the installer.
 #
 # Usage: pwsh scripts/package-win.ps1 [x64|arm64]   (default: x64)
-# Output: dist/Nota-Setup-<version>-<arch>.exe
+# Output: dist/Agent-DAW-Setup-<version>-<arch>.exe
 
 param(
     [ValidateSet('x64', 'arm64')][string]$Arch = 'x64'
@@ -82,4 +82,4 @@ if (-not $iscc) { throw "Inno Setup (ISCC.exe) not found — install Inno Setup 
 Write-Host "    using $iscc"
 & $iscc "/DAppVersion=$Version" "/DArch=$Arch" "/DPubDir=$PubDir" (Join-Path $PSScriptRoot 'nota.iss')
 
-Write-Host "==> Done: dist/Nota-Setup-$Version-$Arch.exe"
+Write-Host "==> Done: dist/Agent-DAW-Setup-$Version-$Arch.exe"

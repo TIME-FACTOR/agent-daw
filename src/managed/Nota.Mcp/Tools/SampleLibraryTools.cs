@@ -63,7 +63,7 @@ public sealed class SampleLibraryTools(
     }
 
     [McpServerTool(Name = "get_sample_info"), Description(
-        "What Nota knows about an audio file: loop or one-shot, tempo, key, length. Analyses it now if the library index hasn't.")]
+        "What Agent DAW knows about an audio file: loop or one-shot, tempo, key, length. Analyses it now if the library index hasn't.")]
     public async Task<LibrarySample> GetSampleInfo(string path)
         => await Task.Run(() => index.GetOrAnalyze(path)) is { } s ? Of(s) : throw new ArgumentException($"Can't decode \"{path}\".");
 

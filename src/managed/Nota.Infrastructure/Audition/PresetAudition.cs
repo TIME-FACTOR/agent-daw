@@ -186,22 +186,22 @@ public sealed partial class PresetAudition : IPresetAudition
 
     private static readonly Dictionary<int, string> InstrumentNames = new()
     {
-        [0] = "Nota Synth", [1] = "Nota Sampler", [2] = "Nota Physical", [5] = "Nota Aurora", [6] = "Nota Volt",
-        [7] = "Nota Bass", [8] = "Nota Pendulum", [9] = "Nota Operator", [10] = "Nota Grain", [11] = "Nota Flux",
-        [12] = "Nota Rhythm", [13] = "Nota Monolith", [14] = "Nota Pentad", [15] = "Nota Consort", [16] = "Nota Keys", [17] = "Nota Mosaic", [18] = "Nota Twin",
+        [0] = "Synth", [1] = "Sampler", [2] = "Physical", [5] = "Aurora", [6] = "Volt",
+        [7] = "Bass", [8] = "Pendulum", [9] = "Operator", [10] = "Grain", [11] = "Flux",
+        [12] = "Rhythm", [13] = "Monolith", [14] = "Pentad", [15] = "Consort", [16] = "Keys", [17] = "Mosaic", [18] = "Twin",
     };
     private static readonly Dictionary<int, string> MidiNames = new()
     {
-        [0] = "Nota Arp", [1] = "Nota Chord", [2] = "Nota Scale", [3] = "Nota Length", [4] = "Nota Velocity", [5] = "Nota Random",
+        [0] = "Arp", [1] = "Chord", [2] = "Scale", [3] = "Length", [4] = "Velocity", [5] = "Random",
     };
     private static readonly Dictionary<int, string> EffectNames = new()
     {
-        [0] = "Nota EQ-8", [1] = "Nota Compressor", [2] = "Nota Reverb", [3] = "Nota Delay", [4] = "Nota Utility",
-        [6] = "Nota Valve", [7] = "Nota Auto Filter", [8] = "Nota Vintage", [9] = "Nota Orbit", [10] = "Nota Auto Shift",
-        [11] = "Nota Beat Repeat", [12] = "Nota Crush", [13] = "Nota Dynamic EQ-8", [14] = "Nota Ceiling",
-        [15] = "Nota Strata", [16] = "Nota EQ-3", [17] = "Nota Forge", [18] = "Nota Level", [19] = "Nota Shutter",
-        [20] = "Nota Chamber", [21] = "Nota Prism", [22] = "Nota Lens", [23] = "Nota Flanger", [24] = "Nota Phaser",
-        [25] = "Nota Chorus", [26] = "Nota Vocoder",
+        [0] = "EQ-8", [1] = "Compressor", [2] = "Reverb", [3] = "Delay", [4] = "Utility",
+        [6] = "Valve", [7] = "Auto Filter", [8] = "Vintage", [9] = "Orbit", [10] = "Auto Shift",
+        [11] = "Beat Repeat", [12] = "Crush", [13] = "Dynamic EQ-8", [14] = "Ceiling",
+        [15] = "Strata", [16] = "EQ-3", [17] = "Forge", [18] = "Level", [19] = "Shutter",
+        [20] = "Chamber", [21] = "Prism", [22] = "Lens", [23] = "Flanger", [24] = "Phaser",
+        [25] = "Chorus", [26] = "Vocoder",
     };
 
     private static string DeviceName(PresetDocument doc, int kind, bool instrument = false, bool midi = false)

@@ -112,7 +112,7 @@ class AutoFilter : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override;
 
-    const char* displayName() const override { return "Nota Auto Filter"; }
+    const char* displayName() const override { return "Auto Filter"; }
     int32_t builtinKind() const override { return 7; }
 
     int32_t paramCount() const override { return kNumParams; }

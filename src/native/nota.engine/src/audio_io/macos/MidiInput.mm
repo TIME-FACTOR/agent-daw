@@ -80,8 +80,8 @@ MidiInput::~MidiInput() {
 
 bool MidiInput::open(MessageCallback cb, const std::vector<std::string>& disabledUids) {
     impl_->cb = std::move(cb);
-    if (MIDIClientCreate(CFSTR("Nota"), nullptr, nullptr, &impl_->client) != noErr) return false;
-    if (MIDIInputPortCreate(impl_->client, CFSTR("Nota In"), readProc, impl_, &impl_->port) != noErr) return false;
+    if (MIDIClientCreate(CFSTR("Agent DAW"), nullptr, nullptr, &impl_->client) != noErr) return false;
+    if (MIDIInputPortCreate(impl_->client, CFSTR("Agent DAW In"), readProc, impl_, &impl_->port) != noErr) return false;
 
     std::fill(std::begin(impl_->running), std::end(impl_->running), Byte{0});
     uids_.clear();

@@ -167,7 +167,7 @@ internal sealed class AutoShiftDeviceBody : IDeviceBody
             (int, int) On(int t)
             {
                 int n = engine.TrackMidiEffectCount(t);
-                for (int i = 0; i < n; i++) if (engine.MidiEffectName(t, i) == "Nota Scale") return (t, i);
+                for (int i = 0; i < n; i++) if (engine.MidiEffectName(t, i) == "Scale") return (t, i);
                 return (-1, -1);
             }
             var r = On(track);

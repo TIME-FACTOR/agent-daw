@@ -54,7 +54,7 @@ class MidiScale final : public MidiDevice {
     MidiScale();
 
     int32_t midiKind() const override { return 2; }
-    const char* displayName() const override { return "Nota Scale"; }
+    const char* displayName() const override { return "Scale"; }
 
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;

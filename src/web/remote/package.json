@@ -2,7 +2,7 @@
   "name": "nota-remote",
   "private": true,
   "version": "1.0.0",
-  "description": "Nota Remote — the phone controller Nota serves over the local network",
+  "description": "Agent DAW Remote — the phone controller Agent DAW serves over the local network",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {

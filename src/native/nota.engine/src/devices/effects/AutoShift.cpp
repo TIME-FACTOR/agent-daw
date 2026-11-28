@@ -259,7 +259,7 @@ std::string AutoShift::deviceText(int32_t id) const {
             noteText(detHighMidi()).c_str(), get(DetSens) * 100.0f);
         s += b;
         if (get(SkipSibilants) >= 0.5f) s += " - skip sibilants";
-        if (get(Follow) >= 0.5f) s += " - follows a Nota Scale";
+        if (get(Follow) >= 0.5f) s += " - follows a Scale";
         return s;
     }
     if (id == 1) {
@@ -311,7 +311,7 @@ std::string AutoShift::deviceText(int32_t id) const {
                "(v-0.5)*200 %, "
                "±100 % = one octave. Mix 0..100 %. Key Source: 0 Auto (follows the sung key), 0.5 Manual, 1 MIDI (the "
                "notes of "
-               "the track routed as the sidechain source are the target). Follow Scale: the card copies a Nota Scale's "
+               "the track routed as the sidechain source are the target). Follow Scale: the card copies a Scale's "
                "key and scale. "
                "Det Low / Det High: detection range, MIDI 24 + 72v (C1..C7). Det Sens: voicing sensitivity. Skip "
                "Sibilants: "

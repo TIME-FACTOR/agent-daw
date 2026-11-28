@@ -88,7 +88,7 @@ bool AsioSession::open(std::unique_ptr<AsioDriverApi> driver, const Options& opt
         // The callbacks can't tell an old driver from a new one: never open next to a switch
         // that is still stuck. The driver is released (its thread is the driver's problem).
         driver.reset();
-        return failOpen(Failure::Timeout, "an earlier audio callback never returned — restart Nota to use ASIO again");
+        return failOpen(Failure::Timeout, "an earlier audio callback never returned — restart Agent DAW to use ASIO again");
     }
     driver_ = std::move(driver);
     if (!driver_) return failOpen(Failure::LoadFailed, {});
@@ -266,7 +266,7 @@ std::string AsioSession::failureText() const {
     case Failure::NotInstalled: s = "the driver isn't installed"; break;
     case Failure::LoadFailed: s = "the driver couldn't be loaded"; break;
     case Failure::InitFailed: s = "the driver didn't start — another program may be using it"; break;
-    case Failure::UnsupportedFormat: s = "the driver uses a sample format Nota can't read"; break;
+    case Failure::UnsupportedFormat: s = "the driver uses a sample format Agent DAW can't read"; break;
     case Failure::NoOutputs: s = "the driver has no outputs"; break;
     case Failure::Timeout: s = "the driver stopped responding"; break;
     case Failure::Stopped: s = "the driver stopped sending audio"; break;

@@ -291,7 +291,7 @@ public partial class App : Avalonia.Application
         foreach (var item in menu.Items.OfType<NativeMenuItem>())
             item.Header = item.Header switch
             {
-                "About Nota" => Loc.T("common.about_nota"),
+                "About Agent DAW" => Loc.T("common.about_nota"),
                 "Check for updates…" => Loc.T("common.check_for_updates"),
                 "Settings…" => Loc.T("app.settings"),
                 var other => other,

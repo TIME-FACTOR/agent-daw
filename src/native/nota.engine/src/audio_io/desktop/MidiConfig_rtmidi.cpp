@@ -17,7 +17,7 @@ namespace nota {
 // portIndex is an RtMidi input port number; the UID is that port's name.
 std::string midiUidForEndpoint(uint32_t endpoint) {
     try {
-        RtMidiIn in(RtMidi::UNSPECIFIED, "Nota-scan");
+        RtMidiIn in(RtMidi::UNSPECIFIED, "Agent DAW scan");
         if (endpoint < in.getPortCount()) return in.getPortName(endpoint);
     } catch (...) {
         // fall through
@@ -28,7 +28,7 @@ std::string midiUidForEndpoint(uint32_t endpoint) {
 std::vector<MidiDeviceInfo> enumerateMidiInputs() {
     std::vector<MidiDeviceInfo> out;
     try {
-        RtMidiIn in(RtMidi::UNSPECIFIED, "Nota-scan");
+        RtMidiIn in(RtMidi::UNSPECIFIED, "Agent DAW scan");
         const unsigned int n = in.getPortCount();
         for (unsigned int i = 0; i < n; ++i) {
             MidiDeviceInfo info;

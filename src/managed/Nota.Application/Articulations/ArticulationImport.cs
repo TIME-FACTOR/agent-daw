@@ -15,7 +15,7 @@ public enum ArticulationFileKind { Unknown, NotaMap, CubaseExpressionMap, Studio
 public static class ArticulationImport
 {
     /// <summary>Extensions offered in the file picker. Matching one decides nothing: content does.</summary>
-    public static readonly string[] PickerExtensions = { ".expressionmap", ".keyswitch", ArticulationMapFile.Extension };
+    public static readonly string[] PickerExtensions = { ".expressionmap", ".keyswitch", ArticulationMapFile.Extension, ArticulationMapFile.LegacyExtension };
 
     /// <summary>What the file is, by its content.</summary>
     public static ArticulationFileKind Detect(string path)

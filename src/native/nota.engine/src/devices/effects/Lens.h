@@ -158,7 +158,7 @@ class Lens : public Device {
     // Text reports, for MCP (get_device_text) and the smoke test.
     std::string deviceText(int32_t id) const override;
 
-    const char* displayName() const override { return "Nota Lens"; }
+    const char* displayName() const override { return "Lens"; }
     int32_t builtinKind() const override { return 22; }
 
     int32_t paramCount() const override { return kNumParams; }

@@ -116,7 +116,7 @@ class Mosaic final : public Instrument {
     static double velCurve(double vel, float c);
 
     int32_t kind() const override { return 17; }
-    const char* displayName() const override { return "Nota Mosaic"; }
+    const char* displayName() const override { return "Mosaic"; }
     void setSampleRate(double sr) override {
         sr_ = sr > 0 ? sr : 44100.0;
         wake();

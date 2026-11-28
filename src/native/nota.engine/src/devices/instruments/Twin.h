@@ -255,7 +255,7 @@ class Twin final : public Instrument {
     Twin();
 
     int32_t kind() const override { return 18; }
-    const char* displayName() const override { return "Nota Twin"; }
+    const char* displayName() const override { return "Twin"; }
 
     // The voices pick the rate up at the next render; the effect devices are re-prepared here —
     // the engine changes rates with rendering suspended (Engine::propagateSampleRate), and their

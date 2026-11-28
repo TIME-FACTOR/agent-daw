@@ -19,7 +19,7 @@ public sealed class DrumKitTools(IAudioEngine engine, IEngineDispatch dispatch, 
     public sealed record KitLoadResult(int TrackId, int Pads, string Warning);
 
     [McpServerTool(Name = "list_drum_kits"), Description(
-        "List the factory drum kits (shared by the Drum Rack and Nota Rhythm): id, name, a one-line "
+        "List the factory drum kits (shared by the Drum Rack and Rhythm): id, name, a one-line "
         + "description, pad count, and whether its samples have been rendered yet. Pads follow the "
         + "General MIDI drum map on notes 36-51; each pad carries its own effects (kick saturation, "
         + "snare / clap reverb, hat and percussion delay).")]
@@ -42,7 +42,7 @@ public sealed class DrumKitTools(IAudioEngine engine, IEngineDispatch dispatch, 
     });
 
     [McpServerTool(Name = "add_rhythm_kit_track"), Description(
-        "Add a Nota Rhythm (16-step drum machine) track with a factory kit on its eight voices — the kit's "
+        "Add a Rhythm (16-step drum machine) track with a factory kit on its eight voices — the kit's "
         + "samples and per-voice effects, the same sounds the Drum Rack gets. Returns the new track id and the "
         + "number of voices loaded.")]
     public Task<KitLoadResult> AddRhythmKitTrack(string kitId) => Mutate(() =>
@@ -52,7 +52,7 @@ public sealed class DrumKitTools(IAudioEngine engine, IEngineDispatch dispatch, 
     });
 
     [McpServerTool(Name = "load_drum_kit"), Description(
-        "Replace the pads of an existing Drum Rack track — or the voices of a Nota Rhythm track, keeping its "
+        "Replace the pads of an existing Drum Rack track — or the voices of a Rhythm track, keeping its "
         + "steps — with a factory kit.")]
     public Task<KitLoadResult> LoadDrumKit(int trackId, string kitId) => Mutate(() =>
     {

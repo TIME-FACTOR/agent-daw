@@ -131,7 +131,7 @@ public sealed class RemoteServer : IAsyncDisposable
         ctx.Response.ContentType = "text/html; charset=utf-8";
         return ctx.Response.WriteAsync("<!doctype html><meta name=viewport content='width=device-width'>" +
             "<body style='background:#0B0A09;color:#E9E4D8;font:15px system-ui;padding:28px'>" +
-            "<h2>Nota Remote</h2><p>This build of Nota was made without the phone app (Node.js wasn't available). " +
-            "Build src/web/remote and rebuild Nota.</p>");
+            "<h2>Agent DAW Remote</h2><p>This build of Agent DAW was made without the phone app (Node.js wasn't available). " +
+            "Build src/web/remote and rebuild Agent DAW.</p>");
     }
 }

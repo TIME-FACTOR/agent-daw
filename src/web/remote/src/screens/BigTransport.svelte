@@ -25,7 +25,7 @@
   const loopSec = $derived(app.tp.loop ? sections.findIndex((s, i) => Math.abs(s[1] - app.tp.ls) < 0.01 && Math.abs((sections[i + 1]?.[1] ?? s[1] + 16) - app.tp.le) < 0.01) : -1);
 
   function ctl(m: object) {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     app.send(m);
   }
 

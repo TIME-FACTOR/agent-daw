@@ -120,7 +120,7 @@ internal sealed class LengthMidiBody : IMidiDeviceBody
     public Control Build(DeviceCardContext ctx, int index)
     {
         var engine = ctx.Engine; int track = ctx.TrackId, mi = index;
-        if (!HasLayout(engine, track, mi)) return new TextBlock { Text = "Nota Length", Margin = new Thickness(8) };
+        if (!HasLayout(engine, track, mi)) return new TextBlock { Text = "Length", Margin = new Thickness(8) };
         float G(int p) => engine.MidiEffectGetParam(track, mi, p);
         float Def(int p) => engine.MidiEffectParamDefault(track, mi, p);
         void S(int p, double v) => engine.MidiEffectSetParam(track, mi, p, (float)v);

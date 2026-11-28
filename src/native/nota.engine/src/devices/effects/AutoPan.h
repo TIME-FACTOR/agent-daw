@@ -114,7 +114,7 @@ class AutoPan : public Device {
     bool isIdle() const override { return idle_; }
     void wake() override { idle_ = false; }
 
-    const char* displayName() const override { return "Nota Orbit"; }
+    const char* displayName() const override { return "Orbit"; }
     int32_t builtinKind() const override { return 9; }
 
     int32_t paramCount() const override { return kNumParams; }

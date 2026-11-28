@@ -136,7 +136,7 @@ internal static class LanguageCatalogTests
         // A list from a newer Nota format is not read.
         bool newerFormat = false;
         try { LanguageCatalog.Parse(Index(hash, 3, xx, formatVersion: 2)); } catch (StoreException) { newerFormat = true; }
-        yield return (newerFormat, "a list of a newer format asks to update Nota instead of guessing");
+        yield return (newerFormat, "a list of a newer format asks to update Agent DAW instead of guessing");
 
         // Review of #485: a malformed entry is skipped, not thrown.
         var withNull = Index(hash, 3, xx).Replace("\"languages\": [", "\"languages\": [ null, { \"code\": \"zz\" },");

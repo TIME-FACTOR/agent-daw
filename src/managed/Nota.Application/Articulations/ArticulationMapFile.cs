@@ -17,7 +17,10 @@ namespace Nota.Application.Articulations;
 public static class ArticulationMapFile
 {
     public const string Format = "nota-articulation-map";
-    public const string Extension = ".notamap";
+    /// <summary>The extension a map is exported with.</summary>
+    public const string Extension = ".agentdawmap";
+    /// <summary>Maps exported before the Agent DAW name; still read, and the library folder keeps them.</summary>
+    public const string LegacyExtension = ".notamap";
     public const long MaxBytes = 16 * 1024 * 1024;
 
     private static readonly JsonSerializerOptions WriteOpts = new() { WriteIndented = true };

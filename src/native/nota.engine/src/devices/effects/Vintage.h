@@ -119,7 +119,7 @@ class Vintage : public Device {
     // Writes as much of that layout as fits in maxSamples. Lock-free; torn reads are fine.
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
 
-    const char* displayName() const override { return "Nota Vintage"; }
+    const char* displayName() const override { return "Vintage"; }
     int32_t builtinKind() const override { return 8; }
 
     int32_t paramCount() const override { return kNumParams; }

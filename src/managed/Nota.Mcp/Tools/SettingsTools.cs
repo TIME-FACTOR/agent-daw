@@ -22,7 +22,7 @@ public sealed class SettingsTools(IAudioEngine engine, IEngineDispatch dispatch,
     public Task<EngineInfo> GetEngineInfo() => Read(() => new EngineInfo(E.SampleRate, E.XrunCount, E.SceneCount));
 
     [McpServerTool(Name = "get_cpu_load"), Description("Read CPU load. DspLoad: audio-callback time / buffer length (0..1; dropouts near 1). " +
-        "ProcessCpu: the whole Nota process's CPU over the last few seconds, in percent of ONE core on every OS " +
+        "ProcessCpu: the whole Agent DAW process's CPU over the last few seconds, in percent of ONE core on every OS " +
         "(can exceed 100; divide by LogicalCpus for percent of the whole machine, as Windows Task Manager shows); null while still measuring.")]
     public Task<CpuLoadInfo> GetCpuLoad() => Read(() => new CpuLoadInfo(
         Math.Clamp(E.CpuLoad, 0f, 1f), processCpu?.CorePercent(), processCpu?.LogicalCpus ?? Environment.ProcessorCount));

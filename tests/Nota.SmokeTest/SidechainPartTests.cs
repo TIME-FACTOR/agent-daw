@@ -273,7 +273,7 @@ internal static class SidechainPartTests
             return g;
         }
         yield return (e.TrackPartCount(rh) == 8 && e.TrackPartName(rh, 0) == "1 Kick" && e.TrackPartName(rh, 4) == "5 Closed Hat",
-            "sc parts: Nota Rhythm lists its eight voices");
+            "sc parts: Rhythm lists its eight voices");
         yield return (e.SetDeviceSidechainKey(bass, comp, rh, 0) == 0, "sc parts: key a Compressor off Rhythm's kick voice");
         float hat = Gr(HatNote), kick = Gr(KickNote);
         yield return (hat < 0.1f && kick > 3, $"sc parts: only the kick voice ducks (hat {hat:F2} dB, kick {kick:F1} dB)");

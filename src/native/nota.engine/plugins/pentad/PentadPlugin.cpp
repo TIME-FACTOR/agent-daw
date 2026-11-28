@@ -36,7 +36,7 @@ class PentadProcessor final : public juce::AudioProcessor {
         atIdx_ = synth_->pluginParamIndexOfId("aftertouch");
     }
 
-    const juce::String getName() const override { return "Nota Pentad"; }
+    const juce::String getName() const override { return "Pentad"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }

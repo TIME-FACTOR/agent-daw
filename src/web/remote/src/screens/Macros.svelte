@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Macros: eight big knobs for one device of the track's chain — a rack's macros, a built-in
      instrument's or effect's parameters, a plug-in's first eight (paged). A vertical swipe turns
-     a knob, as in Nota; values carry the track's colour, the knob being turned a quiet tint of it; a dot marks an automated parameter. A knob mapped with MIDI Learn
+     a knob, as in Agent DAW; values carry the track's colour, the knob being turned a quiet tint of it; a dot marks an automated parameter. A knob mapped with MIDI Learn
      shows what it drives instead. -->
 <script lang="ts">
   import { app } from '../lib/app.svelte';
@@ -23,7 +23,7 @@
   let lastSend = 0;
 
   function down(e: PointerEvent, i: number, v: number) {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     if (!m) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     drag = { i, y: e.clientY, v };
@@ -100,7 +100,7 @@
   .knob > .tint { position: absolute; inset: 0; background: var(--tc); opacity: 0; transition: opacity var(--ease); }
   .knob.on > .tint { opacity: .14; }
   .auto { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
-  /* Nota's knob: a grey groove, the value arc in the track colour, a raised face with a seam edge. */
+  /* Agent DAW’s knob: a grey groove, the value arc in the track colour, a raised face with a seam edge. */
   .trk { fill: none; stroke: var(--bg-sunken); stroke-width: 5; stroke-linecap: round; }
   .arc { fill: none; stroke: var(--tc); stroke-width: 5; stroke-linecap: round; }
   .capc { fill: var(--surface-raised); stroke: var(--seam); }

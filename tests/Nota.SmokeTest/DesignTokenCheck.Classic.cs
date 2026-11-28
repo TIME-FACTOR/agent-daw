@@ -30,6 +30,8 @@ internal static partial class DesignTokenCheck
         foreach (var id in builtIns)
         {
             var path = Path.Combine(app, "Theme/Themes/Classic", id + ".json");
+            // Agent DAW: only the original themes had a 0.59 look; Agent One's keep their own colours.
+            if (!id!.StartsWith("studio-") && !id.StartsWith("ember-")) continue;
             if (!File.Exists(path)) { yield return (false, $"classic: {id} has a classic palette"); continue; }
             var v = ThemeFile.Validate(File.ReadAllText(path), catalogue, AlphaTokens);
             yield return (v.IsValid && v.Theme!.Id == id && v.Theme.FormatVersion == 1,

@@ -101,7 +101,7 @@ class PhysicalSynth final : public Instrument {
     PhysicalSynth();
 
     int32_t kind() const override { return 2; }
-    const char* displayName() const override { return "Nota Physical"; }
+    const char* displayName() const override { return "Physical"; }
 
     void setSampleRate(double sr) override {
         sampleRate_ = sr > 0 ? sr : 44100.0;

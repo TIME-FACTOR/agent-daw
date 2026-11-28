@@ -22,8 +22,8 @@ internal static class HostedPluginTests
         int n = NotaEngine.ScanPlugins(scanWorker, vst3Dir, true);
         int idx = -1;
         for (int i = 0; i < n; i++)
-            if (NotaEngine.PluginDescription(i)?.StartsWith("Nota Pentad", StringComparison.Ordinal) == true) idx = i;
-        yield return (idx >= 0, $"the Nota Pentad VST3 is in the catalog ({n} plug-ins)");
+            if (NotaEngine.PluginDescription(i)?.StartsWith("Pentad", StringComparison.Ordinal) == true) idx = i;
+        yield return (idx >= 0, $"the Agent DAW Pentad VST3 is in the catalog ({n} plug-ins)");
         if (idx < 0) yield break;
 
         foreach (var r in Copies(idx)) yield return r;

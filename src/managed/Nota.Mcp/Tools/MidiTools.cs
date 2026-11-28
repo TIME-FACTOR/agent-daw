@@ -82,7 +82,7 @@ public sealed class MidiTools(IAudioEngine engine, IEngineDispatch dispatch, IAr
             _ => int.TryParse(k, out var n) ? n : -1,
         };
         if (MidiController.IsReserved(id))
-            throw new ArgumentException($"'{ctl}' is not a controller Nota records (0..127 except 6, 38, 96-101, 120-127; pitch_wheel; channel_pressure).");
+            throw new ArgumentException($"'{ctl}' is not a controller Agent DAW records (0..127 except 6, 38, 96-101, 120-127; pitch_wheel; channel_pressure).");
         return id;
     }
 

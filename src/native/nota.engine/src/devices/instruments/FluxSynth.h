@@ -72,7 +72,7 @@ class FluxSynth final : public Instrument {
     FluxSynth();
 
     int32_t kind() const override { return 11; }
-    const char* displayName() const override { return "Nota Flux"; }
+    const char* displayName() const override { return "Flux"; }
 
     void setSampleRate(double sr) override;
 

@@ -164,7 +164,7 @@ public sealed class ClipAi(IAudioEngine engine, IModelStore models) : IClipAi
                 shape.Name = $"{src.Name} {StemSeparator.Stems[s]}";
                 shape.Active = true;
                 if (AudioClipState.Restore(engine, id, shape, files.Paths[s]) < 0)
-                    throw new InvalidOperationException("Nota couldn't load the separated stems.");
+                    throw new InvalidOperationException("Agent DAW couldn't load the separated stems.");
             }
             int group = engine.CreateGroup(ids);
             if (group > 0) engine.SetTrackName(group, $"{src.Name} Stems");

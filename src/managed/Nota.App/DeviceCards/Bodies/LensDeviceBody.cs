@@ -423,7 +423,7 @@ internal sealed class LensDeviceBody : IDeviceBody
             {
                 Title = Loc.T("device.lens.export_the_lens_capture_to"),
                 DefaultExtension = "wav",
-                SuggestedFileName = "Nota Lens capture.wav",
+                SuggestedFileName = "Lens capture.wav",
                 FileTypeChoices = new[] { new FilePickerFileType("WAV audio") { Patterns = new[] { "*.wav" } } },
             });
             string? path = file?.TryGetLocalPath();

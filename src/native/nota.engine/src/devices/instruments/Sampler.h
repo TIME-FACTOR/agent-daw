@@ -90,7 +90,7 @@ class Sampler final : public Instrument {
     int32_t scopeRead(float* out, int32_t maxN) const override;
 
     int32_t kind() const override { return 1; }
-    const char* displayName() const override { return "Nota Sampler"; }
+    const char* displayName() const override { return "Sampler"; }
 
     // --- sample (persist / Drum Rack; not a plugin-param) ------------------
     std::shared_ptr<SampleBuffer> sample() const { return sample_; }

@@ -47,7 +47,7 @@ public sealed class SampleStore : ISampleStore
         Directory.CreateDirectory(root);
         var env = Environment.GetEnvironmentVariable("NOTA_SAMPLE_REGISTRY");
         _registry = new RegistryClient(indexSource ?? (string.IsNullOrEmpty(env) ? DefaultIndexUrl : env),
-                                       Path.Combine(root, "registry-index.json"), "sample registry", "Nota-SampleStore", handler);
+                                       Path.Combine(root, "registry-index.json"), "sample registry", "AgentDAW-SampleStore", handler);
         _installed = LoadInstalled();
     }
 

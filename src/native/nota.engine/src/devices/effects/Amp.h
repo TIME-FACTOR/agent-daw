@@ -116,7 +116,7 @@ class Amp : public Device {
     // layout as fits in maxSamples. Lock-free; torn reads are fine.
     int32_t scopeRead(float* out, int32_t maxSamples) const override;
 
-    const char* displayName() const override { return "Nota Valve"; }
+    const char* displayName() const override { return "Valve"; }
     int32_t builtinKind() const override { return 6; }
 
     int32_t paramCount() const override { return kNumParams; }

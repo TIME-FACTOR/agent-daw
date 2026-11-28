@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# dmgbuild settings for the Nota installer window (used by scripts/package-dmg.sh).
+# dmgbuild settings for the Agent DAW installer window (used by scripts/package-dmg.sh).
 # Values come in via `dmgbuild -D key=value`:
-#   app        path to the built Nota.app
+#   app        path to the built Agent DAW.app
 #   background HiDPI .tiff built from assets/macos/dmg-background{,@2x}.png
 #   icon       volume icon (.icns)
 #

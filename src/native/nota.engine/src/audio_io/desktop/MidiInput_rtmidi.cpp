@@ -53,15 +53,15 @@ bool MidiInput::open(MessageCallback cb, const std::vector<std::string>& disable
     impl_->cb = std::move(cb);
     uids_.clear();
     try {
-        RtMidiIn scanner(RtMidi::UNSPECIFIED, "Nota-scan");
+        RtMidiIn scanner(RtMidi::UNSPECIFIED, "Agent DAW scan");
         const unsigned int n = scanner.getPortCount();
         for (unsigned int i = 0; i < n; ++i) {
             const std::string uid = scanner.getPortName(i); // UID == port name
             if (!uid.empty() && std::find(disabledUids.begin(), disabledUids.end(), uid) != disabledUids.end())
                 continue; // user switched this source off (empty list = connect all)
 
-            auto port = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, "Nota In");
-            port->openPort(i, "Nota In");
+            auto port = std::make_unique<RtMidiIn>(RtMidi::UNSPECIFIED, "Agent DAW In");
+            port->openPort(i, "Agent DAW In");
             port->ignoreTypes(true, true, true); // drop sysex/timing/sensing
             auto tag = std::make_unique<PortTag>();
             tag->cb = &impl_->cb;

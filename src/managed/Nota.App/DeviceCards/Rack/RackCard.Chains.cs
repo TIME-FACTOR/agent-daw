@@ -509,11 +509,11 @@ internal sealed partial class RackCardView
     {
         var f = new MenuFlyout();
         void Add(string h, int k) { var mi = new MenuItem { Header = h }; mi.Click += (_, _) => { _ra.SetChainInstrument(c, k); DeferRebuild(); }; f.Items.Add(mi); }
-        Add("Nota Volt", 6); Add("Nota Physical", 2); Add("Nota Aurora", 5); Add("Nota Pendulum", 8); Add("Nota Operator", 9); Add("Nota Grain", 10);
-        Add("Nota Flux", 11); Add("Nota Monolith", 13); Add("Nota Pentad", 14); Add("Nota Consort", 15); Add("Nota Keys", 16); Add("Nota Twin", 18);
-        Add("Nota Mosaic", 17);
+        Add("Volt", 6); Add("Physical", 2); Add("Aurora", 5); Add("Pendulum", 8); Add("Operator", 9); Add("Grain", 10);
+        Add("Flux", 11); Add("Monolith", 13); Add("Pentad", 14); Add("Consort", 15); Add("Keys", 16); Add("Twin", 18);
+        Add("Mosaic", 17);
         // A Drum Rack in a chain: racks nest one level (specs/041).
-        f.Items.Add(new Separator()); Add("Nota Drum Rack", 4);
+        f.Items.Add(new Separator()); Add("Drum Rack", 4);
         f.ShowAt(anchor, showAtPointer: true);
     }
 
@@ -558,7 +558,7 @@ internal sealed partial class RackCardView
     }
 
     private static readonly (string Name, int Kind)[] RcMidiKinds =
-        [("Nota Arp", 0), ("Nota Chord", 1), ("Nota Scale", 2), ("Nota Length", 3), ("Nota Velocity", 4), ("Nota Random", 5)];
+        [("Arp", 0), ("Chord", 1), ("Scale", 2), ("Length", 3), ("Velocity", 4), ("Random", 5)];
 
     private void RcAddMidiMenu(Control anchor, int c)
     {

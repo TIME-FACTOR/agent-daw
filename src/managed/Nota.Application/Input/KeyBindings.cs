@@ -242,11 +242,11 @@ public sealed class KeyBindings
         // Drop what can't be used: unknown ids and keys that don't parse (FR-021).
         if (!_warned) foreach (var (id, o) in _settings.KeyBindings.ToList())
         {
-            if (o is null) { _warn?.Invoke($"Nota shortcuts: ignoring an empty entry for '{id}'"); continue; }
-            if (!_byId.ContainsKey(id)) { _warn?.Invoke($"Nota shortcuts: ignoring unknown action '{id}'"); continue; }
+            if (o is null) { _warn?.Invoke($"Agent DAW shortcuts: ignoring an empty entry for '{id}'"); continue; }
+            if (!_byId.ContainsKey(id)) { _warn?.Invoke($"Agent DAW shortcuts: ignoring unknown action '{id}'"); continue; }
             foreach (var t in new[] { o.Primary, o.Alternative })
                 if (!string.IsNullOrEmpty(t) && !TryParse(t, out _))
-                    _warn?.Invoke($"Nota shortcuts: ignoring unreadable key '{t}' for '{id}'");
+                    _warn?.Invoke($"Agent DAW shortcuts: ignoring unreadable key '{t}' for '{id}'");
         }
         _warned = true;
         foreach (var a in _actions)

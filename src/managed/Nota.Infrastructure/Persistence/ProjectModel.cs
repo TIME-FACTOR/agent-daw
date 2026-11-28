@@ -22,7 +22,7 @@ public sealed class ProjectDocument
 {
     /// <summary>Bumped on breaking format changes; older builds refuse newer files.</summary>
     public int FormatVersion { get; set; } = ProjectService.CurrentFormatVersion;
-    public string App { get; set; } = "Nota";
+    public string App { get; set; } = "Agent DAW";
     public TransportDto Transport { get; set; } = new();
     public int SceneCount { get; set; } = 8;
     /// <summary>Session view settings + scene rows (names, colours, tempo, follow). Null in

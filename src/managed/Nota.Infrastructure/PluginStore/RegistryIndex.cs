@@ -35,7 +35,7 @@ public static class RegistryIndex
         var root = doc.RootElement;
         int schema = root.TryGetProperty("schema", out var s) && s.TryGetInt32(out var n) ? n : 0;
         if (schema is < 1 or > SupportedSchema)
-            throw new PluginStoreException("The plugin registry needs a newer version of Nota.");
+            throw new PluginStoreException("The plugin registry needs a newer version of Agent DAW.");
 
         var list = new List<StorePlugin>();
         foreach (var p in root.GetProperty("plugins").EnumerateArray())

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- XY: a full field whose axes drive two parameters — Nota Flux's vector, else Cutoff ×
+<!-- XY: a full field whose axes drive two parameters — Flux's vector, else Cutoff ×
      Resonance of the track's first Auto Filter, or whatever MIDI Learn mapped them to. On
      release the point stays (Hold) or glides back (Return). Tilt hands the point to the phone's
-     gyroscope. With Record on, moves write latch automation in Nota. -->
+     gyroscope. With Record on, moves write latch automation in Agent DAW. -->
 <script lang="ts">
   import { app } from '../lib/app.svelte';
   import { tiltSupport, requestTilt, followTilt, type Form } from '../lib/device.svelte';
@@ -26,7 +26,7 @@
   const live = $derived(dragging || tilt);
   const tc = $derived(app.track?.color ?? 'var(--viz-ink)');
 
-  // Follow Nota's values while the finger is off (automation, the mouse, another phone).
+  // Follow Agent DAW’s values while the finger is off (automation, the mouse, another phone).
   $effect(() => {
     const s = app.xy;
     if (!s || dragging || tilt || gliding) return;
@@ -48,7 +48,7 @@
   }
 
   function down(e: PointerEvent) {
-    if (tilt || !app.canControl) { if (!app.canControl) app.showToast('Nota lets this phone play notes only.'); return; }
+    if (tilt || !app.canControl) { if (!app.canControl) app.showToast('Agent DAW lets this phone play notes only.'); return; }
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     gliding = false;
@@ -91,7 +91,7 @@
   }
 
   async function toggleTilt() {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     if (tilt) { tilt = false; stopTilt?.(); stopTilt = null; send(2, 'tilt'); return; }
     if (!(await requestTilt())) {
       app.showToast('Motion access was refused. Allow it in Settings → Safari → Motion & Orientation Access, then reload.');
@@ -111,7 +111,7 @@
   const sub = (a: 'x' | 'y') => {
     const s = app.xy?.[a];
     if (!s) return '';
-    if ((tilt && s.tilt) || s.map) return 'Mapped in Nota';
+    if ((tilt && s.tilt) || s.map) return 'Mapped in Agent DAW';
     return s.d ?? 'Not assigned';
   };
   const value = (a: 'x' | 'y') => {
@@ -122,7 +122,7 @@
   };
   const note = $derived(
     tilt ? 'Tilt the phone to move the point. Tap Tilt again to use your finger.'
-    : !app.xy?.ok && !app.xy?.x.map && !app.xy?.y.map ? 'This track has no Auto Filter or Nota Flux. Add one in Nota, or map the axes with MIDI Learn.'
+    : !app.xy?.ok && !app.xy?.x.map && !app.xy?.y.map ? 'This track has no Auto Filter or Flux. Add one in Agent DAW, or map the axes with MIDI Learn.'
     : app.prefs.xyHold ? 'The point stays where you lift your finger.' : 'On release the point glides back to where it started.');
 </script>
 
@@ -161,7 +161,7 @@
     </div>
     <span class="note">{note}</span>
     {#if support === 'insecure'}
-      <span class="note dim">Tilt needs a secure (HTTPS) page, which a local Nota can’t offer yet.</span>
+      <span class="note dim">Tilt needs a secure (HTTPS) page, which a local Agent DAW can’t offer yet.</span>
     {/if}
     {#if app.xy?.auto}
       <div class="auto"><span class="rd"></span>Writing automation · latch</div>

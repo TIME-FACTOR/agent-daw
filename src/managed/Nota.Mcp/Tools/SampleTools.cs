@@ -60,7 +60,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
         double SampleRate, string DetectedRoot, double SoundStartSec, double SoundEndSec, SamplerValues Values, SamplerLive Live);
 
     [McpServerTool(Name = "read_sampler"), Description(
-        "Read a Nota Sampler track (built-in instrument kind 1 — one sample pitched by the key relative to a root note). Returns a "
+        "Read a Sampler track (built-in instrument kind 1 — one sample pitched by the key relative to a root note). Returns a "
         + "one-line summary, a guide to what each 0..1 parameter value means (ids for set_instrument_param_by_id, or use set_sampler), "
         + "the sample (file name, length, channels, rate), the root a note in the file name suggests (DetectedRoot, \"—\" none), where "
         + "the sound starts and fades out (SoundStart/End, what trimSilence would set), every setting in real units (seconds, dB, "
@@ -101,7 +101,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
     });
 
     [McpServerTool(Name = "set_sampler"), Description(
-        "Shape a Nota Sampler track (kind 1) in real units; every argument is optional and only the given ones change. "
+        "Shape a Sampler track (kind 1) in real units; every argument is optional and only the given ones change. "
         + "Sample: startSec / endSec (the played window), loop Off | Fwd | Ping | Rev, loopStartSec / loopEndSec, crossfadeMs 0..200 "
         + "(forward loops), gainDb ±24, reverse. Tools: trimSilence (Start/End to where the sound begins and fades, -48 dB), snapToZero "
         + "(Start/End/loop to the nearest zero crossings), detectRoot (root from a note in the file name). "
@@ -120,7 +120,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
         bool? envToCutoff = null, double? envOctaves = null,
         string? voices = null, double? glideMs = null, double? volumeDb = null, double? panPercent = null, double? outputPercent = null) => Mutate(() =>
     {
-        if (E.TrackInstrumentKind(trackId) != SamplerModel.Kind) return $"error: track {trackId} is not a Nota Sampler";
+        if (E.TrackInstrumentKind(trackId) != SamplerModel.Kind) return $"error: track {trackId} is not a Sampler";
         int pc = E.PluginParamCount(trackId, -1);
         var ids = new Dictionary<string, int>();
         for (int i = 0; i < pc; i++) ids[E.PluginParamId(trackId, -1, i)] = i;

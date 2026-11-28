@@ -369,7 +369,7 @@ class Pentad final : public Instrument {
     Pentad();
 
     int32_t kind() const override { return 14; }
-    const char* displayName() const override { return "Nota Pentad"; }
+    const char* displayName() const override { return "Pentad"; }
 
     // Deferred to the audio thread (render) so a device-rate change can't race a render.
     // The mod wheel (CC1) moves the Mod Wheel control, as a learned knob would (specs/020).

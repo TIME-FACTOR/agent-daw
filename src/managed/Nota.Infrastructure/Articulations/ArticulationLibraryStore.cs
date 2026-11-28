@@ -26,7 +26,7 @@ public sealed class ArticulationLibraryStore : IArticulationLibrary
         var maps = new List<ArticulationMap>();
         var bad = new List<string>();
         if (Directory.Exists(_dir))
-            foreach (var f in Directory.EnumerateFiles(_dir, "*" + ArticulationMapFile.Extension))
+            foreach (var f in Directory.EnumerateFiles(_dir, "*" + ArticulationMapFile.LegacyExtension))
             {
                 var r = ArticulationMapFile.ReadFile(f);
                 if (r.Map is { } m) maps.Add(m); else bad.Add(f);
@@ -61,6 +61,6 @@ public sealed class ArticulationLibraryStore : IArticulationLibrary
     // Ids are 32 hex digits from Guid "N"; anything else (a path, "..", a hostile id from a file) is refused.
     private string? PathOf(string? mapId) =>
         mapId is { Length: > 0 and <= 64 } && mapId.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')
-            ? Path.Combine(_dir, mapId + ArticulationMapFile.Extension)
+            ? Path.Combine(_dir, mapId + ArticulationMapFile.LegacyExtension)
             : null;
 }

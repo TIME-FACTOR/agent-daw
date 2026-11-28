@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- States that cover the screen: Nota can't be reached, the phone needs a new code, the phone
+<!-- States that cover the screen: Agent DAW can't be reached, the phone needs a new code, the phone
      left, the count-in before a take — and the toast. -->
 <script lang="ts">
   import { app } from '../lib/app.svelte';
@@ -17,26 +17,26 @@
   });
 
   const why = $derived(
-    app.deny === 'code' ? 'That code didn’t match. Codes change every two minutes — check the one Nota shows now.'
-    : app.deny === 'locked' ? 'Too many wrong codes. Wait half a minute, then try the code Nota shows.'
-    : app.deny === 'version' ? 'This page is older than Nota. Reload it.'
-    : app.deny === 'new' ? 'In Nota, click Remote in the top bar and scan the QR code with the camera, or type its four digits here.'
-    : 'This phone was removed from trusted devices, or the code has expired. In Nota, click Remote to show a fresh QR, or type its four digits here.');
+    app.deny === 'code' ? 'That code didn’t match. Codes change every two minutes — check the one Agent DAW shows now.'
+    : app.deny === 'locked' ? 'Too many wrong codes. Wait half a minute, then try the code Agent DAW shows.'
+    : app.deny === 'version' ? 'This page is older than Agent DAW. Reload it.'
+    : app.deny === 'new' ? 'In Agent DAW, click Remote in the top bar and scan the QR code with the camera, or type its four digits here.'
+    : 'This phone was removed from trusted devices, or the code has expired. In Agent DAW, click Remote to show a fresh QR, or type its four digits here.');
 </script>
 
 {#if app.link === 'down'}
   <div class="cover" role="alert">
-    <h1>Nota isn’t responding</h1>
+    <h1>Agent DAW isn’t responding</h1>
     <ol>
-      <li><span class="n">1</span>Nota is open on {app.host}</li>
-      <li><span class="n">2</span>Remote is on: the Remote button in Nota’s top bar is lit</li>
+      <li><span class="n">1</span>Agent DAW is open on {app.host}</li>
+      <li><span class="n">2</span>Remote is on: the Remote button in Agent DAW’s top bar is lit</li>
       <li><span class="n">3</span>The phone is on the same Wi-Fi. Guest networks often keep devices apart; share the phone’s hotspot with the computer instead.</li>
     </ol>
     <div class="retry"><span class="dot blink"></span>Retrying every few seconds</div>
   </div>
 {:else if app.link === 'expired'}
   <div class="cover" role="alert">
-    <h1>{app.deny === 'new' ? 'Pair with Nota' : 'Scan a new code in Nota'}</h1>
+    <h1>{app.deny === 'new' ? 'Pair with Agent DAW' : 'Scan a new code in Agent DAW'}</h1>
     <p>{why}</p>
     <label class="code" aria-label="Four-digit code">
       <input bind:this={input} bind:value={digits} inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code"
@@ -51,7 +51,7 @@
 {:else if app.link === 'left'}
   <div class="cover" role="alert">
     <h1>Disconnected</h1>
-    <p>This phone has left Nota. It is still trusted, so connecting again needs no code.</p>
+    <p>This phone has left Agent DAW. It is still trusted, so connecting again needs no code.</p>
     <button class="btn primary big" onclick={() => app.rejoin()}>Connect again</button>
   </div>
 {/if}

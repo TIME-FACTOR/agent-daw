@@ -378,13 +378,13 @@ internal static class RemoteTests
             && tm.GetProperty("th").EnumerateObject().All(p => p.Value.GetProperty("c").EnumerateObject().Count() == 3
                 && p.Value.GetProperty("c").TryGetProperty("BgApp", out _));
         yield return (ThemeOk(theme, "test-dark") && theme!.Value.GetProperty("th").GetProperty("test-dark").GetProperty("c").GetProperty("ShadowBevel").GetString() == "#FFFFFF12",
-            "the phone is told the theme Nota wears and both picks, each with its colours");
+            "the phone is told the theme Agent DAW wears and both picks, each with its colours");
         yield return (proj is { } pd && pd.GetProperty("dark").GetBoolean(), "the project still says dark for an older page");
         yield return (Wait("theme", 200) is null, "an unchanged theme is not sent again");
         host.Appearance = FakeHost.LightOn;
         var theme2 = Wait("theme");
         yield return (ThemeOk(theme2, "test-light") && theme2!.Value.GetProperty("th").GetProperty("test-light").GetProperty("dark").GetBoolean() == false,
-            "a theme change in Nota reaches the phone");
+            "a theme change in Agent DAW reaches the phone");
         yield return (Wait("theme", 200) is null, "and is sent once");
         yield return (Wait("proj", 1000, m => !m.GetProperty("dark").GetBoolean()) is not null, "the project's dark flag follows the theme");
         // A skin's typeface and corners travel with its colours (specs/090 contracts/theme-message.md).
@@ -399,7 +399,7 @@ internal static class RemoteTests
             "a theme on the design scale carries neither a typeface nor radii");
         host.Appearance = FakeHost.DarkOn;
         yield return (Wait("theme") is not null, "leaving the skin re-sends the theme");
-        yield return (hub.Devices.Count == 1 && hub.Devices[0].Name == "Anna's iPhone", "Nota lists the phone");
+        yield return (hub.Devices.Count == 1 && hub.Devices[0].Name == "Anna's iPhone", "Agent DAW lists the phone");
 
         // Clip previews on Scenes (#557; specs/090 contracts/clips-message.md): sent to a phone
         // on Scenes only, the whole grid once, then only what changed; notes capped.
@@ -572,10 +572,10 @@ internal static class RemoteTests
         e.TryGetTrackInfo(0, out var tu);
         yield return (tu.Volume == remoteVol0, $"undo takes back the phone's fader move ({tu.Volume}, want {remoteVol0})");
         e.Redo();
-        yield return (host.Refreshes > 0, "Nota redraws after a phone edit");
+        yield return (host.Refreshes > 0, "Agent DAW redraws after a phone edit");
         Send(new { t = "play" });
         WaitFor(() => host.Plays == 1);
-        yield return (host.Plays == 1, "transport goes through Nota's transport");
+        yield return (host.Plays == 1, "transport goes through Agent DAW's transport");
 
 
         access = RemoteAccess.PlayNotes;
@@ -585,7 +585,7 @@ internal static class RemoteTests
 
         // Forgetting in Nota drops the phone and its token.
         hub.Forget(hub.Devices[0].DeviceId);
-        yield return (Wait("denied")?.GetProperty("why").GetString() == "forgotten", "forgetting the phone in Nota tells it to pair again");
+        yield return (Wait("denied")?.GetProperty("why").GetString() == "forgotten", "forgetting the phone in Agent DAW tells it to pair again");
         yield return (pairing.Authenticate(token) is null, "the forgotten token no longer works");
 
         cts.Cancel();

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- The strip under the header: the link is being rebuilt, or Nota's MIDI Learn is listening. -->
+<!-- The strip under the header: the link is being rebuilt, or Agent DAW’s MIDI Learn is listening. -->
 <script lang="ts">
   import { app } from '../lib/app.svelte';
 
@@ -7,13 +7,13 @@
     if (app.link === 'lost')
       return { kind: 'quiet', title: `Reconnecting to ${app.host}…`, sub: 'Touches are not sent until the link is back' };
     if (app.learn.on && app.live) {
-      if (app.learned) return { kind: 'learn', title: `Mapped ${app.learned}`, sub: 'Click another control in Nota to keep mapping' };
+      if (app.learned) return { kind: 'learn', title: `Mapped ${app.learned}`, sub: 'Click another control in Agent DAW to keep mapping' };
       return {
         kind: 'learn',
-        title: app.learn.pend ? `Nota is listening: ${app.learn.pend}` : 'MIDI Learn is on in Nota',
+        title: app.learn.pend ? `Agent DAW is listening: ${app.learn.pend}` : 'MIDI Learn is on in Agent DAW',
         sub: app.learn.pend
           ? 'Move a macro, an XY axis or tilt the phone. Pads, keys and the mixer can’t be mapped.'
-          : 'Click a control in Nota, then move a macro, an XY axis or tilt the phone.',
+          : 'Click a control in Agent DAW, then move a macro, an XY axis or tilt the phone.',
       };
     }
     return null;

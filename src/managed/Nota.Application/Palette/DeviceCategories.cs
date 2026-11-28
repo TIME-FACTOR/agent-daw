@@ -20,31 +20,31 @@ public static class DeviceCategories
 
     private static readonly Category[] Instruments =
     {
-        new("Synths", ["Nota Volt", "Nota Monolith", "Nota Pentad", "Nota Consort", "Nota Twin",
-                       "Nota Operator", "Nota Aurora", "Nota Flux", "Nota Pendulum"]),
-        new("Keys & physical", ["Nota Keys", "Nota Physical"]),
-        new("Drums", ["Nota Rhythm", "Nota Drum Rack"]),
-        new("Samplers", ["Nota Sampler", "Nota Mosaic", "Nota Grain"]),
-        new("Racks", ["Nota Instrument Rack"]),
+        new("Synths", ["Volt", "Monolith", "Pentad", "Consort", "Twin",
+                       "Operator", "Aurora", "Flux", "Pendulum"]),
+        new("Keys & physical", ["Keys", "Physical"]),
+        new("Drums", ["Rhythm", "Drum Rack"]),
+        new("Samplers", ["Sampler", "Mosaic", "Grain"]),
+        new("Racks", ["Instrument Rack"]),
     };
 
     private static readonly Category[] AudioEffects =
     {
-        new("EQ & filter", ["Nota EQ-3", "Nota EQ-8", "Nota Dynamic EQ-8", "Nota Auto Filter"]),
-        new("Dynamics", ["Nota Compressor", "Nota Prism", "Nota Ceiling", "Nota Shutter"]),
-        new("Reverb & delay", ["Nota Reverb", "Nota Chamber", "Nota Delay"]),
-        new("Modulation", ["Nota Chorus", "Nota Flanger", "Nota Phaser", "Nota Orbit", "Nota Vocoder"]),
-        new("Distortion", ["Nota Valve", "Nota Vintage", "Nota Forge", "Nota Crush"]),
-        new("Pitch & time", ["Nota Auto Shift", "Nota Beat Repeat", "Nota Strata"]),
-        new("Utility", ["Nota Utility", "Nota Level", "Nota Lens"]),
-        new("Racks", ["Nota Audio Effect Rack"]),
+        new("EQ & filter", ["EQ-3", "EQ-8", "Dynamic EQ-8", "Auto Filter"]),
+        new("Dynamics", ["Compressor", "Prism", "Ceiling", "Shutter"]),
+        new("Reverb & delay", ["Reverb", "Chamber", "Delay"]),
+        new("Modulation", ["Chorus", "Flanger", "Phaser", "Orbit", "Vocoder"]),
+        new("Distortion", ["Valve", "Vintage", "Forge", "Crush"]),
+        new("Pitch & time", ["Auto Shift", "Beat Repeat", "Strata"]),
+        new("Utility", ["Utility", "Level", "Lens"]),
+        new("Racks", ["Audio Effect Rack"]),
     };
 
     private static readonly Category[] MidiEffects =
     {
-        new("Generate", ["Nota Arp", "Nota Chord", "Nota Random"]),
-        new("Shape", ["Nota Scale", "Nota Length", "Nota Velocity"]),
-        new("Racks", ["Nota MIDI Effect Rack"]),
+        new("Generate", ["Arp", "Chord", "Random"]),
+        new("Shape", ["Scale", "Length", "Velocity"]),
+        new("Racks", ["MIDI Effect Rack"]),
     };
 
     /// <summary>The categories of one tab, in display order, with their built-in members.</summary>

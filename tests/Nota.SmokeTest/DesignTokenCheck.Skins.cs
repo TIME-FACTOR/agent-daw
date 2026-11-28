@@ -31,8 +31,11 @@ internal static partial class DesignTokenCheck
             var id = Path.GetFileNameWithoutExtension(file);
             var json = File.ReadAllText(file);
             var v = ThemeFile.Validate(json, catalogue, AlphaTokens);
-            yield return (v.IsValid && v.Theme!.Id == id && v.Theme.FormatVersion == 1 && v.Theme.Geometry.IsDefault,
-                v.IsValid ? $"skins: built-in {id} validates (format 1, default geometry)" : $"skins: built-in {id} — {ThemeFolder.Describe(v.Problems)}");
+            // Agent DAW: the original themes keep the shared geometry; Agent One's skins and looks
+            // carry their own typeface and corners (format 2/3), as they do in Agent One.
+            bool original = id.StartsWith("studio-") || id.StartsWith("ember-");
+            yield return (v.IsValid && v.Theme!.Id == id && (original ? v.Theme.FormatVersion == 1 && v.Theme.Geometry.IsDefault : v.Theme.Geometry.FontFamily is not null),
+                v.IsValid ? $"skins: built-in {id} validates ({(original ? "format 1, default geometry" : $"format {v.Theme.FormatVersion}, {v.Theme.Geometry.FontFamily}")})" : $"skins: built-in {id} — {ThemeFolder.Describe(v.Problems)}");
             if (!v.IsValid) continue;
             var (data, _) = LoadTheme(json, catalogue.ToHashSet());
             int expected = Pairings(data!.Colors).Count(p => p.Value < p.Min - 1e-9);

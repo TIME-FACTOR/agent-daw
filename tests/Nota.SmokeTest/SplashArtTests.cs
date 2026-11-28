@@ -168,7 +168,7 @@ internal static class SplashArtTests
         }
 
         var page = new StringBuilder();
-        page.Append("<!doctype html><meta charset=\"utf-8\"><title>Nota splash art — ").Append(themeId).Append("</title>")
+        page.Append("<!doctype html><meta charset=\"utf-8\"><title>Agent DAW splash art — ").Append(themeId).Append("</title>")
             .Append("<style>body{margin:0;padding:24px;background:#111214;font:12px ui-monospace,Menlo,monospace;color:#92969D}")
             .Append(".g{display:grid;grid-template-columns:repeat(4,420px);gap:18px}svg{display:block}</style><div class=\"g\">");
         int uid = 0;

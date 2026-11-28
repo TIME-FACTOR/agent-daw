@@ -18,6 +18,16 @@ public interface IEngineDispatch
 public interface IArrangementRefresh
 {
     void Refresh();
+
+    /// <summary>Zoom the Arrangement so the whole song fits the window (Agent DAW).</summary>
+    void FitSong() { }
+
+    /// <summary>Select a track as a header click does; the device panel follows (Agent DAW).</summary>
+    void SelectTrack(int trackId) { }
+
+    /// <summary>Save the open project as a new .agentdaw bundle at a full path; null when refused
+    /// (relative path, or something already there). Agent DAW.</summary>
+    Task<string?> SaveProjectAs(string path) => Task.FromResult<string?>(null);
 }
 
 /// <summary>One learned MIDI mapping, flattened for the MCP tools.</summary>

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Mixer: a channel per track, scrolling sideways, the master pinned right. Groups are folded
      until tapped, as in the arrangement. A fader moves relative to the finger (no jump to the
-     touch), a double tap resets it to 0 dB; values follow Nota live, and a fader another phone
+     touch), a double tap resets it to 0 dB; values follow Agent DAW live, and a fader another phone
      is holding carries their name. Mute and Solo read as letters, not colour alone. Meters run
      green, then amber from −6 dB and red from 0 dB. Values are grey at rest; a fader or pan
      under a finger borrows the soft tint and an orange line, as the desktop's shell slider, on the hub's −60…+6 dBFS scale. -->
@@ -32,13 +32,13 @@
   });
   const childCount = (id: number) => tracks.filter((t) => t.grp === id).length;
 
-  // Local values while a finger holds a control, so Nota's echo doesn't fight the finger.
+  // Local values while a finger holds a control, so Agent DAW’s echo doesn't fight the finger.
   let local = $state<Record<string, number>>({});
   let drag = $state<{ key: string; id: number; kind: "vol" | "pan" | "mvol"; start: number; y: number; x: number; size: number } | null>(null);
   const lastTap = new Map<string, number>();
 
   function begin(e: PointerEvent, key: string, id: number, kind: 'vol' | 'pan' | 'mvol', value: number) {
-    if (!app.canControl) { app.showToast('Nota lets this phone play notes only.'); return; }
+    if (!app.canControl) { app.showToast('Agent DAW lets this phone play notes only.'); return; }
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const now = performance.now();
@@ -76,7 +76,7 @@
   }
 
   function toggle(kind: 'mute' | 'solo' | 'arm', t: Track, on: boolean) {
-    if (!app.canControl) return app.showToast('Nota lets this phone play notes only.');
+    if (!app.canControl) return app.showToast('Agent DAW lets this phone play notes only.');
     app.send({ t: kind, id: t.id, on });
   }
   function fold(t: Track) {
@@ -150,7 +150,7 @@
   /* Edge to edge: the strips dock against the header and tab bar like panels (main's padding undone). */
   .mixer.phoneLand { margin: -8px -10px calc(-1 * max(10px, env(safe-area-inset-bottom))) -10px; }
   .mixer.tablet { margin: -18px -18px calc(-1 * max(18px, env(safe-area-inset-bottom))); }
-  /* Docked strips meeting on seams, as in Nota's Mixer — square. */
+  /* Docked strips meeting on seams, as in Agent DAW’s Mixer — square. */
   .strips { flex: 1; min-width: 0; display: flex; gap: 1px; background: var(--seam); overflow-x: auto; overflow-y: hidden; touch-action: pan-x; overscroll-behavior: contain; }
   .strip { flex: 0 0 88px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 6px; background: var(--panel); }
   .phoneLand .strip { flex-basis: 84px; }

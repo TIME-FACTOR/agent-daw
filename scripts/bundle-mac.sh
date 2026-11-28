@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Assemble a macOS .app bundle for Nota with a proper Info.plist (so the OS treats
+# Assemble a macOS .app bundle for Agent DAW with a proper Info.plist (so the OS treats
 # it as a real app — needed for the microphone TCC permission prompt / M4-3).
 #
 # Usage: scripts/bundle-mac.sh
-# Output: /Applications/Nota.app  (ad-hoc signed, self-contained arm64)
+# Output: /Applications/Agent DAW.app  (ad-hoc signed, self-contained arm64)
 #         Override the destination with NOTA_APP_DIR=/some/dir
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 RID="osx-arm64"
-APP_NAME="Nota"
-BUNDLE_ID="com.nota.daw"
+APP_NAME="Agent DAW"
+EXE_NAME="Nota.App"   # the .NET apphost keeps its assembly name
+BUNDLE_ID="com.agentone.daw"
 # App version: single source of truth is the repo-root VERSION file.
 # CFBundleVersion must monotonically increase per build;
 # derive it from the semver so QA can tell builds apart.
@@ -40,7 +41,7 @@ mkdir -p "${APP_DIR}"
 rm -rf "${APP}"
 mkdir -p "${CONTENTS}/MacOS" "${CONTENTS}/Resources"
 cp -R "${PUBDIR}/." "${CONTENTS}/MacOS/"
-chmod +x "${CONTENTS}/MacOS/${APP_NAME}.App" "${CONTENTS}/MacOS/nota-scanworker" 2>/dev/null || true
+chmod +x "${CONTENTS}/MacOS/${EXE_NAME}" "${CONTENTS}/MacOS/nota-scanworker" 2>/dev/null || true
 
 echo "==> Generating app icon (${APP_NAME}.icns)…"
 ICON_SRC="assets/icons/logo.png"
@@ -64,7 +65,7 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
   <key>CFBundleName</key>            <string>${APP_NAME}</string>
   <key>CFBundleDisplayName</key>     <string>${APP_NAME}</string>
   <key>CFBundleIdentifier</key>      <string>${BUNDLE_ID}</string>
-  <key>CFBundleExecutable</key>      <string>${APP_NAME}.App</string>
+  <key>CFBundleExecutable</key>      <string>${EXE_NAME}</string>
   <key>CFBundleIconFile</key>        <string>${APP_NAME}</string>
   <key>CFBundlePackageType</key>     <string>APPL</string>
   <key>CFBundleShortVersionString</key> <string>${VERSION}</string>
@@ -76,7 +77,7 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key>  <string>13.0</string>
   <key>NSHighResolutionCapable</key> <true/>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Nota records audio from your selected input device.</string>
+  <string>Agent DAW records audio from your selected input device.</string>
 </dict>
 </plist>
 PLIST

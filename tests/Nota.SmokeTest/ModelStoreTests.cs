@@ -20,7 +20,7 @@ internal static class ModelStoreTests
                       && ModelCatalog.RuntimeFor("win-x64") is { Asset.Archive: "zip", Asset.Entry: "onnxruntime.dll" }
                       && ModelCatalog.RuntimeFor("linux-aarch64") is { Asset.Entry: "libonnxruntime.so.1.23.2" }
                       && ModelCatalog.RuntimeFor("freebsd-x64") is null,
-            "every platform Nota ships on has a runtime; others have none");
+            "every platform Agent DAW ships on has a runtime; others have none");
         yield return (ModelCatalog.RuntimeFor(ModelCatalog.Rid()) is not null, $"…including this one ({ModelCatalog.Rid()})");
         yield return (ModelCatalog.Models.All(m => m.Asset.Sha256.Length == 64 && m.Asset.Size > 0 && m.Asset.Url.StartsWith("https://")),
             "every model is pinned to an https URL, size and sha256");

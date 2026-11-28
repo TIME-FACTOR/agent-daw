@@ -19,9 +19,9 @@
   // What the Theme choice wears now, and where it comes from (spec 014).
   const wearing = $derived.by(() => {
     const t = look.worn(app.prefs.theme);
-    if (!t) return app.live ? 'Nota’s colours' : 'Until Nota answers: Studio Dark';
-    if (app.prefs.theme === 'nota') return `${t.name} · as Nota wears it`;
-    return `${t.name} · Nota’s ${look.phoneDark ? 'dark' : 'light'}-mode theme`;
+    if (!t) return app.live ? 'Agent DAW’s colours' : 'Until Agent DAW answers: Agent One';
+    if (app.prefs.theme === 'nota') return `${t.name} · as Agent DAW wears it`;
+    return `${t.name} · Agent DAW’s ${look.phoneDark ? 'dark' : 'light'}-mode theme`;
   });
 </script>
 
@@ -46,7 +46,7 @@
     </div>
     <button class="toggle" onclick={() => app.setFollow(!app.proj?.follow)}>
       <span class="switch" class:on={app.proj?.follow}></span>
-      <span><span class="n2">Follow Nota’s selection</span><span class="d2">Off: this phone keeps its own track</span></span>
+      <span><span class="n2">Follow Agent DAW’s selection</span><span class="d2">Off: this phone keeps its own track</span></span>
     </button>
   </div>
 {:else if app.sheet === 'menu'}
@@ -60,7 +60,7 @@
     <div class="block">
       <span class="label">Theme</span>
       <div class="seg">
-        <button class:on={app.prefs.theme === 'nota'} onclick={() => (app.prefs.theme = 'nota')}>Follow Nota</button>
+        <button class:on={app.prefs.theme === 'nota'} onclick={() => (app.prefs.theme = 'nota')}>Follow Agent DAW</button>
         <button class:on={app.prefs.theme === 'phone'} onclick={() => (app.prefs.theme = 'phone')}>Follow phone</button>
       </div>
       <span class="d2">{wearing}</span>
@@ -78,7 +78,7 @@
     <div class="label head">Key on this phone</div>
     <div class="block">
       <button class="row slim" class:on={!app.prefs.key} onclick={() => { app.prefs.key = null; app.sheet = null; }}>
-        <span class="names"><span class="n">Project key</span><span class="d">{projectKey ? projectKey.name : 'Not set in Nota — C major'}</span></span>
+        <span class="names"><span class="n">Project key</span><span class="d">{projectKey ? projectKey.name : 'Not set in Agent DAW — C major'}</span></span>
       </button>
       <div class="seg">
         <button class:on={!(app.prefs.key?.minor ?? projectKey?.minor ?? false)} onclick={() => (app.prefs.key = { root: app.prefs.key?.root ?? projectKey?.root ?? 0, minor: false })}>Major</button>

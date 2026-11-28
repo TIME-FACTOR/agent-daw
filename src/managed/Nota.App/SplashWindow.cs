@@ -49,13 +49,7 @@ public sealed class SplashWindow : Window
         double barW = row ? 160 : t.W - 44;
 
         var words = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        words.Children.Add(new TextBlock
-        {
-            Text = Loc.T("common.nota"),
-            FontSize = 24,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = NotaPalette.TextPrimary,
-        });
+        words.Children.Add(BrandWordmark.Create(21, NotaPalette.TextPrimary));
         words.Children.Add(new TextBlock
         {
             Text = Loc.F("common.version", AppInfo.Version),
@@ -111,14 +105,9 @@ public sealed class SplashWindow : Window
         var logo = Logo(84);
         logo.HorizontalAlignment = HorizontalAlignment.Center;
         stack.Children.Add(logo);
-        stack.Children.Add(new TextBlock
-        {
-            Text = Loc.T("common.nota"),
-            FontSize = 29,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = NotaPalette.TextPrimary,
-            HorizontalAlignment = HorizontalAlignment.Center,
-        });
+        var name = BrandWordmark.Create(25, NotaPalette.TextPrimary);
+        name.HorizontalAlignment = HorizontalAlignment.Center;
+        stack.Children.Add(name);
         stack.Children.Add(new TextBlock
         {
             Text = Loc.F("common.version", AppInfo.Version),
@@ -142,17 +131,7 @@ public sealed class SplashWindow : Window
         };
     }
 
-    private static Image Logo(double size)
-    {
-        var logo = new Image { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left };
-        try
-        {
-            using var s = AssetLoader.Open(new Uri("avares://Nota.App/Assets/logo.png"));
-            logo.Source = new Bitmap(s);
-        }
-        catch { /* logo is decorative — the splash still reads without it */ }
-        return logo;
-    }
+    private static Control Logo(double size) => new BrandMark(size) { HorizontalAlignment = HorizontalAlignment.Left };
 
     private static ProgressBar Bar(double width, Thickness margin) => new()
     {

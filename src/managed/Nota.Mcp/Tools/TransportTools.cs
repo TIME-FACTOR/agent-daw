@@ -13,6 +13,7 @@ namespace Nota.Mcp.Tools;
 public sealed class TransportTools(IAudioEngine engine, IEngineDispatch dispatch, IArrangementRefresh refresh)
     : EngineTools(engine, dispatch, refresh)
 {
+    private readonly IArrangementRefresh _fit = refresh;
     public sealed record TransportState(bool Playing, double PositionBeats, double Bpm, bool LoopEnabled, double LoopStart, double LoopEnd,
                                         bool LoopRecordReplace);
 
@@ -22,6 +23,16 @@ public sealed class TransportTools(IAudioEngine engine, IEngineDispatch dispatch
 
     [McpServerTool(Name = "play"), Description("Start playback from the current playhead position.")]
     public Task Play() => Mutate(() => E.Play());
+
+    [McpServerTool(Name = "fit_arrangement"), Description("Zoom the Arrangement so the whole song fits the window, as a double-click on the overview strip does. Changes only the view, never the project.")]
+    public Task FitArrangement() => Read(() => { _fit.FitSong(); return true; });
+
+    [McpServerTool(Name = "select_track"), Description("Select a track as a click on its header does: the device panel and the other views follow. Changes only the view, never the project.")]
+    public Task SelectTrack([Description("Track id")] int trackId) => Read(() => { _fit.SelectTrack(trackId); return true; });
+
+    [McpServerTool(Name = "save_project_as"), Description("Save the open project as a new .agentdaw project at a full path the user named (the extension is added when missing). Never overwrites: a path that already exists is refused. Returns the saved path, or an error.")]
+    public async Task<string> SaveProjectAs([Description("Full path of the new project, e.g. /Users/me/Music/Song.agentdaw")] string path)
+        => await await Read(() => _fit.SaveProjectAs(path)) ?? throw new InvalidOperationException("Not saved: give a full path where nothing exists yet.");
 
     [McpServerTool(Name = "stop"), Description("Stop playback (a second stop returns the playhead to the start).")]
     public Task StopTransport() => Mutate(() => E.StopTransport());

@@ -1188,7 +1188,7 @@ public sealed class ProjectService
         int version = root["formatVersion"]?.GetValue<int>() ?? 1;
         if (version > CurrentFormatVersion)
             throw new NotSupportedException(
-                $"This project uses format v{version}, but this build supports up to v{CurrentFormatVersion}. Update Nota to open it.");
+                $"This project uses format v{version}, but this build supports up to v{CurrentFormatVersion}. Update Agent DAW to open it.");
         root = ProjectMigrations.Migrate(root); // no-op at v1; upgrades older files in future
         return root.Deserialize<ProjectDocument>(JsonOpts)
                ?? throw new InvalidDataException("Empty or invalid project.json.");

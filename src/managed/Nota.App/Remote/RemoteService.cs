@@ -117,14 +117,14 @@ public sealed class RemoteService
             {
                 await _server.StartAsync(Hub, s.RemotePort);
                 Error = null;
-                _log.Info($"Nota Remote listening on port {s.RemotePort} ({Url ?? "no network"})");
+                _log.Info($"Agent DAW Remote listening on port {s.RemotePort} ({Url ?? "no network"})");
             }
             else if (!s.RemoteEnabled && _server.Running)
             {
                 Hub.DisconnectAll();
                 await _server.StopAsync();
                 Error = null;
-                _log.Info("Nota Remote stopped");
+                _log.Info("Agent DAW Remote stopped");
             }
         }
         catch (Exception e)
@@ -132,7 +132,7 @@ public sealed class RemoteService
             Error = e is IOException || e.InnerException is System.Net.Sockets.SocketException
                 ? Loc.F("remote.port_is_in_use_by", s.RemotePort)
                 : e.Message;
-            _log.Error($"Nota Remote: {e.Message}");
+            _log.Error($"Agent DAW Remote: {e.Message}");
         }
         RaiseChanged();
     }

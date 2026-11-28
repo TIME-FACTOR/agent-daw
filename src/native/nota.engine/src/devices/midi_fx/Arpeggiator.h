@@ -58,7 +58,7 @@ class Arpeggiator final : public MidiDevice {
     Arpeggiator();
 
     int32_t midiKind() const override { return 0; }
-    const char* displayName() const override { return "Nota Arp"; }
+    const char* displayName() const override { return "Arp"; }
     void setSampleRate(double sr, int32_t /*maxBlock*/) override { sr_ = sr > 0 ? sr : 44100.0; }
 
     // ---- params ----------------------------------------------------------

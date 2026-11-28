@@ -21,7 +21,16 @@ public sealed class SettingsService : ISettingsService
 
     public event Action? SampleFoldersChanged;
 
-    public SettingsService() : this(Path.Combine(NotaPaths.DataDir, "settings.json")) { }
+    public SettingsService() : this(MigratedSettingsPath()) { }
+
+    // The default library folders move to their Agent DAW names before the settings are read.
+    private static string MigratedSettingsPath()
+    {
+        var path = Path.Combine(NotaPaths.DataDir, "settings.json");
+        if (Environment.GetEnvironmentVariable("NOTA_DATA_DIR") is not { Length: > 0 })
+            BrandMigration.UserFolders(path, UserDirs.GetDocumentsDir(), UserDirs.GetMusicDir());
+        return path;
+    }
 
     /// <summary>Tests: settings kept in <paramref name="path"/>.</summary>
     public SettingsService(string path)
@@ -49,7 +58,7 @@ public sealed class SettingsService : ISettingsService
     }
 
     /// <summary>Where samples live when the user never chose a folder.</summary>
-    public static string DefaultSamplesLocation() => Path.Combine(UserDirs.GetMusicDir(), "Nota Samples");
+    public static string DefaultSamplesLocation() => Path.Combine(UserDirs.GetMusicDir(), BrandMigration.SamplesFolder);
 
     public string ResolvedSamplesFolder()
     {
@@ -164,7 +173,7 @@ public sealed class SettingsService : ISettingsService
 
     public string ResolvedProjectsFolder()
         => EnsureDir(string.IsNullOrWhiteSpace(Current.ProjectsFolder)
-            ? Path.Combine(UserDirs.GetDocumentsDir(), "Nota Projects") : Current.ProjectsFolder);
+            ? Path.Combine(UserDirs.GetDocumentsDir(), BrandMigration.ProjectsFolder) : Current.ProjectsFolder);
 
     public string PresetsFolder() => NotaPaths.SubDir("presets");
 

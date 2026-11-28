@@ -21,9 +21,9 @@ public sealed class MidiControlTools(
     public sealed record MidiInputInfo(
         [property: Description("Stable device id (uid) to pass to enable/disable")] string Uid,
         [property: Description("Human-readable device name")] string Name,
-        [property: Description("Whether Nota is currently listening to this input")] bool Enabled);
+        [property: Description("Whether Agent DAW is currently listening to this input")] bool Enabled);
 
-    [McpServerTool(Name = "list_midi_devices"), Description("List the connected MIDI input devices and whether Nota is listening to each.")]
+    [McpServerTool(Name = "list_midi_devices"), Description("List the connected MIDI input devices and whether Agent DAW is listening to each.")]
     public Task<MidiInputInfo[]> ListMidiDevices() => Read(() =>
     {
         var devices = midiDevices.InputDevices();

@@ -93,14 +93,14 @@ internal static class KeysTests
         using (ke)
         {
             yield return (t > 0 && ke.TrackInstrumentKind(t) == KeysModel.Kind, $"AddKeysTrack adds kind 16 (got {ke.TrackInstrumentKind(t)})");
-            yield return (ke.DeviceName(t, -1) == "Nota Keys", $"instrument is Nota Keys (got '{ke.DeviceName(t, -1)}')");
+            yield return (ke.DeviceName(t, -1) == "Keys", $"instrument is Keys (got '{ke.DeviceName(t, -1)}')");
             int pc = ke.PluginParamCount(t, -1);
             var ids = new HashSet<string>();
             bool names = true;
             for (int i = 0; i < pc; i++) { ids.Add(ke.PluginParamId(t, -1, i)); if (ke.PluginParamName(t, -1, i).Length == 0) names = false; }
-            yield return (pc == 36 && ids.Count == pc && !ids.Contains("") && names, $"Nota Keys exposes 36 params with unique ids and names (got {pc})");
-            yield return (ke.TrackInstrumentSupportsMpe(t), "Nota Keys reports MPE support");
-            yield return (InstrumentView.Index(ke, t) >= 0 && !InstrumentView.IsMini(ke, t), "Nota Keys has an S / L view param and opens as L");
+            yield return (pc == 36 && ids.Count == pc && !ids.Contains("") && names, $"Keys exposes 36 params with unique ids and names (got {pc})");
+            yield return (ke.TrackInstrumentSupportsMpe(t), "Keys reports MPE support");
+            yield return (InstrumentView.Index(ke, t) >= 0 && !InstrumentView.IsMini(ke, t), "Keys has an S / L view param and opens as L");
 
             P(ke, t, "dist", 0.17f); P(ke, t, "model", 1f); P(ke, t, "tremon", 1f);
             var state = ke.GetPluginState(t, -1);
@@ -111,7 +111,7 @@ internal static class KeysTests
             int t3 = ke.DuplicateTrack(t);
             yield return (t3 > 0 && Math.Abs(ke.PluginParamGet(t3, -1, Pi(ke, t3, "dist")) - 0.17f) < 1e-4 && ke.TrackInstrumentKind(t3) == 16,
                 "duplicating the track clones the keys patch");
-            yield return (ke.SetTrackBuiltinInstrument(ke.AddInstrumentTrack(), 16), "a track's instrument can be swapped to Nota Keys");
+            yield return (ke.SetTrackBuiltinInstrument(ke.AddInstrumentTrack(), 16), "a track's instrument can be swapped to Keys");
         }
 
         // ---- every model sounds -----------------------------------------------------
@@ -124,7 +124,7 @@ internal static class KeysTests
                 var b = Render(e, Sr / 2);
                 int voices = e.InstrumentVoiceCount(tr);
                 yield return (b.All(float.IsFinite) && Rms(b) > 0.01 && b.Max(Math.Abs) < 1.5f && voices == 4,
-                    $"Nota Keys {name}: a 4-note chord is audible, finite, not clipping, 4 voices (rms {Rms(b):F3}, peak {b.Max(Math.Abs):F2}, {voices})");
+                    $"Keys {name}: a 4-note chord is audible, finite, not clipping, 4 voices (rms {Rms(b):F3}, peak {b.Max(Math.Abs):F2}, {voices})");
             }
         }
 
@@ -233,7 +233,7 @@ internal static class KeysTests
             {
                 foreach (var n in new[] { 36, 60, 72, 96 }) e.TrackNoteOn(tr, n, 1f);
                 var b = Render(e, Sr / 2);
-                yield return (b.All(float.IsFinite) && Rms(b) > 0.005 && b.Max(Math.Abs) < 4f, $"Nota Keys {label}: finite and audible (rms {Rms(b):F3}, peak {b.Max(Math.Abs):F2})");
+                yield return (b.All(float.IsFinite) && Rms(b) > 0.005 && b.Max(Math.Abs) < 4f, $"Keys {label}: finite and audible (rms {Rms(b):F3}, peak {b.Max(Math.Abs):F2})");
             }
         }
 
@@ -243,7 +243,7 @@ internal static class KeysTests
             NotaNote[] notes = { new(57, 0, 1.5, 0.8f), new(64, 0.25, 1, 0.6f), new(69, 0.5, 1.5, 1f), new(57, 1.0, 0.5, 0.9f) };
             var a = Play(Setup, notes, 44100, 4096); var b = Play(Setup, notes, 44100, 128); var c = Play(Setup, notes, 44100, 777);
             yield return (Rms(a) > 0.001 && MaxDiff(a, b) < 1e-6 && MaxDiff(a, c) < 1e-6,
-                $"Nota Keys null test: identical at blocks 4096/128/777 (maxdiff {Math.Max(MaxDiff(a, b), MaxDiff(a, c)):G3})");
+                $"Keys null test: identical at blocks 4096/128/777 (maxdiff {Math.Max(MaxDiff(a, b), MaxDiff(a, c)):G3})");
         }
         {
             using var fe = new NotaEngine(); fe.SetBpm(120);
@@ -261,7 +261,7 @@ internal static class KeysTests
             fe.StopTransport(); fe.EndFreeze(ft);
             fe.Seek(0); fe.Play(); var frozen = new float[N * 2]; fe.RenderOffline(frozen, N); fe.StopTransport();
             double md = MaxDiff(live, frozen);
-            yield return (fe.IsTrackFrozen(ft) && Rms(live) > 1e-3 && md < 1e-4, $"Nota Keys freeze == live render (maxdiff {md:G3})");
+            yield return (fe.IsTrackFrozen(ft) && Rms(live) > 1e-3 && md < 1e-4, $"Keys freeze == live render (maxdiff {md:G3})");
         }
 
         // ---- automation -----------------------------------------------------------------
@@ -297,7 +297,7 @@ internal static class KeysTests
                 sw.Stop();
                 double budget = 128 * 1000.0 / Sr, avg = sw.Elapsed.TotalMilliseconds / blocks;
                 yield return TimingBudget.Check(e.InstrumentVoiceCount(tr) == 64, avg < budget * 0.5,
-                    $"Nota Keys stress: 64 Clav voices + FX avg {avg:0.000} ms per 128-frame block (budget {budget:0.00} ms, {e.InstrumentVoiceCount(tr)} voices)");
+                    $"Keys stress: 64 Clav voices + FX avg {avg:0.000} ms per 128-frame block (budget {budget:0.00} ms, {e.InstrumentVoiceCount(tr)} voices)");
             }
         }
 
@@ -305,7 +305,7 @@ internal static class KeysTests
         {
             var cat = new FactoryPresetCatalog();
             var mine = cat.All().Where(p => p.IsInstrument && p.BuiltinKind == KeysModel.Kind).ToList();
-            yield return (mine.Count == 40, $"Nota Keys ships 40 factory presets (got {mine.Count})");
+            yield return (mine.Count == 40, $"Keys ships 40 factory presets (got {mine.Count})");
             using var pe = new NotaEngine();
             int pt = pe.AddKeysTrack();
             var ids = new HashSet<string>();
@@ -332,8 +332,8 @@ internal static class KeysTests
             using var me = new NotaEngine();
             var mcp = new Nota.Mcp.Tools.InstrumentTools(me, new SyncDispatch(), new NoRefresh());
             int mt = mcp.AddInstrumentTrack(16).Result;
-            yield return (mt > 0 && me.TrackInstrumentKind(mt) == 16, "MCP add_instrument_track(16) adds a Nota Keys");
-            yield return (mcp.ListInstrumentKinds().Any(k => k.Kind == 16 && k.Name == "Nota Keys"), "MCP list_instrument_kinds includes Nota Keys");
+            yield return (mt > 0 && me.TrackInstrumentKind(mt) == 16, "MCP add_instrument_track(16) adds a Keys");
+            yield return (mcp.ListInstrumentKinds().Any(k => k.Kind == 16 && k.Name == "Keys"), "MCP list_instrument_kinds includes Keys");
             var r0 = mcp.ReadKeys(mt).Result;
             yield return (r0 is not null && r0.Model == "Tine" && r0.VoiceLimit == 32 && r0.HarmonicsDb.Length == 8 && r0.Guide.Contains("tremrate"),
                 $"read_keys reads a fresh Keys ({r0?.Summary})");
