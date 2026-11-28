@@ -37,8 +37,15 @@ public sealed class SplashWindow : Window
         Background = Brushes.Transparent;
         TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
 
-        try { Content = ArtCard(SplashArtComposer.Compose(AppInfo.Version)); }
-        catch { Content = PlainCard(); }
+        Content = Card(AppInfo.Version);
+    }
+
+    /// <summary>The splash card for <paramref name="version"/>: its art, or the plain card when
+    /// the art fails. Also drawn by the theme preview's "splash" surface.</summary>
+    internal static Control Card(string version)
+    {
+        try { return ArtCard(SplashArtComposer.Compose(version)); }
+        catch { return PlainCard(); }
     }
 
     /// <summary>The release's art with the brand block on the plain ground of its text region.</summary>
@@ -47,9 +54,13 @@ public sealed class SplashWindow : Window
         var t = scene.TextRect;
         bool row = scene.Layout == SplashLayout.TextBottom;
         double barW = row ? 160 : t.W - 44;
+        int logo = row ? 44 : 40;
+        // The room the name has: the text column less its padding, and beside the mark in a row.
+        double room = row ? t.W - 44 - logo - 14 : t.W - 44;
 
         var words = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        words.Children.Add(BrandWordmark.Create(21, NotaPalette.TextPrimary));
+        // A side column is too narrow for "AGENT DAW" on one line: the name stacks there.
+        words.Children.Add(BrandWordmark.Fitted(row ? 21 : 19, room, stacked: !row, NotaPalette.TextPrimary));
         words.Children.Add(new TextBlock
         {
             Text = Loc.F("common.version", AppInfo.Version),
@@ -65,7 +76,7 @@ public sealed class SplashWindow : Window
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        brand.Children.Add(Logo(row ? 44 : 40));
+        brand.Children.Add(Logo(logo));
         brand.Children.Add(words);
 
         var text = new Border
@@ -105,7 +116,7 @@ public sealed class SplashWindow : Window
         var logo = Logo(84);
         logo.HorizontalAlignment = HorizontalAlignment.Center;
         stack.Children.Add(logo);
-        var name = BrandWordmark.Create(25, NotaPalette.TextPrimary);
+        var name = BrandWordmark.Fitted(25, SplashScene.Width - 48, stacked: false, NotaPalette.TextPrimary);
         name.HorizontalAlignment = HorizontalAlignment.Center;
         stack.Children.Add(name);
         stack.Children.Add(new TextBlock

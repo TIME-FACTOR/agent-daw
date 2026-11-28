@@ -41,8 +41,8 @@ public sealed class CollabTools(IAudioEngine engine, IEngineDispatch dispatch, I
     public async Task<string> ExportManifest(string projectId, string? version = null)
     {
         var (path, dirty) = await Read(() => (project.ProjectPath, project.HasUnsavedChanges));
-        if (path is null) throw new InvalidOperationException("The project has never been saved; save it first.");
-        if (dirty) throw new InvalidOperationException("The project has unsaved edits that an export would not include; save it first.");
+        if (path is null) throw ToolGuards.State("The project has never been saved; save it first.");
+        if (dirty) throw ToolGuards.State("The project has unsaved edits that an export would not include; save it first.");
         return collab.ExportManifest(path, projectId, version);
     }
 

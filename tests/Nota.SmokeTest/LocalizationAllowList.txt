@@ -2753,3 +2753,5 @@ Nota.Application/Input/ReservedKeys.cs	Windows	# data: operating-system names (p
 Nota.Application/Input/KeyBindings.cs	$"Agent DAW shortcuts: ignoring unknown action '{id}'"	# data: log text for the support log, not shown
 Nota.Application/Input/KeyBindings.cs	$"Agent DAW shortcuts: ignoring unreadable key '{t}' for '{id}'"	# data: log text for the support log, not shown
 Nota.Application/Input/KeyBindings.cs	$"Agent DAW shortcuts: ignoring an empty entry for '{id}'"	# data: log text for the support log, not shown
+Nota.App/Skins/SkinPreviewRenderer.cs	The launch screen: this release's art with the name, version and progress bar	# data: MCP tools are not translated
+Nota.App/Skins/SkinPreviewRenderer.cs	Render	# data: a method name looked up by reflection, not shown

@@ -74,6 +74,34 @@ internal static class BrandWordmark
         VerticalAlignment = VerticalAlignment.Center,
     };
 
+    /// <summary>The wordmark inside <paramref name="maxWidth"/>: on two lines ("AGENT" over "DAW")
+    /// when <paramref name="stacked"/>, and scaled down, never up, when it still would not fit, so
+    /// the name is never clipped in a narrow column.</summary>
+    public static Control Fitted(double size, double maxWidth, bool stacked, IBrush? brush = null)
+    {
+        Control mark;
+        if (stacked)
+        {
+            var lines = new StackPanel { Spacing = Math.Round(size * 0.18) };
+            foreach (var word in Text.Split(' '))
+            {
+                var line = Create(size, brush);
+                line.Text = word;
+                lines.Children.Add(line);
+            }
+            mark = lines;
+        }
+        else mark = Create(size, brush);
+        return new Viewbox
+        {
+            Stretch = Stretch.Uniform,
+            StretchDirection = StretchDirection.DownOnly,
+            MaxWidth = Math.Max(1, maxWidth),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = mark,
+        };
+    }
+
     /// <summary>The symbol and the wordmark side by side, for the title bar.</summary>
     public static StackPanel Lockup(double symbol, double text, IBrush? brush = null)
     {

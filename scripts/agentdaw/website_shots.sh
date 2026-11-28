@@ -4,7 +4,7 @@
 # usage: website_shots.sh <scratch dir> <out dir>
 set -euo pipefail
 SCR="$1"; OUT="$2"; mkdir -p "$SCR/demo" "$OUT"
-BR="$(cd "$(dirname "$0")" && pwd)"; NOTA="$BR/../.."; T="$NOTA/src/managed/Nota.App/Theme/Themes"
+BR="$(cd "$(dirname "$0")" && pwd)"; NOTA="$BR/../nota"; T="$NOTA/src/managed/Nota.App/Theme/Themes"
 export DOTNET_ROOT=~/Developer/agent-daw/dotnet PATH=~/Developer/agent-daw/dotnet:$PATH
 rm -rf "$SCR/demo/recovery" "$SCR/Night Drive.agentdaw"
 echo '{"McpEnabled":true,"McpPort":3911,"ShowWelcomeOnStartup":false,"LastSeenVersion":"0.60.1","CheckForUpdates":false,"OpenDetailOnSelect":true,"ColourTheme":"agent-one"}' > "$SCR/demo/settings.json"

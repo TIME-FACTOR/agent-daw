@@ -168,7 +168,9 @@ internal static class HistoryTests
         var tools = new Nota.Mcp.Tools.HistoryTools(e, new SyncDispatch(), new NoRefresh(), window, history);
         static bool Throws<T>(Func<Task> f) where T : Exception
         {
-            try { f().GetAwaiter().GetResult(); return false; } catch (T) { return true; }
+            try { f().GetAwaiter().GetResult(); return false; }
+            catch (T) { return true; }
+            catch (ModelContextProtocol.McpException mx) when (mx.InnerException is T) { return true; }   // Agent DAW: the reason reaches the agent
         }
         try
         {

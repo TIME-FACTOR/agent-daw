@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the voice sample is checked first.
 //
 // MCP tools — Nota Rhythm (drum machine, instrument kind 12). Eight fixed voices (Kick, Snare,
 // Clap, Rim, Closed Hat, Open Hat, Tom, Perc), each with an internal 16-step sequencer across four
@@ -300,6 +301,7 @@ public sealed class RhythmTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "the sample's own pitch (0 st) and its region to the whole file.")]
     public Task<bool> LoadRhythmVoiceSample(int trackId, int voice, string path) => Mutate(() =>
     {
+        path = ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles);
         int v = Math.Clamp(voice, 0, Voices - 1);
         if (!E.SetRhythmVoiceSample(trackId, v, path)) return false;
         var ids = Ids(trackId);

@@ -22,6 +22,38 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ## [Unreleased]
 
+### Added
+- **Agent DAW.** The app is Agent One's desktop DAW: the AGENT DAW wordmark and the Agent One
+  symbol in the title bar, the welcome, About and launch screens; a new app icon; projects save
+  as `.agentdaw` (older `.nota` projects still open); the data and project folders move over
+  once on first start.
+- **Agent One's skins and looks**: all 18 skins and 19 looks are built in, with their typefaces
+  and corners. Agent One (dark) and Daylight (light) are the defaults.
+- **Match Agent One** (Preferences → Appearance → Colour theme): wears whatever skin or look
+  Agent One wears and follows it live. On by default; picking a theme stops matching.
+- **The Agent DAW manual** (docs/manual), built from the feature list: Help → Documentation,
+  the start window's first-track tutorial and every device's Documentation item open it.
+- **New agent tools**: clip delete, duplicate, split, rename, deactivate, gain, pitch, reverse
+  and move to another track; an audio file on the timeline; delete, duplicate and insert time
+  ranges; quantise and transpose notes; duplicate a track; project info, save, open and new;
+  fit the arrangement, select a track and save as.
+- The theme preview can draw the launch screen ("splash" surface).
+
+### Changed
+- **The AI control server refuses web pages**: a request from a browser page (its `Origin`), a
+  rebound domain name (`Host`), a non-JSON POST or an oversized body is refused before any tool
+  or the audio tap runs.
+- **Agent tools say why**: every refusal reaches the agent with its reason instead of "An error
+  occurred". Track and clip ids, beats, notes and file paths are checked first; tempo, time
+  signature and loop values out of range are refused rather than silently clamped.
+- **Exports never overwrite by accident**: `export_master` and `export_stems` need
+  `overwrite=true` to replace existing audio, and a render is at most 20,000 beats.
+
+### Fixed
+- The launch screen's AGENT DAW name no longer runs out of its narrow column: it stacks as
+  AGENT over DAW there.
+- Theme previews at 2× drew device cards, clip names and the launch screen at the wrong scale.
+
 ## [0.60.1] — 2026-11-13
 
 ### Added

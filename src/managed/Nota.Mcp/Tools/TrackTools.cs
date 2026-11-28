@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
 //
 // MCP tools — tracks: add/remove, mixer state, grouping, sends.
+// Modified for Agent DAW: duplicate_track; track ids, names and colours are checked first.
 
 using System.ComponentModel;
 using ModelContextProtocol.Server;
@@ -27,10 +28,37 @@ public sealed class TrackTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     public Task<bool> RemoveTrack([Description("Track id")] int trackId) => Mutate(() => E.RemoveTrack(trackId));
 
     [McpServerTool(Name = "rename_track"), Description("Set a track's display name.")]
-    public Task RenameTrack(int trackId, string name) => Mutate(() => E.SetTrackName(trackId, name));
+    public Task RenameTrack(int trackId, string name) => Mutate(() =>
+    {
+        var n = ToolGuards.Name(name, "name");
+        RequireTrack(trackId);
+        E.SetTrackName(trackId, n);
+    });
 
-    [McpServerTool(Name = "set_track_color"), Description("Set a track's colour palette index (0..7).")]
-    public Task SetTrackColor(int trackId, int colorIndex) => Mutate(() => E.SetTrackColorIndex(trackId, colorIndex));
+    [McpServerTool(Name = "duplicate_track"), Description("Duplicate a track with its clips, instrument, devices and mixer settings; the copy goes right after it. Returns the copy's track id.")]
+    public Task<int> DuplicateTrack(int trackId) => Mutate(() =>
+    {
+        RequireTrack(trackId);
+        int id = E.DuplicateTrack(trackId);
+        if (id < 0) throw ToolGuards.Refuse($"Track {trackId} could not be duplicated (a return bus cannot be).");
+        return id;
+    });
+
+    /// <summary>Nine palette slots in three shades (ArrangementView.PaletteBases × PaletteShades),
+    /// then the two return-bus colours.</summary>
+    public const int PaletteSlots = 9, PaletteShades = 3, LastColorIndex = PaletteSlots * PaletteShades + 1;
+
+    [McpServerTool(Name = "set_track_color"), Description(
+        "Set a track's colour. colorIndex = slot * 3 + shade: slot 0..8 is one of the skin's nine track colours (the skin " +
+        "decides each hue; new tracks take slots in the order 0, 3, 4, 5, 6, 1, 8, 7, 2), shade 0 = normal, 1 = lighter, " +
+        "2 = darker. 27 and 28 are the return-bus colours; -1 = automatic. get_overview shows each track's colorIndex.")]
+    public Task SetTrackColor(int trackId, int colorIndex) => Mutate(() =>
+    {
+        if (colorIndex < -1 || colorIndex > LastColorIndex)
+            throw ToolGuards.Refuse($"colorIndex must be -1..{LastColorIndex} (slot * 3 + shade; got {colorIndex}).");
+        RequireTrack(trackId);
+        E.SetTrackColorIndex(trackId, colorIndex);
+    });
 
     [McpServerTool(Name = "set_piano_fold"), Description("Fold a track's piano roll on or off: folded, it shows only the scale's notes (or, on a Drum Rack, one named row per pad), plus any pitch a note sits on.")]
     public Task SetPianoFold(int trackId, bool on) => Mutate(() => E.SetTrackPianoFold(trackId, on));
@@ -46,20 +74,20 @@ public sealed class TrackTools(IAudioEngine engine, IEngineDispatch dispatch, IA
 
     [McpServerTool(Name = "set_track_volume"), Description("Set a track's fader level (0..1 linear).")]
     public Task SetTrackVolume(int trackId, [Description("Linear gain 0..1")] float volume)
-        => Mutate(() => MixEdit.Step(E, () => E.SetTrackVolume(trackId, Math.Clamp(volume, 0f, 1f)), MixTarget.Volume(trackId)));   // one undo step
+        => Mutate(() => { RequireTrack(trackId); MixEdit.Step(E, () => E.SetTrackVolume(trackId, Math.Clamp(volume, 0f, 1f)), MixTarget.Volume(trackId)); });   // one undo step
 
     [McpServerTool(Name = "set_track_pan"), Description("Set a track's pan (-1 left .. 0 centre .. +1 right).")]
     public Task SetTrackPan(int trackId, [Description("-1..1")] float pan)
-        => Mutate(() => MixEdit.Step(E, () => E.SetTrackPan(trackId, Math.Clamp(pan, -1f, 1f)), MixTarget.Pan(trackId)));   // one undo step
+        => Mutate(() => { RequireTrack(trackId); MixEdit.Step(E, () => E.SetTrackPan(trackId, Math.Clamp(pan, -1f, 1f)), MixTarget.Pan(trackId)); });   // one undo step
 
     [McpServerTool(Name = "set_track_mute"), Description("Mute or unmute a track.")]
-    public Task SetTrackMute(int trackId, bool mute) => Mutate(() => E.SetTrackMute(trackId, mute));
+    public Task SetTrackMute(int trackId, bool mute) => Mutate(() => { RequireTrack(trackId); E.SetTrackMute(trackId, mute); });
 
     [McpServerTool(Name = "set_track_solo"), Description("Solo or unsolo a track.")]
-    public Task SetTrackSolo(int trackId, bool solo) => Mutate(() => E.SetTrackSolo(trackId, solo));
+    public Task SetTrackSolo(int trackId, bool solo) => Mutate(() => { RequireTrack(trackId); E.SetTrackSolo(trackId, solo); });
 
     [McpServerTool(Name = "set_track_arm"), Description("Arm or disarm a track for recording.")]
-    public Task SetTrackArm(int trackId, bool armed) => Mutate(() => E.SetTrackArmed(trackId, armed));
+    public Task SetTrackArm(int trackId, bool armed) => Mutate(() => { RequireTrack(trackId); E.SetTrackArmed(trackId, armed); });
 
     [McpServerTool(Name = "move_track"), Description("Reorder a (non-return) track to a new index within the regular track list.")]
     public Task MoveTrack(int trackId, int toIndex) => Mutate(() => E.MoveTrack(trackId, toIndex));

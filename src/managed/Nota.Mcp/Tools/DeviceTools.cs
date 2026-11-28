@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the audio file is checked first.
 //
 // MCP tools — audio effects (devices) in a track's insert chain.
 
@@ -64,12 +65,12 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             "audio" => DeviceFamily.Audio,
             "midi" => DeviceFamily.Midi,
             "instrument" => DeviceFamily.Instrument,
-            _ => throw new ArgumentException("chain must be 'audio', 'midi' or 'instrument'."),
+            _ => throw ToolGuards.Arg("chain must be 'audio', 'midi' or 'instrument'."),
         };
         int r = E.TransferDevice(trackId, family, index, targetTrackId, atIndex, copy, out var f);
-        if (r == -2) throw new InvalidOperationException($"Track {targetTrackId} can't take that device (MIDI effects and instruments need an instrument track).");
-        if (r == -3) throw new InvalidOperationException("The device couldn't be copied (a plug-in that won't load a second time).");
-        if (r < 0) throw new ArgumentException("No such device or track, or the target is the source track.");
+        if (r == -2) throw ToolGuards.State($"Track {targetTrackId} can't take that device (MIDI effects and instruments need an instrument track).");
+        if (r == -3) throw ToolGuards.State("The device couldn't be copied (a plug-in that won't load a second time).");
+        if (r < 0) throw ToolGuards.Arg("No such device or track, or the target is the source track.");
         return new DeviceMoveResult(r, f.HasFlag(TransferFlags.SidechainCleared), f.HasFlag(TransferFlags.LinksDropped), f.HasFlag(TransferFlags.SourceTrackRemoved));
     });
 
@@ -87,7 +88,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         int r = E.GroupDevices(trackId, midiFirst, midiCount, withInstrument, fxFirst, fxCount);
         bool ok = withInstrument ? r == -1 : r >= 0 || r <= -1000;
         if (!ok)
-            throw new InvalidOperationException((GroupRefusal)r switch
+            throw ToolGuards.State((GroupRefusal)r switch
             {
                 GroupRefusal.NotContiguous => "Not contiguous: the MIDI run must end at the instrument and the audio run start after it, and MIDI + audio effects need the instrument.",
                 GroupRefusal.RackInRun => "A rack can't go inside another rack.",
@@ -113,11 +114,11 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             "audio" => DeviceFamily.Audio,
             "midi" => DeviceFamily.Midi,
             "instrument" => DeviceFamily.Instrument,
-            _ => throw new ArgumentException("chain must be 'audio', 'midi' or 'instrument'."),
+            _ => throw ToolGuards.Arg("chain must be 'audio', 'midi' or 'instrument'."),
         };
         int n = E.UngroupRack(trackId, family, index, out var dropped);
         if (n < 0)
-            throw new InvalidOperationException((UngroupRefusal)n switch
+            throw ToolGuards.State((UngroupRefusal)n switch
             {
                 UngroupRefusal.SeveralChains => "Only a rack with one chain can be ungrouped.",
                 UngroupRefusal.DrumRack => "A Drum Rack can't be ungrouped.",
@@ -144,7 +145,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
     public Task SetDeviceParam(int trackId, int deviceIndex, int paramIndex, float value) => Mutate(() => DevParam(trackId, deviceIndex, paramIndex, value));
 
     [McpServerTool(Name = "load_device_file"), Description("Load an audio file into a device that takes one — Chamber: a user impulse response (WAV / FLAC / MP3; mono, stereo or 4-channel true stereo), which also selects it. Returns true on success.")]
-    public Task<bool> LoadDeviceFile(int trackId, int deviceIndex, [Description("Absolute path to the audio file")] string path) => Mutate(() => E.DeviceLoadFile(trackId, deviceIndex, path));
+    public Task<bool> LoadDeviceFile(int trackId, int deviceIndex, [Description("Absolute path to the audio file")] string path) => Mutate(() => E.DeviceLoadFile(trackId, deviceIndex, ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles)));
 
     [McpServerTool(Name = "get_device_text"), Description("Read a device's resource text. Chamber: id 0 = current IR name, 1 = its category, 2 = the loaded user IR's name, 10 = the built-in IR list (name, category, seconds per line; the IR param selects entry round(v × 16), 1.0 = the user IR). Lens: id 0 = the analysis summary, 1 = the third-octave band table, 2 = the scope measurements, 3 = the strongest spectral peaks, 4 = the A/B cursor measurements — or use read_analyzer, which returns all of it parsed. Delay (kind 3): id 0 = a one-line summary of what it is doing now (sync division or free times, ping-pong, feedback, mix, or that it is frozen). Reverb (kind 2): id 0 = a one-line summary (algorithm, RT60, pre-delay, diffusion, mix, early reflections / vintage, or that the tail is frozen). Compressor (kind 1): id 0 = a one-line summary (character, threshold, ratio, knee, attack / release, detector, range, mix, the reduction right now, external key / unlinked / Listen) — or use read_dynamics for the numbers. Auto Filter (kind 7): id 0 = a one-line summary (type, slope, cutoff, Q, what the envelope and LFO drive and by how much, drive, mix, sidechain key), 1 = the live reading (modulated cutoff with its note, resonance, envelope level, LFO value and phase, onsets counted), 2 = a guide to what each 0..1 parameter value means — or use read_filter_motion for the numbers. Vintage (kind 8): id 0 = a one-line summary (character, drive, tone model and shelves, wow / flutter with their rates, noise, crackle, wear, stage, mix, output, oversampling, auto-comp), 1 = the live reading (in / out peaks, THD with the 2nd and 3rd harmonics, asymmetry, wow and flutter in cents, band-limit, hiss level, auto-comp gain), 2 = a guide to what each 0..1 parameter value means — or use read_vintage for the numbers. Valve (kind 6): id 0 = a one-line summary (model, gain, the tone stack with the middle's frequency, bright / deep, even-only, cabinet with mic, distance, axis and position, low / high cut, gate, mix, output, oversampling, auto-comp), 1 = the live reading (in / out peaks, THD with the 2nd and 3rd harmonics, estimated aliasing, drive, gate open / closed, auto-comp gain, the cab's loss at 4 kHz vs on-axis), 2 = a guide to the parameter values and units — or use read_valve for the numbers. Utility (kind 4): id 0 = a one-line summary (channel mode, width and its L/R or M/S law, mono below with its slope, balance, phase, mute, gain, auto match and its reference, true-peak limit), 1 = the live reading (in / out LUFS-S, peak and RMS, true peak, the delta in the meter's unit, correlation, width, energy balance, auto-match gain, limiter reduction), 2 = a guide to the parameter values and units — or use read_utility for the numbers. Shutter (kind 19): id 0 = a one-line summary (Gate / Duck, threshold, return, shape with attack / hold / release, floor, lookahead, retrigger, internal / external key, the key filter band, peak hold, Listen), 1 = the live reading (state, gain, reduction now and peak, in / out / detector levels, the share of the window it was open, openings in the last bar and since reset, key level, latency), 2 = a guide to what each 0..1 parameter value means — or use read_shutter for the numbers. Auto Shift (kind 10): id 0 = a one-line summary (key and scale or the MIDI target settings, key source, amount, speed, range, human, shift and fine, formant preserve and shift, mix, detection range and sensitivity, skip sibilants, follow), 1 = the live reading (detected note and cents, frequency, clarity, target and correction, ratio, input level, MIDI note held, share sung in scale, the best and runner-up key, Learn running, latency), 2 = a guide to what each 0..1 parameter value means — or use read_auto_shift for the numbers. Beat Repeat (kind 11): id 0 = a one-line summary (mode, interval, grid, offset, gate, chance, variation, pitch and pitch decay, decay, volume, the repeat filter with its type, band and narrowing, mix, Repeat held, latch), 1 = the live reading (idle / capturing / repeating, the pass of how many, the slice in ms and beats, the repeat's gain, pitch and filter, in / repeat / out levels, bar and beat, bursts and skipped intervals since reset), 2 = a guide to what each 0..1 parameter value means — or use read_beat_repeat for the numbers. Dynamic EQ-8 (kind 13): id 0 = a one-line summary (bands on and dynamic, the Dynamic switch, each band on with its type, frequency, gain, Q and — for a dynamic band — mode, threshold, range, attack / release and key, solo, output, whether a key track is routed), 1 = the live reading (in / out peaks, whether a key arrives, each band's detector level and — for a dynamic band — its threshold and the gain it has now of its range, CPU), 2 = a guide to the parameter layout and units — or use read_dynamic_eq for the numbers and set_dynamic_eq_band to edit a band. Ceiling (kind 14): id 0 = a one-line summary (character, gain, ceiling and whether it is true-peak, release or auto, look-ahead, stereo link, key high-pass, key track, the loudness target, Delta), 1 = the live reading (gain reduction now, its mean and deepest over the last 4 s and since reset, in / out peaks and their holds, true peak, the share of time over the ceiling, the release in use and its range, transients that reached the clip, LUFS M / S / I and the distance to the target, LRA, PLR, latency), 2 = a guide to the parameter values and units — or use read_ceiling for the numbers. Crush (kind 12): id 0 = a one-line summary (mode, bits, rate with the hold, drive, wet, dither / jitter / noise, post filter, output, anti-alias, auto gain, DC filter), 1 = the live reading (in / out peak and RMS, crest, peak holds, bits with the level count and quantisation noise, the reduced rate, hold and Nyquist, THD+N, images above the Nyquist, the driven peak and folds, auto gain, CPU), 2 = a guide to what each 0..1 parameter value means — or use read_crush for the numbers. Orbit (kind 9): id 0 = a one-line summary (waveform, free rate in Hz or the Sync division, shape / glide, phase with the mode it makes — tremolo, auto-pan or offset pan — amount, mix), 1 = the live reading (the LFO rate and period, locked to the song or free-running, its place in the two-cycle window, the L / R gain now, the pan and its swing, the floor, in / out levels, tempo and bar, CPU), 2 = a guide to what each 0..1 parameter value means incl. the Division table — or use read_orbit for the numbers. EQ-3 (kind 16): id 0 = a one-line summary (slope, the two crossovers, each band's gain or kill, the fader range, output), 1 = the live reading (in / out peaks, each band's level after its gain and the gain in effect now, the crossovers in use, CPU), 2 = a guide to what each 0..1 parameter value means — or use read_eq3 for the numbers and set_eq3 to play it in dB and Hz. Forge (kind 17): id 0 = a one-line summary (routing, amount, wet, output, each stage on with its type, role, drive, out, feedback, bias, tone and width, the LFO → drive with its rate, env → tone, the master tone / bias / width offsets when set, oversampling and an aliasing warning), 1 = the live reading (in / out peak and RMS, THD of a −6 dB sine through the device and through each stage with its flavour, the LFO value, drive offset and rate, the envelope, the master tilt now, oversampling, latency, CPU), 2 = a guide to what each 0..1 parameter value means — or use read_forge for the numbers and the curve, set_forge and set_forge_stage to play it in units. Level (kind 18): id 0 = a one-line summary (the target or the reference track, scale, auto with its glide or manual with its gain, max gain, trim, true-peak safe with the ceiling and look-ahead), 1 = the live reading (state, input and output loudness on the scale, momentary and short-term, the target in effect, the distance to it, the correction, gain applied and wanted, limiter reduction, true peak, correlation, latency), 2 = a guide to what each 0..1 parameter value means — or use read_level for the numbers and set_level to play it in LUFS and dB. EQ-8 (kind 0): id 0 = a one-line summary (bands on, scale, each band on with its type, frequency, gain, Q, slope for the cuts and channel when not stereo, output, auto gain, analyzer), 1 = the live reading (in / out peaks, the auto gain in effect, CPU), 2 = a guide to the parameter layout and units — or use read_eq8 for the numbers, set_eq8_band to edit a band and set_eq8 for the globals. Flanger (kind 23): id 0 = a one-line summary, 1 = the live reading (delay per channel, the notch and its sweep, levels), 2 = a guide to the parameter values — or use read_flanger / set_flanger. Phaser (kind 24): id 0 = a one-line summary (stages and notches, LFO, center, depth, feedback and its mode, mix), 1 = the live reading (fc per channel, the first notch and its sweep, null and peak depth, levels), 2 = a guide to the parameter values — or use read_phaser / set_phaser. Chorus (kind 25): id 0 = a one-line summary (mode, LFO, offset, HPF, amount, feedback, width, warmth, mix), 1 = the live reading (each voice's delay and detune now, the sweep, levels), 2 = a guide to the parameter values — or use read_chorus / set_chorus.")]
     public Task<string> GetDeviceText(int trackId, int deviceIndex, int id) => Read(() => E.DeviceText(trackId, deviceIndex, id));
@@ -170,10 +171,10 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private static void ThrowOnKey(int r, int sourceTrackId, int part)
     {
-        if (r == -1) throw new ArgumentException(part >= 0
+        if (r == -1) throw ToolGuards.Arg(part >= 0
             ? $"Track {sourceTrackId} has no part {part} (see list_sidechain_sources), or the device keys on MIDI (Auto Shift), which takes whole tracks only."
             : $"No such device or source track {sourceTrackId}.");
-        if (r == -2) throw new InvalidOperationException("No free sidechain route: all of them are in use (see list_sidechain_sources). The key was left as it was.");
+        if (r == -2) throw ToolGuards.State("No free sidechain route: all of them are in use (see list_sidechain_sources). The key was left as it was.");
     }
 
     [McpServerTool(Name = "get_device_sidechain"), Description("Read a device's sidechain routing: whether it can take a key at all (the Compressor, Ceiling, Shutter, Auto Shift — its MIDI source —, Vocoder — its carrier track — and plugins with a sidechain bus), the source track id (-1 = the device keys off its own track), whether the source is tapped pre-FX (true) or post-fader (false), the detector gain in dB and the effect's sidechain dry/wet mix (0..1). sourcePart is the pad / chain / voice of the source track's instrument the key listens to (-1 = the whole track, -2 = the keyed part was deleted and the key is silent); sourceName reads it as \"Drums · Kick\".")]
@@ -709,7 +710,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private ForgeReading ForgeRead(int trackId, int deviceIndex)
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 17) throw new ArgumentException("not a Forge (kind 17)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 17) throw ToolGuards.Arg("not a Forge (kind 17)");
         const int tele = 32, harm = 8, pts = 129, curveOff = tele + harm * 4;
         var sc = new float[curveOff + pts * 8];
         int n = E.DeviceScope(trackId, deviceIndex, sc, sc.Length);
@@ -763,14 +764,14 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         double? lfoHz = null, int? oversampling = null, double? masterTonePercent = null, double? masterBiasPercent = null,
         double? masterWidthPercent = null) => Mutate(() =>
         {
-            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 17) throw new ArgumentException("not a Forge (kind 17)");
+            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 17) throw ToolGuards.Arg("not a Forge (kind 17)");
             void S(int p, double v) => ForgeSet(trackId, deviceIndex, p, v);
             if (routing is not null)
             {
                 int r = routing.Trim().ToLowerInvariant().Replace("/", "").Replace("-", "").Replace(" ", "") switch
                 {
                     "serial" => 0, "parallel" => 1, "midside" or "ms" => 2, "multiband" or "multi" => 3,
-                    _ => throw new ArgumentException("routing must be Serial, Parallel, MidSide or Multiband"),
+                    _ => throw ToolGuards.Arg("routing must be Serial, Parallel, MidSide or Multiband"),
                 };
                 S(6, r / 3.0);
             }
@@ -784,12 +785,12 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             if (lfoDivision is not null)
             {
                 int d = Array.IndexOf(ForgeDivs, lfoDivision.Trim());
-                if (d < 0) throw new ArgumentException("lfoDivision must be one of " + string.Join(", ", ForgeDivs));
+                if (d < 0) throw ToolGuards.Arg("lfoDivision must be one of " + string.Join(", ", ForgeDivs));
                 S(10, 1); S(9, d / 7.0);
             }
             if (oversampling is { } os)
             {
-                int i = os switch { 1 => 0, 2 => 1, 4 => 2, 8 => 3, _ => throw new ArgumentException("oversampling must be 1, 2, 4 or 8") };
+                int i = os switch { 1 => 0, 2 => 1, 4 => 2, 8 => 3, _ => throw ToolGuards.Arg("oversampling must be 1, 2, 4 or 8") };
                 S(26, i / 3.0);
             }
             if (masterTonePercent is { } mt) S(1, 0.5 + mt / 200);
@@ -808,14 +809,14 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         string? type = null, double? drivePercent = null, double? outDb = null, double? feedbackPercent = null, double? biasPercent = null,
         double? toneDb = null, double? widthPercent = null) => Mutate(() =>
         {
-            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 17) throw new ArgumentException("not a Forge (kind 17)");
-            if (stage is < 1 or > 3) throw new ArgumentException("stage must be 1, 2 or 3");
+            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 17) throw ToolGuards.Arg("not a Forge (kind 17)");
+            if (stage is < 1 or > 3) throw ToolGuards.Arg("stage must be 1, 2 or 3");
             int b = 11 + (stage - 1) * 5, sh = 27 + (stage - 1) * 3;
             void S(int p, double v) => ForgeSet(trackId, deviceIndex, p, v);
             if (type is not null)
             {
                 int t = Array.FindIndex(ForgeAlgos, x => string.Equals(x, type.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (t < 0) throw new ArgumentException("type must be one of " + string.Join(", ", ForgeAlgos));
+                if (t < 0) throw ToolGuards.Arg("type must be one of " + string.Join(", ", ForgeAlgos));
                 S(b, t / 5.0);
             }
             if (drivePercent is { } d) S(b + 1, d / 100);
@@ -850,7 +851,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private LevelReading LevelRead(int trackId, int deviceIndex)
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 18) throw new ArgumentException("not a Level (kind 18)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 18) throw ToolGuards.Arg("not a Level (kind 18)");
         var sc = new float[21];
         int n = E.DeviceScope(trackId, deviceIndex, sc, sc.Length);
         float V(int i) => n > i ? sc[i] : 0f;
@@ -886,7 +887,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         string? response = null, double? windowSeconds = null, double? maxGainDb = null, double? trimDb = null, double? manualGainDb = null,
         bool? truePeakSafe = null, double? ceilingDbtp = null, int? referenceTrackId = null) => Mutate(() =>
         {
-            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 18) throw new ArgumentException("not a Level (kind 18)");
+            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 18) throw ToolGuards.Arg("not a Level (kind 18)");
             void S(int p, double v) => ForgeSet(trackId, deviceIndex, p, v);
             if (targetLufs is { } t) S(0, (Math.Clamp(t, -36, 0) + 36) / 36);
             if (scale is not null)
@@ -894,7 +895,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
                 int i = scale.Trim().ToLowerInvariant().Replace("-", "").Replace(" ", "") switch
                 {
                     "momentary" or "mom" => 0, "shortterm" or "short" => 1, "integrated" or "integ" => 2,
-                    _ => throw new ArgumentException("scale must be Momentary, ShortTerm or Integrated"),
+                    _ => throw ToolGuards.Arg("scale must be Momentary, ShortTerm or Integrated"),
                 };
                 S(1, i / 2.0);
             }
@@ -902,7 +903,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             {
                 bool f = response.Trim().ToLowerInvariant() switch
                 {
-                    "fast" => true, "slow" => false, _ => throw new ArgumentException("response must be Fast or Slow"),
+                    "fast" => true, "slow" => false, _ => throw ToolGuards.Arg("response must be Fast or Slow"),
                 };
                 S(4, f ? 0 : 1);
             }
@@ -916,7 +917,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             {
                 bool manual = mode.Trim().ToLowerInvariant() switch
                 {
-                    "manual" => true, "auto" => false, _ => throw new ArgumentException("mode must be Auto or Manual"),
+                    "manual" => true, "auto" => false, _ => throw ToolGuards.Arg("mode must be Auto or Manual"),
                 };
                 bool wasAuto = E.DeviceGetParam(trackId, deviceIndex, 2) >= 0.5f;
                 if (manual && wasAuto && manualGainDb is null)
@@ -936,10 +937,10 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "Returns the device as read back.")]
     public Task<LevelReading> LevelMatch(int trackId, int deviceIndex) => Mutate(() =>
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 18) throw new ArgumentException("not a Level (kind 18)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 18) throw ToolGuards.Arg("not a Level (kind 18)");
         var sc = new float[21];
         int n = E.DeviceScope(trackId, deviceIndex, sc, sc.Length);
-        if (n < 21 || sc[18] < 0.5f) throw new InvalidOperationException("nothing measured yet — play audio through the track first");
+        if (n < 21 || sc[18] < 0.5f) throw ToolGuards.State("nothing measured yet — play audio through the track first");
         double maxG = E.DeviceGetParam(trackId, deviceIndex, 6) * 24, trim = (E.DeviceGetParam(trackId, deviceIndex, 3) - 0.5) * 24;
         double want = Math.Clamp(sc[3] - sc[9] - trim, -maxG, maxG);
         ForgeSet(trackId, deviceIndex, 9, 0.5 + Math.Round(want, 1) / 48);
@@ -1010,7 +1011,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private FlangerReading FlangerRead(int trackId, int deviceIndex)
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 23) throw new ArgumentException("not a Flanger (kind 23)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 23) throw ToolGuards.Arg("not a Flanger (kind 23)");
         var sc = new float[32];
         int n = E.DeviceScope(trackId, deviceIndex, sc, sc.Length);
         float V(int i) => n > i ? sc[i] : 0f;
@@ -1043,14 +1044,14 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         string? division = null, bool? sync = null, double? stereoDeg = null, double? delayMs = null, double? depthPercent = null,
         double? feedbackPercent = null, double? mixPercent = null) => Mutate(() =>
         {
-            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 23) throw new ArgumentException("not a Flanger (kind 23)");
+            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 23) throw ToolGuards.Arg("not a Flanger (kind 23)");
             void S(int p, double v) => ForgeSet(trackId, deviceIndex, p, v);
             if (waveform is not null)
             {
                 int w = waveform.Trim().ToLowerInvariant() switch
                 {
                     "sine" or "sin" => 0, "triangle" or "tri" => 1, "saw" or "sawtooth" => 2,
-                    _ => throw new ArgumentException("waveform must be Sine, Triangle or Saw"),
+                    _ => throw ToolGuards.Arg("waveform must be Sine, Triangle or Saw"),
                 };
                 S(5, w / 2.0);
             }
@@ -1059,7 +1060,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             if (division is not null)
             {
                 int d = Array.IndexOf(FlangerDivs, division.Trim().ToUpperInvariant());
-                if (d < 0) throw new ArgumentException("division must be one of " + string.Join(", ", FlangerDivs));
+                if (d < 0) throw ToolGuards.Arg("division must be one of " + string.Join(", ", FlangerDivs));
                 S(6, 1); S(7, d / 8.0);
             }
             if (stereoDeg is { } st) S(8, Math.Clamp(st, 0, 180) / 180);
@@ -1094,7 +1095,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private PhaserReading PhaserRead(int trackId, int deviceIndex)
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 24) throw new ArgumentException("not a Phaser (kind 24)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 24) throw ToolGuards.Arg("not a Phaser (kind 24)");
         var sc = new float[32];
         int n = E.DeviceScope(trackId, deviceIndex, sc, sc.Length);
         float V(int i) => n > i ? sc[i] : 0f;
@@ -1129,12 +1130,12 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         string? division = null, bool? sync = null, double? stereoDeg = null, double? centerHz = null, double? depthOctaves = null,
         double? feedbackPercent = null, double? mixPercent = null) => Mutate(() =>
         {
-            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 24) throw new ArgumentException("not a Phaser (kind 24)");
+            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 24) throw ToolGuards.Arg("not a Phaser (kind 24)");
             void S(int p, double v) => ForgeSet(trackId, deviceIndex, p, v);
             if (stages is { } st)
             {
                 int i = Array.IndexOf(PhaserStages, st);
-                if (i < 0) throw new ArgumentException("stages must be 2, 4, 6, 8 or 12");
+                if (i < 0) throw ToolGuards.Arg("stages must be 2, 4, 6, 8 or 12");
                 S(9, i / 4.0);
             }
             if (waveform is not null)
@@ -1142,7 +1143,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
                 int w = waveform.Trim().ToLowerInvariant() switch
                 {
                     "sine" or "sin" => 0, "triangle" or "tri" => 1, "saw" or "sawtooth" => 2,
-                    _ => throw new ArgumentException("waveform must be Sine, Triangle or Saw"),
+                    _ => throw ToolGuards.Arg("waveform must be Sine, Triangle or Saw"),
                 };
                 S(5, w / 2.0);
             }
@@ -1151,7 +1152,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             if (division is not null)
             {
                 int d = Array.IndexOf(PhaserDivs, division.Trim().ToUpperInvariant());
-                if (d < 0) throw new ArgumentException("division must be one of " + string.Join(", ", PhaserDivs));
+                if (d < 0) throw ToolGuards.Arg("division must be one of " + string.Join(", ", PhaserDivs));
                 S(6, 1); S(7, d / 8.0);
             }
             if (stereoDeg is { } sd) S(8, Math.Clamp(sd, 0, 180) / 180);
@@ -1187,7 +1188,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private ChorusReading ChorusRead(int trackId, int deviceIndex)
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 25) throw new ArgumentException("not a Chorus (kind 25)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 25) throw ToolGuards.Arg("not a Chorus (kind 25)");
         var sc = new float[32];
         int n = E.DeviceScope(trackId, deviceIndex, sc, sc.Length);
         float V(int i) => n > i ? sc[i] : 0f;
@@ -1225,14 +1226,14 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         bool? sync = null, double? offsetDeg = null, double? hpfHz = null, double? amountPercent = null, double? feedbackPercent = null,
         double? widthPercent = null, double? warmthPercent = null, double? mixPercent = null) => Mutate(() =>
         {
-            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 25) throw new ArgumentException("not a Chorus (kind 25)");
+            if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 25) throw ToolGuards.Arg("not a Chorus (kind 25)");
             void S(int p, double v) => ForgeSet(trackId, deviceIndex, p, v);
             if (mode is not null)
             {
                 int m = mode.Trim().ToLowerInvariant() switch
                 {
                     "classic" => 0, "ensemble" => 1, "vibrato" => 2,
-                    _ => throw new ArgumentException("mode must be Classic, Ensemble or Vibrato"),
+                    _ => throw ToolGuards.Arg("mode must be Classic, Ensemble or Vibrato"),
                 };
                 S(1, m / 2.0);
             }
@@ -1241,7 +1242,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             if (division is not null)
             {
                 int d = Array.IndexOf(ChorusDivs, division.Trim().ToUpperInvariant());
-                if (d < 0) throw new ArgumentException("division must be one of " + string.Join(", ", ChorusDivs));
+                if (d < 0) throw ToolGuards.Arg("division must be one of " + string.Join(", ", ChorusDivs));
                 S(2, 1); S(3, d / 8.0);
             }
             if (offsetDeg is { } od) S(4, Math.Clamp(od, 0, 180) / 180);
@@ -1319,7 +1320,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         [Description("−18..+18 dB")] double? rangeDb = null, [Description("0.1..300 ms")] double? attackMs = null,
         [Description("5..2000 ms")] double? releaseMs = null, string? key = null) => Mutate(() =>
     {
-        if (band < 1 || band > 8) throw new ArgumentException("band is 1..8");
+        if (band < 1 || band > 8) throw ToolGuards.Arg("band is 1..8");
         int o = (band - 1) * 10;
         void S(int p, double v)
         {
@@ -1330,7 +1331,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         int Idx(string[] names, string v, string what)
         {
             int i = Array.FindIndex(names, s => string.Equals(s, v.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (i < 0) throw new ArgumentException($"{what} must be one of: {string.Join(", ", names)}");
+            if (i < 0) throw ToolGuards.Arg($"{what} must be one of: {string.Join(", ", names)}");
             return i;
         }
         if (type is not null) S(o + 1, Idx(DynEqTypes, type, "type"));
@@ -1423,7 +1424,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         [Description("24 or 48 dB/oct")] int? slope = null, [Description("Output, −24..+24 dB")] double? outputDb = null,
         [Description("\"Isolator\" or \"Classic\"")] string? range = null) => Mutate(() =>
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 16) throw new ArgumentException("not a EQ-3 (kind 16)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 16) throw ToolGuards.Arg("not a EQ-3 (kind 16)");
         int pc = E.DeviceParamCount(trackId, deviceIndex);
         float Pm(int p) => p < pc ? E.DeviceGetParam(trackId, deviceIndex, p) : 0f;
         void S(int p, double v)
@@ -1438,7 +1439,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             bool want = range.Trim().ToLowerInvariant() switch
             {
                 "isolator" => true, "classic" => false,
-                _ => throw new ArgumentException("range must be Isolator or Classic"),
+                _ => throw ToolGuards.Arg("range must be Isolator or Classic"),
             };
             if (want != iso)
             {
@@ -1463,7 +1464,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
             S(6, Math.Log(Math.Clamp(Math.Min(f1, f2 / 2), 50, 2000) / 50) / Math.Log(40));
         if (slope is { } sl)
         {
-            if (sl != 24 && sl != 48) throw new ArgumentException("slope is 24 or 48");
+            if (sl != 24 && sl != 48) throw ToolGuards.Arg("slope is 24 or 48");
             S(8, sl == 48 ? 1 : 0);
         }
         if (outputDb is { } o) S(9, 0.5 + Math.Clamp(o, -24, 24) / 48);
@@ -1512,7 +1513,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
 
     private Eq8Reading Eq8Read(int trackId, int deviceIndex, bool spectrum)
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 0) throw new ArgumentException("not a EQ-8 (kind 0)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 0) throw ToolGuards.Arg("not a EQ-8 (kind 0)");
         const int tele = 16, spec = AnalyzerPoints;
         var sc = new float[tele + 3 * spec];
         int n = E.DeviceScope(trackId, deviceIndex, sc, spectrum ? sc.Length : tele);
@@ -1554,8 +1555,8 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         string? channel = null, [Description("The band's label, ≤ 24 characters")] string? label = null,
         [Description("The band's note, ≤ 2000 characters")] string? note = null) => Mutate(() =>
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 0) throw new ArgumentException("not a EQ-8 (kind 0)");
-        if (band < 1 || band > 8) throw new ArgumentException("band is 1..8");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 0) throw ToolGuards.Arg("not a EQ-8 (kind 0)");
+        if (band < 1 || band > 8) throw ToolGuards.Arg("band is 1..8");
         int o = (band - 1) * 5, pc = E.DeviceParamCount(trackId, deviceIndex);
         void S(int p, double v)
         {
@@ -1567,13 +1568,13 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         int Idx(string[] names, string v, string what)
         {
             int i = Array.FindIndex(names, s => string.Equals(s, v.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (i < 0) throw new ArgumentException($"{what} must be one of: {string.Join(", ", names)}");
+            if (i < 0) throw ToolGuards.Arg($"{what} must be one of: {string.Join(", ", names)}");
             return i;
         }
         // Check every argument before changing anything, so a refused call leaves the band as it was.
         int? ti = type is null ? null : Idx(DynEqTypes, type, "type");
         int? ci = channel is null ? null : Idx(Eq8Channels, channel, "channel");
-        if (slope is { } bad && bad is not (12 or 24 or 48)) throw new ArgumentException("slope is 12, 24 or 48");
+        if (slope is { } bad && bad is not (12 or 24 or 48)) throw ToolGuards.Arg("slope is 12, 24 or 48");
         if (label is not null || note is not null)
             E.EqSetBandText(trackId, deviceIndex, band - 1, label ?? E.EqBandText(trackId, deviceIndex, band - 1, 0),
                 note ?? E.EqBandText(trackId, deviceIndex, band - 1, 1));
@@ -1597,7 +1598,7 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         [Description("−12..+12 dB")] double? outputDb = null, bool? autoGain = null, string? analyzer = null,
         [Description("60, 90 or 120")] int? analyzerRangeDb = null, bool? analyzerPeak = null) => Mutate(() =>
     {
-        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 0) throw new ArgumentException("not a EQ-8 (kind 0)");
+        if (E.TrackDeviceBuiltinKind(trackId, deviceIndex) != 0) throw ToolGuards.Arg("not a EQ-8 (kind 0)");
         int pc = E.DeviceParamCount(trackId, deviceIndex);
         void S(int p, double v)
         {
@@ -1612,13 +1613,13 @@ public sealed class DeviceTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (analyzer is not null)
         {
             int i = Array.FindIndex(Eq8Analyzer, s => string.Equals(s, analyzer.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (i < 0) throw new ArgumentException("analyzer must be Pre, Post or Off");
+            if (i < 0) throw ToolGuards.Arg("analyzer must be Pre, Post or Off");
             S(59, i);
         }
         if (analyzerRangeDb is { } rd)
         {
             int i = Array.IndexOf(Eq8RangeDb, rd);
-            if (i < 0) throw new ArgumentException("analyzerRangeDb must be 60, 90 or 120");
+            if (i < 0) throw ToolGuards.Arg("analyzerRangeDb must be 60, 90 or 120");
             S(60, i);
         }
         if (analyzerPeak is { } ap) S(61, ap ? 1 : 0);

@@ -87,12 +87,12 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private void RequireArp(int trackId, int index)
     {
         if (E.MidiEffectKind(trackId, index) != 0 || E.MidiEffectParamCount(trackId, index) <= PView)
-            throw new ArgumentException($"MIDI effect {index} on track {trackId} is not a Arp.");
+            throw ToolGuards.Arg($"MIDI effect {index} on track {trackId} is not a Arp.");
     }
     private static int Pick(string[] names, string value, string what)
     {
         int i = Array.FindIndex(names, n => string.Equals(n, value.Trim().Replace(' ', '-').Replace('_', '-'), StringComparison.OrdinalIgnoreCase));
-        return i >= 0 ? i : throw new ArgumentException($"Unknown {what} '{value}'. Use one of: {string.Join(", ", names)}.");
+        return i >= 0 ? i : throw ToolGuards.Arg($"Unknown {what} '{value}'. Use one of: {string.Join(", ", names)}.");
     }
 
     [McpServerTool(Name = "get_arp"), Description(
@@ -155,7 +155,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     {
         RequireArp(trackId, index);
         if (!ArpLanes.TryGetValue(lane.Trim().ToLowerInvariant(), out var l))
-            throw new ArgumentException($"Unknown lane '{lane}'. Use one of: {string.Join(", ", ArpLanes.Keys)}.");
+            throw ToolGuards.Arg($"Unknown lane '{lane}'. Use one of: {string.Join(", ", ArpLanes.Keys)}.");
         for (int s = 0; s < values.Length && s < ArpSteps; s++) MidiParam(trackId, index, l.Base + s, l.From(values[s]));
     });
 
@@ -195,7 +195,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private void RequireChord(int trackId, int index)
     {
         if (E.MidiEffectKind(trackId, index) != 1 || E.MidiEffectParamCount(trackId, index) <= CView)
-            throw new ArgumentException($"MIDI effect {index} on track {trackId} is not a Chord.");
+            throw ToolGuards.Arg($"MIDI effect {index} on track {trackId} is not a Chord.");
     }
 
     [McpServerTool(Name = "get_chord"), Description(
@@ -237,12 +237,12 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (iv is null && type is not null)
         {
             var t = ChordTypes.FirstOrDefault(c => string.Equals(c.Name, type.Trim(), StringComparison.OrdinalIgnoreCase));
-            iv = t.Shifts ?? throw new ArgumentException($"Unknown chord type '{type}'. Use one of: {string.Join(", ", ChordTypes.Select(c => c.Name))}.");
+            iv = t.Shifts ?? throw ToolGuards.Arg($"Unknown chord type '{type}'. Use one of: {string.Join(", ", ChordTypes.Select(c => c.Name))}.");
             for (int s = 0; s < CSlots; s++) S(CVel + s, 0);
         }
         if (iv is not null)
         {
-            if (iv.Length > CSlots) throw new ArgumentException("At most six shifts.");
+            if (iv.Length > CSlots) throw ToolGuards.Arg("At most six shifts.");
             for (int s = 0; s < CSlots; s++) { bool on = s < iv.Length; S(CVoice + s, on ? Math.Clamp(iv[s], -12, 12) : 0); S(COn + s, on ? 1 : 0); }
         }
         if (strumMs is { } st) S(CStrum, Math.Clamp(st, 0, 100));
@@ -252,7 +252,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (foldKey is not null)
         {
             int ki = Array.FindIndex(ChordKeys, x => string.Equals(x, foldKey.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (ki < 0) throw new ArgumentException($"Unknown key '{foldKey}'. Use one of: {string.Join(" ", ChordKeys)}.");
+            if (ki < 0) throw ToolGuards.Arg($"Unknown key '{foldKey}'. Use one of: {string.Join(" ", ChordKeys)}.");
             S(CKey, ki);
         }
         if (foldMode is not null) S(CMode, foldMode.Trim().StartsWith("min", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
@@ -265,7 +265,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     public Task SetChordShift(int trackId, int index, int slot, int? semitones = null, bool? on = null, int? velocity = null) => Mutate(() =>
     {
         RequireChord(trackId, index);
-        if (slot is < 1 or > CSlots) throw new ArgumentException("slot must be 1..6.");
+        if (slot is < 1 or > CSlots) throw ToolGuards.Arg("slot must be 1..6.");
         int s = slot - 1;
         void S(int p, float v) => MidiParam(trackId, index, p, v);
         if (semitones is { } st) { S(CVoice + s, Math.Clamp(st, -12, 12)); if (on is null) S(COn + s, 1); }
@@ -289,7 +289,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private void RequireScale(int trackId, int index)
     {
         if (E.MidiEffectKind(trackId, index) != 2 || E.MidiEffectParamCount(trackId, index) <= SView)
-            throw new ArgumentException($"MIDI effect {index} on track {trackId} is not a Scale.");
+            throw ToolGuards.Arg($"MIDI effect {index} on track {trackId} is not a Scale.");
     }
     private static int ParsePc(string s)
     {
@@ -299,7 +299,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         string[] flats = { "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B" };
         i = Array.FindIndex(flats, x => string.Equals(x, t, StringComparison.OrdinalIgnoreCase));
         if (i >= 0) return i;
-        throw new ArgumentException($"Unknown note '{s}'. Use C, C#/Db … B.");
+        throw ToolGuards.Arg($"Unknown note '{s}'. Use C, C#/Db … B.");
     }
     private int ScaleMask(int trackId, int index)
     {
@@ -370,7 +370,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (scale is not null)
         {
             int si = Array.FindIndex(ScaleIds, x => string.Equals(x, scale.Trim().Replace(' ', '-'), StringComparison.OrdinalIgnoreCase));
-            if (si < 0) throw new ArgumentException($"Unknown scale '{scale}'. Use one of: {string.Join(", ", ScaleIds)}.");
+            if (si < 0) throw ToolGuards.Arg($"Unknown scale '{scale}'. Use one of: {string.Join(", ", ScaleIds)}.");
             if (si == SCustom) ScaleMakeCustom(trackId, index); else S(SScale, si);
         }
         int[]? rel = degrees;
@@ -387,7 +387,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (fold is not null)
         {
             int fi = Array.FindIndex(ScaleFolds, x => string.Equals(x, fold.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (fi < 0) throw new ArgumentException("fold must be nearest, down or up.");
+            if (fi < 0) throw ToolGuards.Arg("fold must be nearest, down or up.");
             S(SFold, fi);
         }
         if (transpose is { } t) S(STrans, Math.Clamp(t, -24, 24));
@@ -426,7 +426,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private void RequireLength(int trackId, int index)
     {
         if (E.MidiEffectKind(trackId, index) != 3 || E.MidiEffectParamCount(trackId, index) <= LView)
-            throw new ArgumentException($"MIDI effect {index} on track {trackId} is not a Length.");
+            throw ToolGuards.Arg($"MIDI effect {index} on track {trackId} is not a Length.");
     }
 
     [McpServerTool(Name = "get_length"), Description(
@@ -474,7 +474,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         {
             string d = division.Trim().Replace("D", ".", StringComparison.OrdinalIgnoreCase).Replace("t", "T");
             int di = Array.FindIndex(LenDivs, x => string.Equals(x, d, StringComparison.OrdinalIgnoreCase));
-            if (di < 0) throw new ArgumentException($"Unknown division '{division}'. Use one of: {string.Join(" ", LenDivs)}.");
+            if (di < 0) throw ToolGuards.Arg($"Unknown division '{division}'. Use one of: {string.Join(" ", LenDivs)}.");
             S(LDiv, di); S(LGate, 1); S(LMode, 0);
         }
         if (ms is { } m) { S(LMs, Math.Clamp(m, 10, 2000)); S(LMode, 1); }
@@ -483,13 +483,13 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         {
             string mm = mode.Trim().ToLowerInvariant();
             int mi = mm.StartsWith("gate", StringComparison.Ordinal) || mm == "%" ? 2 : Array.IndexOf(LenModes, mm);
-            if (mi < 0) throw new ArgumentException($"Unknown mode '{mode}'. Use one of: sync, ms, gate.");
+            if (mi < 0) throw ToolGuards.Arg($"Unknown mode '{mode}'. Use one of: sync, ms, gate.");
             S(LMode, mi);
         }
         if (startFrom is not null)
         {
             string sf = startFrom.Trim().ToLowerInvariant().Replace(" ", "-").Replace("_", "-");
-            if (sf is not ("note-on" or "on" or "note-off" or "off")) throw new ArgumentException("startFrom must be note-on or note-off.");
+            if (sf is not ("note-on" or "on" or "note-off" or "off")) throw ToolGuards.Arg("startFrom must be note-on or note-off.");
             S(LTrig, sf.EndsWith("off", StringComparison.Ordinal) ? 1 : 0);
         }
         if (velToLenPercent is { } v) S(LVel, Math.Clamp(v, -100, 100) / 100f);
@@ -515,7 +515,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private void RequireVelocity(int trackId, int index)
     {
         if (E.MidiEffectKind(trackId, index) != 4 || E.MidiEffectParamCount(trackId, index) <= VView)
-            throw new ArgumentException($"MIDI effect {index} on track {trackId} is not a Velocity.");
+            throw ToolGuards.Arg($"MIDI effect {index} on track {trackId} is not a Velocity.");
     }
 
     [McpServerTool(Name = "get_velocity"), Description(
@@ -570,7 +570,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (mode is not null)
         {
             int m = Array.IndexOf(VelModes, mode.Trim().ToLowerInvariant());
-            if (m < 0) throw new ArgumentException($"Unknown mode '{mode}'. Use one of: curve, compand, fixed.");
+            if (m < 0) throw ToolGuards.Arg($"Unknown mode '{mode}'. Use one of: curve, compand, fixed.");
             S(VMode, m);
         }
         if (outLow is not null || outHigh is not null)
@@ -586,7 +586,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (randomDirection is not null)
         {
             int di = Array.IndexOf(VelDirs, randomDirection.Trim().ToLowerInvariant());
-            if (di < 0) throw new ArgumentException($"Unknown randomDirection '{randomDirection}'. Use one of: both, up, down.");
+            if (di < 0) throw ToolGuards.Arg($"Unknown randomDirection '{randomDirection}'. Use one of: both, up, down.");
             S(VDir, di);
         }
         if (view is not null) S(VView, view.Trim().Equals("S", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
@@ -608,7 +608,7 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
     private void RequireRandom(int trackId, int index)
     {
         if (E.MidiEffectKind(trackId, index) != 5 || E.MidiEffectParamCount(trackId, index) <= RLockBar)
-            throw new ArgumentException($"MIDI effect {index} on track {trackId} is not a Random.");
+            throw ToolGuards.Arg($"MIDI effect {index} on track {trackId} is not a Random.");
     }
 
     [McpServerTool(Name = "get_random"), Description(
@@ -655,13 +655,13 @@ public sealed class MidiFxTools(IAudioEngine engine, IEngineDispatch dispatch, I
         if (distribution is not null)
         {
             int di = Array.IndexOf(RandDists, distribution.Trim().ToLowerInvariant());
-            if (di < 0) throw new ArgumentException($"Unknown distribution '{distribution}'. Use one of: gauss, even, walk.");
+            if (di < 0) throw ToolGuards.Arg($"Unknown distribution '{distribution}'. Use one of: gauss, even, walk.");
             S(RDist, di);
         }
         if (rate is not null)
         {
             string r = rate.Trim().ToLowerInvariant().Replace(" ", "-").Replace("_", "-");
-            if (r is not ("per-note" or "note" or "per-bar" or "bar")) throw new ArgumentException("rate must be per-note or per-bar.");
+            if (r is not ("per-note" or "note" or "per-bar" or "bar")) throw ToolGuards.Arg("rate must be per-note or per-bar.");
             S(RRate, r.EndsWith("bar", StringComparison.Ordinal) ? 1 : 0);
         }
         if (stayInScale is { } sc) S(RScale, sc ? 1 : 0);

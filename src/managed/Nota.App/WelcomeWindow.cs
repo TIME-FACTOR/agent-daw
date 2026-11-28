@@ -207,7 +207,7 @@ public sealed class WelcomeWindow : NotaWindow
 
         // The user manual, for a first launch that wants a guided start.
         var docsBtn = FooterLink(Loc.T("common.documentation"));
-        docsBtn.Click += (_, _) => NotaDocs.Open(this, "start-here/first-track");
+        docsBtn.Click += (_, _) => NotaDocs.Open(this, NotaDocs.FirstTrack);
         Grid.SetColumn(docsBtn, 2);
         footer.Children.Add(docsBtn);
 

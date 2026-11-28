@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the audio file is checked first.
 //
 // MCP tools — engine info + audition. (Audio/MIDI device enumeration lives in separate services
 // and is a Phase-2 addition.)
@@ -28,7 +29,7 @@ public sealed class SettingsTools(IAudioEngine engine, IEngineDispatch dispatch,
         Math.Clamp(E.CpuLoad, 0f, 1f), processCpu?.CorePercent(), processCpu?.LogicalCpus ?? Environment.ProcessorCount));
 
     [McpServerTool(Name = "preview_file"), Description("Audition an audio file (WAV/FLAC/MP3) through the master, without adding it to the project.")]
-    public Task PreviewFile(string path) => Mutate(() => E.PreviewFile(path));
+    public Task PreviewFile(string path) => Mutate(() => E.PreviewFile(ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles)));
 
     [McpServerTool(Name = "stop_preview"), Description("Stop the file audition started by preview_file.")]
     public Task StopPreview() => Mutate(() => E.StopPreview());

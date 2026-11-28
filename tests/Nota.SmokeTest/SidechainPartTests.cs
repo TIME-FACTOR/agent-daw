@@ -360,7 +360,7 @@ internal static class SidechainPartTests
             $"sc parts: set_device_sidechain keys a pad; get_device_sidechain reads \"{got.SourceName}\"");
         bool threw = false;
         try { tools.SetDeviceSidechain(rig.Bass, rig.Comp, rig.Drums, sourcePart: 7).Wait(); }
-        catch (Exception x) when (x is ArgumentException or AggregateException) { threw = true; }
+        catch (Exception x) when (x is ArgumentException or AggregateException or ModelContextProtocol.McpException) { threw = true; }
         yield return (threw && e.DeviceSidechainKey(rig.Bass, rig.Comp).Part == kick, "sc parts: a part that doesn't exist is an error and keeps the key");
         tools.SetDeviceSidechain(rig.Bass, rig.Comp, rig.Drums).Wait();
         yield return (e.DeviceSidechainKey(rig.Bass, rig.Comp) == new SidechainKey(rig.Drums, -1), "sc parts: set_device_sidechain without a part keys the whole track");

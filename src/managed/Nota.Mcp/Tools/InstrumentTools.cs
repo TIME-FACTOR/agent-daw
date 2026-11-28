@@ -35,7 +35,7 @@ public sealed class InstrumentTools(IAudioEngine engine, IEngineDispatch dispatc
     public Task<bool> SetTrackInstrument([Description("Instrument track id")] int trackId, [Description("Instrument kind id from list_instrument_kinds")] int kind) => Mutate(() =>
     {
         if (!E.SetTrackBuiltinInstrument(trackId, kind))
-            throw new InvalidOperationException($"Track {trackId} isn't an instrument track, or kind {kind} isn't a built-in instrument.");
+            throw ToolGuards.State($"Track {trackId} isn't an instrument track, or kind {kind} isn't a built-in instrument.");
         return true;
     });
 

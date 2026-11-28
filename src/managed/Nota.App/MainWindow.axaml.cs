@@ -626,6 +626,7 @@ public partial class MainWindow : Window
         App.Services.GetRequiredService<ArrangementRefresh>().OnSelectTrack = id => Timeline.SelectTrackFromOutside(id);
         App.Services.GetRequiredService<ArrangementRefresh>().OnSaveProjectAs = SaveProjectAsAsync;
         _ = App.Services.GetRequiredService<McpService>().ApplyAsync();
+        AgentOneLink.Start();   // Agent DAW: wear what Agent One wears, and follow it
 
         // TEMP visual-check hook (NOTA_DEBUG_SESSION) — Amplifier card on an audio track.
         if (Environment.GetEnvironmentVariable("NOTA_DEBUG_SESSION") is not null)

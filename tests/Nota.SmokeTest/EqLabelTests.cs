@@ -204,7 +204,7 @@ internal static class EqLabelTests
         float freqBefore = e.DeviceGetParam(t, d, 2 * 5 + 2);
         bool refused = false;
         try { tools.SetEq8Band(t, d, 3, label: "Changed", freqHz: 5000, slope: 36).GetAwaiter().GetResult(); }
-        catch (ArgumentException) { refused = true; }
+        catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { refused = true; }
         yield return (refused && L(e, t, d, 2) == "Presence" && e.DeviceGetParam(t, d, 2 * 5 + 2) == freqBefore,
             "a refused set_eq8_band (bad slope) changes neither the text nor the params");
     }

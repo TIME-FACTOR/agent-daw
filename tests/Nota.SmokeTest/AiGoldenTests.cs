@@ -196,7 +196,7 @@ internal static class AiGoldenTests
 
         var none = new Nota.Mcp.Tools.AiTools(eng, new SyncDispatch(), new NoRefresh(), new FixedModels(null, null, null), new ClipAi(eng, new FixedModels(null, null, null)));
         string? msg = null;
-        try { none.SeparateStems(t, c).GetAwaiter().GetResult(); } catch (InvalidOperationException e) { msg = e.Message; }
+        try { none.SeparateStems(t, c).GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException e) when (e.InnerException is InvalidOperationException) { msg = e.Message; }
         yield return (msg?.Contains("Settings → Downloads → AI Models") == true, "without the model, separate_stems tells the AI to ask the user to install it");
     }
 

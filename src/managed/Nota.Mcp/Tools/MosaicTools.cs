@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the SFZ file and the sample folder are checked first.
 //
 // MCP tools — Nota Mosaic (instrument kind 17), the multisample instrument: read it, shape its
 // shared sound in musical units, edit zones and groups, import an SFZ, map a folder of samples
@@ -191,7 +192,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "and what Mosaic ignored (modulation it doesn't play), and the articulation controllers with their values.")]
     public Task<SfzImport> ImportSfz(string path, int trackId = -1, string? controllers = null) => Mutate(() =>
     {
-        if (!File.Exists(path)) return new SfzImport(-1, $"error: no such file {path}", 0, 0, 0, 0, 0, Array.Empty<string>(), Array.Empty<string>());
+        path = ToolGuards.ExistingFile(path, "path", new[] { ".sfz" });
         var ccs = new Dictionary<int, int>();
         foreach (var part in (controllers ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -220,6 +221,7 @@ public sealed class MosaicTools(IAudioEngine engine, IEngineDispatch dispatch, I
     public async Task<MultisampleResult> CreateMultisample(string folder, bool dryRun = true, string? instrument = null, int trackId = -1,
         bool savePresets = false, string? octave = null, int edgeStretch = 12)
     {
+        folder = ToolGuards.ExistingFolder(folder, "folder");
         var opt = new MultisampleOptions { EdgeStretch = Math.Clamp(edgeStretch, 0, 48) };
         if (octave is not null) opt.OctaveShift = octave.Trim().ToUpperInvariant() == "C3" ? 12 : 0;
         var prop = await Task.Run(() => Directory.Exists(folder) ? MultisampleMapper.MapFolder(folder, opt, packs.DetectNote) : new MultisampleProposal());

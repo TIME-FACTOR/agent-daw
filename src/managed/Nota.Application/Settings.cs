@@ -101,6 +101,10 @@ public sealed class Settings
     /// <summary>The Mixer's strip layout (specs/070): false = regular strips, true = compact
     /// 72 px strips. Shared by the docked panel and the pop-out window.</summary>
     public bool MixerCompact { get; set; }
+    /// <summary>Agent DAW: wear the skin or look Agent One wears (Preferences → Appearance →
+    /// Match Agent One). On by default; it changes nothing until Agent One has said what it wears.
+    /// A pick on a theme card, another appearance mode or an agent's apply_theme turns it off.</summary>
+    public bool MatchAgentOne { get; set; } = true;
     /// <summary>Record a project version on every save (the History tab). On by default.</summary>
     public bool KeepVersionHistory { get; set; } = true;
     /// <summary>Bars of metronome count-in before Play / Record from stop (0 = off). Set from

@@ -53,9 +53,9 @@ public sealed class HistoryTools(
         [Description("What this version is or what changed; optional")] string? note = null)
     {
         var path = await Read(() => project.ProjectPath)
-                   ?? throw new InvalidOperationException("The project has never been saved — ask the user to save it in Agent DAW first.");
+                   ?? throw ToolGuards.State("The project has never been saved — ask the user to save it in Agent DAW first.");
         if (!await await Read(() => project.SaveVersionAsync(string.IsNullOrWhiteSpace(note) ? null : note.Trim())))
-            throw new InvalidOperationException("The project couldn't be saved (see Agent DAW's status bar).");
+            throw ToolGuards.State("The project couldn't be saved (see Agent DAW's status bar).");
         if (!await Read(() => project.HistoryEnabled)) return null;   // saved, but versions are off
         var state = history.Read(path);
         return state.HeadVersion is { } head ? Info(head, state.Head) : null;
@@ -70,14 +70,14 @@ public sealed class HistoryTools(
         [Description("Throw away edits made since the last save instead of refusing")] bool discardUnsavedChanges = false)
     {
         var (path, dirty) = await Read(() => (project.ProjectPath, project.HasUnsavedChanges));
-        if (path is null) throw new InvalidOperationException("The project has no saved versions yet.");
+        if (path is null) throw ToolGuards.State("The project has no saved versions yet.");
         var target = history.Read(path).Versions.FirstOrDefault(v => v.Id == versionId)
-                     ?? throw new ArgumentException($"No version '{versionId}' — see list_versions.");
-        if (!target.CanOpen) throw new InvalidOperationException("That version was saved by a newer Agent DAW and can't be opened here.");
+                     ?? throw ToolGuards.Arg($"No version '{versionId}' — see list_versions.");
+        if (!target.CanOpen) throw ToolGuards.State("That version was saved by a newer Agent DAW and can't be opened here.");
         if (dirty && !discardUnsavedChanges)
-            throw new InvalidOperationException("The project has unsaved changes — save_version first, or pass discardUnsavedChanges: true.");
+            throw ToolGuards.State("The project has unsaved changes — save_version first, or pass discardUnsavedChanges: true.");
         if (!await await Read(() => project.SwitchToVersionAsync(versionId)))
-            throw new InvalidOperationException("Couldn't switch to that version (see Agent DAW's status bar).");
+            throw ToolGuards.State("Couldn't switch to that version (see Agent DAW's status bar).");
         var state = history.Read(path);
         return Info(state.Versions.First(v => v.Id == versionId), state.Head);
     }
@@ -90,9 +90,9 @@ public sealed class HistoryTools(
         [Description("New note; \"\" clears it")] string? note = null,
         [Description("Star (true) or unstar (false)")] bool? starred = null)
     {
-        var path = await Read(() => project.ProjectPath) ?? throw new InvalidOperationException("The project has no saved versions yet.");
+        var path = await Read(() => project.ProjectPath) ?? throw ToolGuards.State("The project has no saved versions yet.");
         if (history.Read(path).Versions.All(v => v.Id != versionId))
-            throw new ArgumentException($"No version '{versionId}' — see list_versions.");
+            throw ToolGuards.Arg($"No version '{versionId}' — see list_versions.");
         if (label is not null) history.SetLabel(path, versionId, label);
         if (note is not null) history.SetNote(path, versionId, note);
         if (starred is { } s) history.SetStarred(path, versionId, s);

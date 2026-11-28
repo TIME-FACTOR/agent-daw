@@ -70,7 +70,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     public async Task<string> GetTheme(
         [Description("Theme id from list_themes, e.g. studio-dark")] string id,
         [Description("\"new\" (default): the file as it is; \"classic\": a built-in's classic palette")] string? look = null) =>
-        await Read(() => themes.GetFile(id, look)) ?? throw new ArgumentException($"No theme '{id}' — see list_themes.");
+        await Read(() => themes.GetFile(id, look)) ?? throw ToolGuards.Arg($"No theme '{id}' — see list_themes.");
 
     [McpServerTool(Name = "set_look"), Description(
         "Switch Agent DAW's look and store it, as Preferences → Appearance → Look does: \"new\" (the current look) or "
@@ -150,7 +150,7 @@ public sealed class ThemeTools(IAudioEngine engine, IEngineDispatch dispatch, IA
     public async Task<WornResult> ApplyTheme([Description("Theme id from list_themes")] string id)
     {
         var error = await Read(() => themes.Apply(id));
-        if (error is not null) throw new ArgumentException(error);
+        if (error is not null) throw ToolGuards.Arg(error);
         return new WornResult(id);
     }
 

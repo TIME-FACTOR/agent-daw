@@ -28,11 +28,20 @@ public sealed class TransportTools(IAudioEngine engine, IEngineDispatch dispatch
     public Task FitArrangement() => Read(() => { _fit.FitSong(); return true; });
 
     [McpServerTool(Name = "select_track"), Description("Select a track as a click on its header does: the device panel and the other views follow. Changes only the view, never the project.")]
-    public Task SelectTrack([Description("Track id")] int trackId) => Read(() => { _fit.SelectTrack(trackId); return true; });
+    public Task SelectTrack([Description("Track id")] int trackId) => Read(() => { RequireTrack(trackId); _fit.SelectTrack(trackId); return true; });
 
     [McpServerTool(Name = "save_project_as"), Description("Save the open project as a new .agentdaw project at a full path the user named (the extension is added when missing). Never overwrites: a path that already exists is refused. Returns the saved path, or an error.")]
     public async Task<string> SaveProjectAs([Description("Full path of the new project, e.g. /Users/me/Music/Song.agentdaw")] string path)
-        => await await Read(() => _fit.SaveProjectAs(path)) ?? throw new InvalidOperationException("Not saved: give a full path where nothing exists yet.");
+    {
+        var full = ToolGuards.FullPath(path, "path");
+        if (!full.EndsWith(ProjectBundle.Extension, StringComparison.OrdinalIgnoreCase)) full += ProjectBundle.Extension;
+        if (Directory.Exists(full) || File.Exists(full))
+            throw ToolGuards.Refuse($"{full} already exists; save_project_as never overwrites. Pick another name.");
+        if (Path.GetDirectoryName(full) is not { Length: > 0 } dir || !Directory.Exists(dir))
+            throw ToolGuards.Refuse($"The folder {Path.GetDirectoryName(full)} does not exist.");
+        await Read(() => { if (E.IsRecording) throw ToolGuards.Refuse("A take is recording; stop the transport first."); return 0; });
+        return await await Read(() => _fit.SaveProjectAs(full)) ?? throw ToolGuards.Refuse($"{full} could not be saved; the status bar says why.");
+    }
 
     [McpServerTool(Name = "stop"), Description("Stop playback (a second stop returns the playhead to the start).")]
     public Task StopTransport() => Mutate(() => E.StopTransport());
@@ -50,18 +59,31 @@ public sealed class TransportTools(IAudioEngine engine, IEngineDispatch dispatch
         }));
 
     [McpServerTool(Name = "seek"), Description("Move the playhead to a beat position (0 = bar 1).")]
-    public Task Seek([Description("Target position in beats")] double beat) => Mutate(() => E.Seek(Math.Max(0, beat)));
+    public Task Seek([Description("Target position in beats")] double beat) => Mutate(() => E.Seek(ToolGuards.Beat(beat, "beat")));
 
-    [McpServerTool(Name = "set_tempo"), Description("Set the project tempo in beats per minute.")]
-    public Task SetTempo([Description("Tempo in BPM (e.g. 120)")] double bpm) => Mutate(() => E.SetBpm(Math.Clamp(bpm, 20, 300)));
+    [McpServerTool(Name = "set_tempo"), Description("Set the project tempo in beats per minute (20..300).")]
+    public Task SetTempo([Description("Tempo in BPM (e.g. 120)")] double bpm) => Mutate(() => E.SetBpm(ToolGuards.InRange(bpm, 20, 300, "bpm")));
 
     [McpServerTool(Name = "set_time_signature"), Description("Set the time signature, e.g. numerator=4 denominator=4.")]
     public Task SetTimeSignature([Description("Beats per bar")] int numerator, [Description("Beat unit (1,2,4,8,16)")] int denominator)
-        => Mutate(() => E.SetTimeSignature(Math.Clamp(numerator, 1, 32), Math.Clamp(denominator, 1, 32)));
+        => Mutate(() =>
+        {
+            ToolGuards.InRange(numerator, 1, 32, "numerator");
+            if (denominator is not (1 or 2 or 4 or 8 or 16 or 32))
+                throw ToolGuards.Refuse($"denominator must be 1, 2, 4, 8, 16 or 32 (got {denominator}).");
+            E.SetTimeSignature(numerator, denominator);
+        });
 
     [McpServerTool(Name = "set_loop"), Description("Enable/disable the loop region and set its start/end in beats.")]
     public Task SetLoop([Description("Loop on/off")] bool enabled, [Description("Loop start beat")] double startBeat, [Description("Loop end beat")] double endBeat)
-        => Mutate(() => E.SetLoop(enabled, Math.Max(0, startBeat), Math.Max(startBeat, endBeat)));
+        => Mutate(() =>
+        {
+            ToolGuards.Beat(startBeat, "startBeat");
+            ToolGuards.Beat(endBeat, "endBeat");
+            if (enabled && endBeat - startBeat < ToolGuards.MinLength)
+                throw ToolGuards.Refuse($"endBeat ({endBeat}) must be after startBeat ({startBeat}).");
+            E.SetLoop(enabled, startBeat, Math.Max(startBeat, endBeat));
+        });
 
     [McpServerTool(Name = "set_loop_record_mode"), Description("Loop record mode for MIDI recorded with the loop on: replace=false overdubs (every pass adds to the take), replace=true keeps only the latest pass you play on. Applies from the next pass; an app preference.")]
     public Task SetLoopRecordMode([Description("true = replace, false = overdub")] bool replace) => Mutate(() => E.SetLoopRecordMode(replace));

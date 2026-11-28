@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: audio files are checked (full path, exists, a format the engine reads) before loading.
 //
 // MCP tools — loading audio samples into sample-based instruments: the built-in Sampler (kind 1),
 // the Grain granular synth (kind 10), and a Sampler inside a rack chain. rootNote is the MIDI note
@@ -26,6 +27,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "from a note in the file name (\"Piano_C4.wav\" → C4), falling back to rootNote.")]
     public Task<int> AddSamplerTrack(string path, int rootNote = 60, bool detectRoot = false) => Mutate(() =>
     {
+        path = ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles);
         int id = E.AddSamplerInstrumentTrack();
         if (id > 0) E.SetTrackSamplerSample(id, path, RootFor(path, rootNote, detectRoot));
         return id;
@@ -35,7 +37,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
         "Load an audio file into an existing Sampler track (kind 1), keeping its settings. detectRoot = take the root from a note in the "
         + "file name, falling back to rootNote.")]
     public Task<bool> LoadSamplerSample(int trackId, string path, int rootNote = 60, bool detectRoot = false)
-        => Mutate(() => E.SetTrackSamplerSample(trackId, path, RootFor(path, rootNote, detectRoot)));
+        => Mutate(() => { path = ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles); return E.SetTrackSamplerSample(trackId, path, RootFor(path, rootNote, detectRoot)); });
 
     [McpServerTool(Name = "set_sampler_root"), Description("Set the Sampler's root note (the MIDI note that plays the sample at its original pitch).")]
     public Task<bool> SetSamplerRoot(int trackId, int rootNote) => Mutate(() => E.SetTrackSamplerRoot(trackId, rootNote));
@@ -223,6 +225,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "root from a note in the file name, falling back to rootNote.")]
     public Task<int> AddGrainTrack(string path, int rootNote = 60, bool detectRoot = false) => Mutate(() =>
     {
+        path = ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles);
         int id = E.AddGrainSynthTrack();
         if (id > 0) E.SetTrackGrainSample(id, path, RootFor(path, rootNote, detectRoot));
         return id;
@@ -232,7 +235,7 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
         "Load an audio file into an existing Grain granular track (kind 10). detectRoot = take the root from a note in the file "
         + "name, falling back to rootNote.")]
     public Task<bool> LoadGrainSample(int trackId, string path, int rootNote = 60, bool detectRoot = false)
-        => Mutate(() => E.SetTrackGrainSample(trackId, path, RootFor(path, rootNote, detectRoot)));
+        => Mutate(() => { path = ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles); return E.SetTrackGrainSample(trackId, path, RootFor(path, rootNote, detectRoot)); });
 
     [McpServerTool(Name = "set_grain_root"), Description(
         "Set a Grain track's root note (the MIDI note that plays the sample at its original pitch, C4 = 60).")]
@@ -250,5 +253,5 @@ public sealed class SampleTools(IAudioEngine engine, IEngineDispatch dispatch, I
     [McpServerTool(Name = "load_chain_sample"), Description(
         "Load an audio file into a rack chain's Sampler (Instrument/Drum Rack). Keeps the chain's params + devices.")]
     public Task<bool> LoadChainSample(int trackId, int chain, string path, int rootNote = 60)
-        => Mutate(() => E.RackSetChainSamplerSample(trackId, chain, path, rootNote));
+        => Mutate(() => E.RackSetChainSamplerSample(trackId, chain, ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles), rootNote));
 }

@@ -7635,7 +7635,7 @@ Console.WriteLine("-- EQ-8 --");
     Check(mr.SpectrumValid && mr.InputSpectrum.Length == 24 && mr.OutputSpectrum.Length == 24 && mr.Summary.Length > 0 && mr.Live.Length > 0
           && mr.SampleRate > 1000 && mr.OutputPeakDb > -60, $"MCP read_eq8 reports settings, levels and spectra (out {mr.OutputPeakDb} dBFS)");
     bool threw = false;
-    try { tools.SetEq8Band(qt, qd, 1, channel: "Centre").GetAwaiter().GetResult(); } catch (ArgumentException) { threw = true; }
+    try { tools.SetEq8Band(qt, qd, 1, channel: "Centre").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw = true; }
     Check(threw, "MCP set_eq8_band rejects an unknown channel");
     var ma = tools.SetEq8(qt, qd, analyzerRangeDb: 120, analyzerPeak: true).Result;
     Check(ma.AnalyzerRangeDb == 120 && ma.AnalyzerPeak && qe.DeviceGetParam(qt, qd, 60) == 2 && qe.DeviceGetParam(qt, qd, 61) == 1,
@@ -8450,7 +8450,7 @@ Console.WriteLine("-- Velocity --");
         Play(0.5f);
         st = mcp.GetVelocity(t, 0).GetAwaiter().GetResult();
         Check(st.LastNotes.Length > 0 && st.LastNotes[^1].In == 64 && st.LastNotes[^1].Out == 64 && st.NotesShaped > 0, "MCP reports the last notes in → out");
-        bool threw = false; try { mcp.SetVelocity(t, 0, mode: "loud").GetAwaiter().GetResult(); } catch (ArgumentException) { threw = true; }
+        bool threw = false; try { mcp.SetVelocity(t, 0, mode: "loud").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw = true; }
         Check(threw, "MCP rejects an unknown mode");
     }
 }
@@ -8622,7 +8622,7 @@ Console.WriteLine("-- Random --");
               && st.LockBar == 3 && st.View == "S", "MCP set_random / get_random round-trip in musical units");
         mcp.SetRandom(t, 0, reroll: true, view: "L").GetAwaiter().GetResult();
         Check(mcp.GetRandom(t, 0).GetAwaiter().GetResult().Seed == 78, "MCP reroll moves to the next seed");
-        bool threw = false; try { mcp.SetRandom(t, 0, distribution: "pink").GetAwaiter().GetResult(); } catch (ArgumentException) { threw = true; }
+        bool threw = false; try { mcp.SetRandom(t, 0, distribution: "pink").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw = true; }
         Check(threw, "MCP set_random rejects an unknown distribution");
     }
 
@@ -12042,7 +12042,7 @@ Console.WriteLine("-- Flanger (effect kind 23) --");
         var r2 = ftools.SetFlanger(ft, fdi, rateHz: 0.5).Result;
         Check(!r2.Sync && Math.Abs(0.02 * Math.Pow(400, fe.DeviceGetParam(ft, fdi, 0)) - 0.5) < 1e-3, "set_flanger rateHz switches to free run");
         bool threw = false;
-        try { ftools.SetFlanger(ft, fdi, division: "1/5").GetAwaiter().GetResult(); } catch (ArgumentException) { threw = true; }
+        try { ftools.SetFlanger(ft, fdi, division: "1/5").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw = true; }
         Check(threw, "set_flanger rejects an unknown division");
         for (int i = 0; i < fpc; i++) fe.DeviceSetParam(ft, fdi, i, fe.DeviceParamDefault(ft, fdi, i));
     }
@@ -12269,8 +12269,8 @@ Console.WriteLine("-- Phaser (effect kind 24) --");
         var r2 = ptools.SetPhaser(pt, pdi, rateHz: 0.5).Result;
         Check(!r2.Sync && Math.Abs(0.02 * Math.Pow(400, pe.DeviceGetParam(pt, pdi, 0)) - 0.5) < 1e-3, "set_phaser rateHz switches to free run");
         bool threw = false, threw2 = false;
-        try { ptools.SetPhaser(pt, pdi, division: "1/5").GetAwaiter().GetResult(); } catch (ArgumentException) { threw = true; }
-        try { ptools.SetPhaser(pt, pdi, stages: 5).GetAwaiter().GetResult(); } catch (ArgumentException) { threw2 = true; }
+        try { ptools.SetPhaser(pt, pdi, division: "1/5").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw = true; }
+        try { ptools.SetPhaser(pt, pdi, stages: 5).GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw2 = true; }
         Check(threw && threw2, "set_phaser rejects an unknown division or stage count");
         for (int i = 0; i < ppc; i++) pe.DeviceSetParam(pt, pdi, i, pe.DeviceParamDefault(pt, pdi, i));
     }
@@ -12487,8 +12487,8 @@ Console.WriteLine("-- Chorus (effect kind 25) --");
         Check(!r2.Sync && Math.Abs(0.02 * Math.Pow(400, ce.DeviceGetParam(ct, cdi, 0)) - 5.5) < 1e-3 && r2.MixPercent == 100
               && r2.State == "wet only" && r2.HpfHz == 0, "set_chorus rateHz switches to free run; Vibrato reads wet only");
         bool threw = false, threw2 = false;
-        try { ctools.SetChorus(ct, cdi, division: "1/5").GetAwaiter().GetResult(); } catch (ArgumentException) { threw = true; }
-        try { ctools.SetChorus(ct, cdi, mode: "flanger").GetAwaiter().GetResult(); } catch (ArgumentException) { threw2 = true; }
+        try { ctools.SetChorus(ct, cdi, division: "1/5").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw = true; }
+        try { ctools.SetChorus(ct, cdi, mode: "flanger").GetAwaiter().GetResult(); } catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { threw2 = true; }
         Check(threw && threw2, "set_chorus rejects an unknown division or mode");
         CDefaults();
     }
@@ -14833,8 +14833,8 @@ Console.WriteLine("-- MCP tools --");
     var mcpCtl = mcpMidi.GetClipControllers(mcpT, mcpClip).Result;
     bool mcpBadCtl = false;
     try { mcpMidi.SetClipController(mcpT, mcpClip, "cc121", Array.Empty<Nota.Mcp.Tools.MidiTools.ControllerPoint>()).Wait(); }
-    catch (AggregateException ex) when (ex.InnerException is ArgumentException) { mcpBadCtl = true; }
-    catch (ArgumentException) { mcpBadCtl = true; }
+    catch (AggregateException ex) when (ex.InnerException is ModelContextProtocol.McpException { InnerException: ArgumentException }) { mcpBadCtl = true; }
+    catch (ModelContextProtocol.McpException mx) when (mx.InnerException is ArgumentException) { mcpBadCtl = true; }
     Check(mcpCtl.Length == 2 && mcpCtl[0].Ctl == 11 && mcpCtl[0].Name == "Expression" && mcpCtl[1].Name == "Sustain"
           && mcpCtl[1].Points.Length == 2 && mcpBadCtl,
           $"MCP set/get_clip_controller round-trip by name and number; a reserved CC is refused ({mcpCtl.Length})");
@@ -16132,6 +16132,7 @@ foreach (var (ok, label) in AppUpdaterTests.Run()) Check(ok, label);
 // --- Agent DAW brand pass ---
 Console.WriteLine("-- brand --");
 foreach (var (ok, label) in Nota.SmokeTest.BrandTests.Run()) Check(ok, label);
+foreach (var (ok, label) in Nota.SmokeTest.AgentDawHardeningTests.Run()) Check(ok, label);
 
 Console.WriteLine(failures == 0 ? "SMOKE TEST PASSED" : $"SMOKE TEST FAILED ({failures})");
 return failures == 0 ? 0 : 1;

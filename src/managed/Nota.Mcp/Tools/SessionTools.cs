@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Modified for Agent DAW: the audio file is checked first.
 //
 // MCP tools — the Session (clip-launcher) view: a grid of slots (scene × track). A slot holds a
 // looping MIDI or audio clip you launch/stop live; launches quantise to the global launch grid
@@ -41,7 +42,7 @@ public sealed class SessionTools(IAudioEngine engine, IEngineDispatch dispatch, 
     private static int Parse(string? value, string[] names, string what)
     {
         int i = Array.IndexOf(names, (value ?? "").Trim().ToLowerInvariant());
-        if (i < 0) throw new ArgumentException($"Unknown {what} \"{value}\" — use one of: {string.Join(", ", names)}.");
+        if (i < 0) throw ToolGuards.Arg($"Unknown {what} \"{value}\" — use one of: {string.Join(", ", names)}.");
         return i;
     }
 
@@ -95,7 +96,7 @@ public sealed class SessionTools(IAudioEngine engine, IEngineDispatch dispatch, 
         => Mutate(() => E.AddSessionMidiClip(trackId, scene, Math.Max(0.25, lengthBeats)));
 
     [McpServerTool(Name = "add_session_audio_file"), Description("Load an audio file (WAV/FLAC/MP3) into a session slot as a looping clip.")]
-    public Task<bool> AddSessionAudioFile(int trackId, int scene, string path) => Mutate(() => E.AddSessionAudioFile(trackId, scene, path));
+    public Task<bool> AddSessionAudioFile(int trackId, int scene, string path) => Mutate(() => E.AddSessionAudioFile(trackId, scene, ToolGuards.ExistingFile(path, "path", ToolGuards.AudioFiles)));
 
     [McpServerTool(Name = "clear_session_slot"), Description("Delete the clip in a session slot (stops it first if it is playing). Returns false if the slot was already empty.")]
     public Task<bool> ClearSessionSlot(int trackId, int scene) => Mutate(() => E.ClearSessionSlot(trackId, scene));
@@ -141,7 +142,7 @@ public sealed class SessionTools(IAudioEngine engine, IEngineDispatch dispatch, 
         double? followBeats = null, int? jumpScene = null) => Mutate(() =>
     {
         if (!E.TryGetSessionClipProps(trackId, scene, out var p))
-            throw new ArgumentException($"Slot (track {trackId}, scene {scene}) is empty.");
+            throw ToolGuards.Arg($"Slot (track {trackId}, scene {scene}) is empty.");
         E.BeginUndoGroup();
         try
         {
@@ -177,7 +178,7 @@ public sealed class SessionTools(IAudioEngine engine, IEngineDispatch dispatch, 
     public Task SetScene(int scene, string? name = null, int? color = null, double? tempo = null, string? signature = null,
         double? followNextAfterBeats = null) => Mutate(() =>
     {
-        if (!E.TryGetSceneProps(scene, out var p)) throw new ArgumentException($"No scene {scene}.");
+        if (!E.TryGetSceneProps(scene, out var p)) throw ToolGuards.Arg($"No scene {scene}.");
         E.BeginUndoGroup();
         try
         {
@@ -189,7 +190,7 @@ public sealed class SessionTools(IAudioEngine engine, IEngineDispatch dispatch, 
                 var parts = signature.Split('/');
                 if (signature.Trim().Length == 0) { p.SigNum = 0; p.SigDen = 0; }
                 else if (parts.Length == 2 && int.TryParse(parts[0], out int num) && int.TryParse(parts[1], out int den)) { p.SigNum = num; p.SigDen = den; }
-                else throw new ArgumentException($"Signature \"{signature}\" should look like 3/4.");
+                else throw ToolGuards.Arg($"Signature \"{signature}\" should look like 3/4.");
             }
             if (followNextAfterBeats is { } f) { p.Follow = f > 0 ? 1 : 0; if (f > 0) p.FollowBeats = f; }
             E.SetSceneProps(scene, p);

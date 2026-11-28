@@ -5,6 +5,8 @@
 // Nota process, so an MCP client (Claude Desktop / Claude Code) drives the live session. Bound to
 // 127.0.0.1 only. The engine + UI-thread dispatch + refresh hook are handed in from Nota.App and
 // shared into the Kestrel DI so the tool classes get them by constructor injection.
+// Modified for Agent DAW: LoopbackGuard refuses web pages (Origin / DNS rebinding) and oversized
+// bodies before any tool or the audio stream runs.
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -32,7 +34,12 @@ public sealed class NotaMcpServer : IAsyncDisposable
 
         var builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();                    // don't spam the app's console
-        builder.WebHost.ConfigureKestrel(k => k.ListenLocalhost(port));   // loopback only
+        builder.WebHost.ConfigureKestrel(k =>
+        {
+            k.ListenLocalhost(port);                                         // loopback only
+            k.Limits.MaxRequestBodySize = LoopbackGuard.MaxBodyBytes;
+            k.AddServerHeader = false;
+        });
 
         // Share the app's live singletons with the tool classes.
         builder.Services.AddSingleton(engine);
@@ -46,6 +53,7 @@ public sealed class NotaMcpServer : IAsyncDisposable
             .WithToolsFromAssembly();                        // discovers [McpServerToolType] in this assembly
 
         var app = builder.Build();
+        app.Use(LoopbackGuard.Middleware);                   // before routing: no web page reaches a tool
         app.MapMcp();                                        // Streamable HTTP endpoint at "/"
         if (engine is IOutputTapSource tap) TapStream.Map(app, tap);   // /audio/tap: the live mix for a local host program (Listen Together)
 

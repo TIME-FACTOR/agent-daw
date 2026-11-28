@@ -89,6 +89,9 @@ public sealed class ProjectVersionsBridge : IProjectVersionsAccess
     public Task<bool> SaveVersionAsync(string? note) => T.SaveVersionAsync(note);
     public Task<bool> SwitchToVersionAsync(string versionId) => T.SwitchToVersionAsync(versionId);
     public void NotifyHistoryChanged() => Target?.NotifyHistoryChanged();
+    public Task<bool> SaveAsync() => T.SaveAsync();
+    public Task<bool> OpenAsync(string bundlePath) => T.OpenAsync(bundlePath);
+    public Task<bool> NewAsync() => T.NewAsync();
 }
 
 /// <summary>Starts/stops the loopback MCP HTTP server to match the current settings.</summary>

@@ -37,6 +37,18 @@ public partial class MainWindow : IHistoryHost, Nota.Mcp.IProjectVersionsAccess
     Task<bool> Nota.Mcp.IProjectVersionsAccess.SwitchToVersionAsync(string versionId)
         => SwitchToVersionAsync(versionId, askAboutChanges: false);
     void Nota.Mcp.IProjectVersionsAccess.NotifyHistoryChanged() => HistoryChanged?.Invoke();
+    Task<bool> Nota.Mcp.IProjectVersionsAccess.SaveAsync()
+        => _projectPath is null ? Task.FromResult(false) : DoSaveAsync(saveAs: false);
+    Task<bool> Nota.Mcp.IProjectVersionsAccess.OpenAsync(string bundlePath)
+    {
+        OpenProject(bundlePath);
+        return Task.FromResult(string.Equals(_projectPath, bundlePath, StringComparison.Ordinal));
+    }
+    Task<bool> Nota.Mcp.IProjectVersionsAccess.NewAsync()
+    {
+        StartNewProject();
+        return Task.FromResult(_projectPath is null);
+    }
 
     /// <summary>Builds the browser's History tab and keeps it in step with the project.</summary>
     private void SetUpHistoryTab()

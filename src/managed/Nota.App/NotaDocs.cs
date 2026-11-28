@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
 //
-// Links into the user manual (nota-daw/nota-docs, published on GitHub Pages): Help ▸
-// Documentation and each device card's "Documentation" item. The manual is English with a
-// translation under /<code>/ for each language ManualLanguage lists (French, Russian); the one
-// that opens follows the language the interface runs in. The page slugs mirror
-// the manual's src/content/docs tree — keep them in step when a device is added there.
+// Links into the user manual: Help ▸ Documentation, the start window's first-track tutorial
+// and each device card's "Documentation" item.
+// Modified for Agent DAW: the manual is the project's own docs/manual (built from FEATURES.md by
+// scripts/agentdaw/manual.py, rendered by GitHub), in English; a page is <slug>.md and the home
+// page README.md. The smoke test checks that every page the app links to exists.
 
 using System;
 using Avalonia.Controls;
@@ -15,39 +15,22 @@ namespace Nota.App;
 
 internal static class NotaDocs
 {
-    private const string BaseUrl = "https://nota-daw.github.io/nota-docs/";
+    /// <summary>The manual's address for a page ("" = the home page).</summary>
+    public static string Url(string page = "") => ManualPages.BaseUrl + ManualLanguage.Folder(Loc.Language) + ManualPages.File(page);
 
-    // Engine kind ids → page slug (devices/<group>/<slug>/).
-    private static readonly string[] Instruments =
-    {
-        "instruments/synth", "instruments/sampler", "instruments/physical", "racks/instrument-rack",
-        "racks/drum-rack", "instruments/aurora", "instruments/volt", "instruments/bass",
-        "instruments/pendulum", "instruments/operator", "instruments/grain", "instruments/flux",
-        "instruments/rhythm", "instruments/monolith", "instruments/pentad", "instruments/consort",
-        "instruments/keys", "instruments/mosaic", "instruments/twin",
-    };
-    private static readonly string[] AudioEffects =
-    {
-        "eq-8", "compressor", "reverb", "delay", "utility", "", "valve", "auto-filter", "vintage",
-        "orbit", "auto-shift", "beat-repeat", "crush", "dynamic-eq", "ceiling", "strata", "eq-3",
-        "forge", "level", "shutter", "chamber", "prism", "lens", "flanger", "phaser", "chorus", "vocoder",
-    };
-    private static readonly string[] MidiEffects = { "arp", "chord", "scale", "length", "velocity", "random" };
-
-    /// <summary>The manual's address for a page ("" = the home page), in the UI's language.</summary>
-    public static string Url(string page = "")
-        => BaseUrl + ManualLanguage.Folder(Loc.Language) + (page.Length > 0 ? page.TrimEnd('/') + "/" : "");
+    /// <summary>The start window's tutorial.</summary>
+    public const string FirstTrack = ManualPages.FirstTrack;
 
     /// <summary>The page for a built-in device, or the plug-ins page for anything else.</summary>
     public static string DevicePage(DeviceChainView.ChainKind kind, int engineKind)
     {
         string slug = kind switch
         {
-            DeviceChainView.ChainKind.Instrument => Pick(Instruments, engineKind),
+            DeviceChainView.ChainKind.Instrument => Pick(ManualPages.Instruments, engineKind),
             DeviceChainView.ChainKind.Midi => engineKind == 6 ? "racks/midi-effect-rack"
-                : Pick(MidiEffects, engineKind) is { Length: > 0 } m ? "midi-effects/" + m : "",
+                : Pick(ManualPages.MidiEffects, engineKind) is { Length: > 0 } m ? "midi-effects/" + m : "",
             _ => engineKind == 5 ? "racks/audio-effect-rack"
-                : Pick(AudioEffects, engineKind) is { Length: > 0 } a ? "audio-effects/" + a : "",
+                : Pick(ManualPages.AudioEffects, engineKind) is { Length: > 0 } a ? "audio-effects/" + a : "",
         };
         return slug.Length > 0 ? "devices/" + slug : "plugins";
     }

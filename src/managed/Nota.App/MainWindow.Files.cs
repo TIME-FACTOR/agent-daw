@@ -179,6 +179,14 @@ public partial class MainWindow
         if (_vm is null) return;
         if (!await ConfirmLeaveChangesAsync(Loc.T("common.new_project"),
                 Loc.T("main.files.save_your_changes_before_starting"))) return;
+        StartNewProject();
+    }
+
+    /// <summary>File → New after the unsaved-changes question (also the MCP new_project tool,
+    /// which refuses first when there are unsaved changes).</summary>
+    private void StartNewProject()
+    {
+        if (_vm is null) return;
         _links.Clear();    // no live-freeze links (cleared first: stale ids must not hit the new graph)
         Engine.Reset();
         // Reset transport to defaults (these setters drive the engine + UI).

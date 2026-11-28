@@ -35,7 +35,7 @@ public sealed class MidiRackTools(IAudioEngine engine, IEngineDispatch dispatch,
         if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)) return Math.Clamp(n, 0, 127);
         int i = 1;
         int pc = Array.IndexOf(Names, char.ToUpperInvariant(s[0]).ToString());
-        if (pc < 0) throw new ArgumentException($"Not a note: {s}");
+        if (pc < 0) throw ToolGuards.Arg($"Not a note: {s}");
         if (s.Length > 1 && s[1] == '#') { pc++; i = 2; }
         else if (s.Length > 1 && (s[1] == 'b' || s[1] == '♭')) { pc--; i = 2; }
         int oct = int.Parse(s[i..].Replace('−', '-'), NumberStyles.Integer, CultureInfo.InvariantCulture);

@@ -37,7 +37,7 @@ Contents
 - **Linux**: PulseAudio/ALSA (via miniaudio), ALSA MIDI (RtMidi), **VST3** hosting.
   Distributed as a portable **AppImage** (`Agent DAW-<version>-<arch>`) that runs on any distro
   with glibc ≥ 2.28 (RHEL/Alma/Rocky 8+, Debian 10+, Ubuntu 18.10+). Settings live in
-  `~/.config/nota` (or `$XDG_CONFIG_HOME/nota`). Without a working xdg-desktop-portal file
+  `~/.config/agent-daw` (or `$XDG_CONFIG_HOME/agent-daw`; an older `~/.config/nota` moves there). Without a working xdg-desktop-portal file
   chooser Agent DAW falls back to its own file dialog (`NOTA_FILE_DIALOG=builtin` forces it), and
   with no audio output that opens it runs on a silent device and says so.
 
@@ -50,7 +50,7 @@ on a pool of render threads, export and freeze use every core, and an idle engin
 
 ## Project and transport
 
-- **Project**: create / open / save (`.nota`), autosaves, undo/redo for every editing
+- **Project**: create / open / save (`.agentdaw`; older `.nota` projects open and save in place), autosaves, undo/redo for every editing
   operation — including volume, pan and master-volume moves and the parameters of effects,
   MIDI effects, instruments and plug-ins, from any source (device cards, Mixer, track
   headers, Session mixer, **MST**, Agent DAW Remote, a MIDI controller, MCP), one step per move,
@@ -856,6 +856,14 @@ audio effects after it keep running and keep their settings; saved with the proj
   cutoff and pitch, unison, output drive and pan, glide, Legato, pitch-bend (±2/±5/±12)
   and mod wheels (the wheel opens the LFO onto the cutoff), VEL→AMP, VEL→FILTER,
   Mono/Poly. 25 factory presets.
+- **Monolith** (kind 13) — monophonic subtractive synth in the three-oscillator mono-synth layout:
+  three oscillators with six waveforms each (triangle, shark-tooth, saw, square, wide and narrow pulse;
+  Osc 3 swaps shark-tooth for reverse saw), foot ranges LO and 32′–2′, ±7-semitone detune on Osc 2 and 3,
+  and Osc 3 free of the keyboard as an LFO; a mixer with noise and feedback overload into a self-oscillating
+  24 dB/oct ladder low-pass with 1/3 · 2/3 keyboard tracking; filter and loudness contours sharing one Decay
+  switch; oscillator and filter modulation on the mod wheel; glide, low / high / last note priority, single or
+  multi trigger, unison with detune and gentle analog drift. The card shows a Wheels column, Controllers ·
+  Osc Bank / Modifiers and Mixer / Output tabs, the filter response and both contours.
 - **Physical** — modal percussion: a mallet (stiffness, strike noise, colour) and a
   filtered noise burst with its own ADSR and envelope → filter strike one or two tuned
   resonator banks (Beam / Marimba / String / Membrane / Plate / Pipe partial series with
@@ -1599,9 +1607,9 @@ audio effects after it keep running and keep their settings; saved with the proj
   pads, crossovers, thresholds, trim and loop markers, the Stereo Map dots), envelope nodes
   (instrument envelopes and audio clips' ADSR handles) and mod-matrix cells (double-click
   or **Clear** removes a route); Tab moves to the handle's next value.
-- **User manual** (EN / FR / RU, https://nota-daw.github.io/nota-docs/) — **Help ▸ Documentation**
-  opens it in the interface language, the start window links to the first-track tutorial, and
-  each device header menu's **Documentation** item opens that device's page.
+- **User manual** ([docs/manual](docs/manual/README.md), built from this list) — **Help ▸ Documentation**
+  opens it, the start window links to the first-track tutorial, and each device header menu's
+  **Documentation** item opens that device's page.
 - **Custom keyboard shortcuts** in Preferences → Shortcuts (specs/096): every key is
   rebindable — menu commands, view keys (piano roll, arrangement, Session, devices, Files
   browser, Modular) and the computer-keyboard note map — with a second key per action,
@@ -1644,8 +1652,11 @@ audio effects after it keep running and keep their settings; saved with the proj
   `user-dirs.dirs` on Linux), relocated or translated ones included.
 - **Appearance**: **Look** — **New** or **Classic** (0.59's colours, corners and monospaced
   values, over any theme), applied live. **Clips** — **Solid** or **Tinted** Arrangement
-  clips, following the look until picked. **Colour theme** — **Dark**, **Light** or **Follow system** over two
-  rows of cards (Studio Dark and Ember Graphite; Studio Light and Ember Paper), each a
+  clips, following the look until picked. **Colour theme** — **Dark**, **Light**, **Follow system** or
+  **Match Agent One** (on by default: wears the skin or look Agent One wears, and follows it live;
+  picking a theme stops matching) over two
+  rows of cards (Agent One's dark skins and looks, then Studio Dark and Ember Graphite; its
+  light ones, then Studio Light and Ember Paper), each a
   miniature Agent DAW window in its own colours. Pick one theme, or with Follow system one for
   dark mode and one for light mode, switched with the OS appearance; the choice applies
   live and is remembered. User themes (skins) join the rows, tagged **User theme** and with
@@ -1702,10 +1713,26 @@ or Claude Code) write music directly in the open Agent DAW project. Enable it in
 AI control (MCP); it is off by default. Every edit goes through undo and
 appears in the UI immediately.
 
+The server answers local programs only: a request carrying a web page's `Origin`, a `Host` other
+than `127.0.0.1` / `localhost` / `[::1]` (DNS rebinding), a POST that is not JSON or a body over
+8 MB is refused before any tool or the audio tap runs. Every refusal and error reaches the agent
+with its reason ("There is no track with id 9; get_overview lists the tracks…"), so it can
+correct the call. Ids, beats, notes and file paths are checked before the engine sees them;
+exports never replace a file without `overwrite=true`; opening or starting a project is refused
+while there are unsaved changes.
+
 Coverage:
 - **Transport**: play/stop, tempo, time signature, loop, metronome, loop record mode
   (`set_loop_record_mode`; `get_transport` reports it), discard and retry the take being
   recorded (`retry_take`).
+- **Project files**: `get_project_info` (path, name, unsaved changes), `save_project`,
+  `save_project_as` (never overwrites), `open_project` and `new_project` (both refused over
+  unsaved changes).
+- **Arrangement clips**: `get_clip_info`, `delete_clip`, `duplicate_clip`, `split_clip`,
+  `rename_clip`, `set_clip_active`, `set_clip_gain` (dB), `set_clip_pitch`, `set_clip_reverse`,
+  `move_clip_to_track`, `add_audio_clip` (a file on an audio track), time ranges
+  (`delete_range`, `duplicate_range`, `insert_time`), `quantize_notes` (grid and strength) and
+  `transpose_notes`; `duplicate_track`.
 - **Project**: `get_overview` (a full snapshot); the arrangement's sections
   (`list_sections`, `set_sections`) and rearranging the song by them (`move_section`,
   `duplicate_section_with_content`, `delete_section_with_content`); version history — `list_versions` (with what
