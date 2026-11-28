@@ -26,6 +26,7 @@ internal static class AgentDawHardeningTests
         Appearance(r);
         Manual(r);
         Downloads(r);
+        Support(r).GetAwaiter().GetResult();
         return r;
     }
 
@@ -291,5 +292,40 @@ internal static class AgentDawHardeningTests
                && LanguageCatalog.DefaultBase == "https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-translations"
                && ModelCatalog.RuntimeFor("osx-arm64")!.Asset.Url.StartsWith("https://github.com/TIME-FACTOR/agent-daw-downloads/releases/", StringComparison.Ordinal),
             "downloads: plug-in and sample lists, languages and the AI runtime come from Agent DAW's own repositories"));
+    }
+    // Help → Report a problem and report_problem: a report for Agent One's Support, never sent from here.
+    private static async Task Support(List<(bool, string)> r)
+    {
+        string blank = Nota.Application.Support.AgentOneSupport.Report(null, "1.0.0", "0.39.1", "macOS 14.6 (Apple silicon)");
+        r.Add((blank.StartsWith("Problem report from Agent DAW\n\nWhat happened:", StringComparison.Ordinal)
+               && blank.Contains("What I expected:") && blank.EndsWith("Agent DAW 1.0.0 · engine 0.39.1 · macOS 14.6 (Apple silicon)", StringComparison.Ordinal),
+            "support: the report has room for what happened and what was expected, then the versions and the system"));
+        string link = Nota.Application.Support.AgentOneSupport.Link(blank);
+        r.Add((link.StartsWith("agentone://support?from=agent-daw&text=", StringComparison.Ordinal)
+               && Uri.UnescapeDataString(link["agentone://support?from=agent-daw&text=".Length..]) == blank && !link.Contains(' ') && !link.Contains('\n'),
+            "support: the link Agent One opens carries the report exactly, encoded"));
+        string said = Nota.Application.Support.AgentOneSupport.Report("Export\u0007 stops\r\nat 80 %" + new string('x', 5000), "1.0.0", "e", "s");
+        r.Add((said.Length <= Nota.Application.Support.AgentOneSupport.MaxReport && said.Contains("Export stops\nat 80 %") && !said.Contains('\u0007')
+               && said.EndsWith("Agent DAW 1.0.0 · engine e · s", StringComparison.Ordinal),
+            "support: a summary keeps its lines, loses control characters, and is cut so the report fits a support case"));
+        string system = Nota.Application.Support.AgentOneSupport.System();
+        r.Add((system.Length is > 4 and < 60 && !system.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase)
+               && !system.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase),
+            $"support: the system is named without the user's or computer's name ({system})"));
+
+        var fake = new FakeSupport();
+        var tools = new SupportTools(fake);
+        string reply = await tools.ReportProblem("  The mixer froze after undo.  ");
+        r.Add((fake.Summary == "The mixer froze after undo." && reply.Contains("has not been sent") && await RefusesAsync(() => tools.ReportProblem(" \n "), "summary"),
+            "support: report_problem opens Support with the agent's summary, says it isn't sent, and refuses an empty one"));
+        fake.Result = "no-agent-one";
+        r.Add(((await tools.ReportProblem("x")).Contains("artistagent.one/download"), "support: without Agent One the agent is told where to get it"));
+    }
+
+    private sealed class FakeSupport : ISupportAccess
+    {
+        public string? Summary;
+        public string Result = "opened";
+        public Task<string> ReportProblemAsync(string summary) { Summary = summary; return Task.FromResult(Result); }
     }
 }

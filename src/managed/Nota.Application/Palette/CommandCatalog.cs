@@ -160,6 +160,7 @@ public static class CommandCatalog
         C("help.docs", Loc.T("common.documentation"), Loc.T("commands.help"), "", "manual guide"),
         C("help.whatsNew", Loc.T("common.whats_new"), Loc.T("commands.help"), "", "changelog release notes"),
         C("help.checkUpdates", Loc.T("common.check_for_updates"), Loc.T("commands.help"), "", "update upgrade new version download install"),
+        C("help.reportProblem", Loc.T("support.report_problem"), Loc.T("commands.help"), "", "bug issue support feedback contact help crash"),
         C("help.about", Loc.T("common.about_nota"), Loc.T("commands.help"), "", "version"),
     };
 

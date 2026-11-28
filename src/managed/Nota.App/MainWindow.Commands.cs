@@ -183,6 +183,7 @@ public partial class MainWindow
         B("help.docs", () => OnDocumentation(this, e));
         B("help.whatsNew", ShowWhatsNew);
         B("help.checkUpdates", () => _ = CheckForUpdatesAsync());
+        B("help.reportProblem", () => _ = ReportProblemAsync());
         B("help.about", ShowAbout);
 
         // Every catalog command must have a handler — a missing one is a bug, not a quiet no-op.

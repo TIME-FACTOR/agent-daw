@@ -3147,3 +3147,8 @@ Nota.Application/Displays/DeviceDisplays.Midi.cs	Strum	# data: engine parameter 
 Nota.Application/Displays/DeviceDisplays.Midi.cs	Swing	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.Application/Displays/DeviceDisplays.Midi.cs	Transpose	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.Application/Displays/DeviceDisplays.Midi.cs	Vel to Len	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Palette/CommandCatalog.cs	bug issue support feedback contact help crash	# data: search keyword or alias of the palette and the browser, not shown
+Nota.Application/Support/AgentOneSupport.cs	Apple silicon	# data: system facts in a support report (the chip, as Apple names it)
+Nota.Application/Support/AgentOneSupport.cs	Intel	# data: system facts in a support report (the chip, as Apple names it)
+Nota.Application/Support/AgentOneSupport.cs	$"Windows {v.Major}.{v.Minor}.{v.Build} ({chip})"	# data: system facts in a support report (product name and version)
+Nota.Application/Support/AgentOneSupport.cs	$"Linux ({chip})"	# data: system facts in a support report (product name and version)

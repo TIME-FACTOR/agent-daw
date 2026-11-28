@@ -178,3 +178,12 @@ public sealed record ThemePreviewImage(string Name, string Description, byte[] P
 public sealed record ThemePreviews(Nota.Application.Themes.ThemeValidation Validation, ThemePreviewImage[] Images,
     string[] Rendered, string[] Unknown);
 public sealed record ThemeSaveResult(Nota.Application.Themes.ThemeValidation Validation, bool Saved, string? File, string? Reason);
+
+/// <summary>Agent DAW: hands a problem report to the Agent One desktop app's Support (Help →
+/// Report a problem). Implemented in Nota.App; it opens Agent One with the report in the
+/// composer and never sends anything.</summary>
+public interface ISupportAccess
+{
+    /// <summary>"opened", "no-agent-one" or "failed".</summary>
+    Task<string> ReportProblemAsync(string summary);
+}
