@@ -2,7 +2,7 @@
 # Agent DAW — full feature list
 
 A consolidated list of what Agent DAW (a cross-platform DAW) can do, as of version
-**0.61.1** (plus changes in development on `main`). This document describes what is
+**1.0.0**, built on Nota 0.61.1 (plus changes in development on `develop`). This document describes what is
 implemented in the code, not what is planned. Sources: `CHANGELOG.md`, `README.md`,
 `ARCHITECTURE.md`.
 
@@ -1433,7 +1433,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   are saved as the scan goes; plugins that failed are skipped until they change or a Rescan;
   each scan writes `logs/plugin-scan.log`.
 - **Downloads** (Settings → Downloads, formerly Get Plug-ins) — open-source VST3 plugins
-  from the [Agent DAW plugin registry](https://github.com/nota-daw/nota-plugins-registry)
+  from the [Agent DAW plugin registry](https://github.com/TIME-FACTOR/agent-daw-downloads)
   (Surge XT, Dexed, Dragonfly Reverb, CHOW Tape Model, Stochas …), installed, updated and
   removed with a click (checksum-verified; archives only, installers never run). Instant
   search and filters with counts, macOS / Windows / Linux icons per plugin (hover for the
@@ -1697,6 +1697,12 @@ audio effects after it keep running and keep their settings; saved with the proj
   number in the status bar. A release's notes give a summary, then All changes (Added /
   Changed / Fixed, each item linked to its commit), then the contributors; links open in the
   browser.
+- **Report a problem** — Help ▸ Report a problem… (and the command palette) opens Agent One's
+  Support in the Agent One desktop app, in a new conversation with a report in the message box:
+  blank lines for what happened and what was expected, then the Agent DAW and engine versions and
+  the system (no project names, paths or audio). Nothing is sent until the person sends it; the
+  Support agent then helps and can prepare a support case. Without Agent One, Agent DAW offers its
+  download page. Agents use `report_problem` for the same.
 - **Self-update** — Agent DAW looks for a newer GitHub release on every launch and once a day while
   it runs (Settings ▸ Updates turns that off), and on demand from Help ▸ Check for updates…
   (also in the macOS app menu), which also says when you're up to date or couldn't check. A
@@ -1834,7 +1840,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   the MCP server on/off, a port field, and "Copy config" (copies a ready-made client JSON
   config to the clipboard).
 - **Language**: the interface language. Agent DAW ships in **English**; every other
-  language is downloaded from [nota-translations](https://github.com/nota-daw/nota-translations).
+  language is downloaded from [agent-daw-translations](https://github.com/TIME-FACTOR/agent-daw-translations).
   The drop-down lists English, the installed languages and those available for download, each
   in its own name with how complete it is for this version; choosing one downloads it
   (checked against its published size and checksum) and keeps it for offline use. **Update**

@@ -22,7 +22,11 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ## [Unreleased]
 
-## [0.61.1] — 2026-11-24
+## [1.0.0] — 2026-11-28
+
+Agent DAW's first release, built on Nota 0.61.1 (its changes are listed under 0.61.1 below).
+From here on the version numbers are Agent DAW's own: the sections after this one are the Nota
+releases it is built on.
 
 ### Added
 - **Agent DAW.** The app is Agent One's desktop DAW: the AGENT DAW wordmark and the Agent One
@@ -41,6 +45,40 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
   ranges; quantise and transpose notes; duplicate a track; project info, save, open and new;
   fit the arrangement, select a track and save as.
 - The theme preview can draw the launch screen ("splash" surface).
+- **Report a problem** (Help menu and the command palette): Agent One's Support opens in a new
+  conversation with a report ready in the message box — blank lines for what happened and what
+  you expected, then the Agent DAW version and the system. Nothing is sent until you send it;
+  without the Agent One desktop app, Agent DAW offers its download page.
+- **New agent tool** `report_problem`: the same report with the agent's summary, never sent by
+  the agent.
+
+### Changed
+- **The AI control server refuses web pages**: a request from a browser page (its `Origin`), a
+  rebound domain name (`Host`), a non-JSON POST or an oversized body is refused before any tool
+  or the audio tap runs.
+- **Agent tools say why**: every refusal reaches the agent with its reason instead of "An error
+  occurred". Track and clip ids, beats, notes and file paths are checked first; tempo, time
+  signature and loop values out of range are refused rather than silently clamped.
+- **Exports never overwrite by accident**: `export_master` and `export_stems` need
+  `overwrite=true` to replace existing audio, and a render is at most 20,000 beats.
+
+- **Agent DAW's own download servers**: the plug-in and sample lists, the interface languages
+  and the AI runtime and stem model now come from Agent DAW's repositories
+  ([agent-daw-downloads](https://github.com/TIME-FACTOR/agent-daw-downloads),
+  [agent-daw-translations](https://github.com/TIME-FACTOR/agent-daw-translations)), never from
+  the Nota project's. Plug-ins, samples and the other models still download from their authors.
+  Every download in the lists was checked against the author's GitHub release.
+- The translations say Agent DAW, and their completeness is measured against Agent DAW's English.
+
+### Fixed
+- The launch screen's AGENT DAW name no longer runs out of its narrow column: it stacks as
+  AGENT over DAW there.
+- Theme previews at 2× drew device cards, clip names and the launch screen at the wrong scale.
+- The smoke tests' brand and path checks hold on Windows too.
+
+## [0.61.1] — 2026-11-24
+
+### Added
 - **Agent DAW Remote: Macros is a controller surface with an LED display** (specs/114).
   - **Track ◀ ▶** and **Device ◀ ▶** buttons step through the tracks and through the track's
     devices in chain order; **page buttons** walk the device's controller pages, so the phone
@@ -284,16 +322,6 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 - **Color Gate** follows the dry spectrum and gates the entire processed
   band, including the resonance tail. Gate adds one FFT window of latency.
   Both card sizes show the total latency below the spectrum.
-
-### Changed
-- **The AI control server refuses web pages**: a request from a browser page (its `Origin`), a
-  rebound domain name (`Host`), a non-JSON POST or an oversized body is refused before any tool
-  or the audio tap runs.
-- **Agent tools say why**: every refusal reaches the agent with its reason instead of "An error
-  occurred". Track and clip ids, beats, notes and file paths are checked first; tempo, time
-  signature and loop values out of range are refused rather than silently clamped.
-- **Exports never overwrite by accident**: `export_master` and `export_stems` need
-  `overwrite=true` to replace existing audio, and a render is at most 20,000 beats.
 
 ### Fixed
 - **Typing into a plug-in's text field on macOS** (#986). In a plug-in editor that draws

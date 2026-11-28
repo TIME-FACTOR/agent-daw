@@ -1,8 +1,8 @@
 name: Release
 
-# Builds and publishes Nota for every x64 + arm64 target across macOS, Windows and
+# Builds and publishes Agent DAW for every x64 + arm64 target across macOS, Windows and
 # Linux. Runs ONLY on a semver release tag (vX.Y.Z), and only when that tag points at a
-# commit contained in `main`. The GitHub release is created as a DRAFT whose body is the
+# commit contained in `develop` (Agent DAW's default branch). The GitHub release is created as a DRAFT whose body is the
 # curated release notes (release-notes/X.Y.Z.{en,ru}.md, rendered by
 # scripts/release-notes.sh); you review the artifacts and publish manually.
 #
@@ -11,9 +11,9 @@ name: Release
 # created. Use it to check a platform build before tagging.
 #
 # Artifacts:
-#   macOS   -> Nota-<version>-arm64.dmg , Nota-<version>-x86_64.dmg
-#   Windows -> Nota-Setup-<version>-x64.exe , Nota-Setup-<version>-arm64.exe
-#   Linux   -> Nota-<version>-x86_64.AppImage , Nota-<version>-aarch64.AppImage
+#   macOS   -> Agent-DAW-<version>-arm64.dmg , Agent-DAW-<version>-x86_64.dmg
+#   Windows -> Agent-DAW-Setup-<version>-x64.exe , Agent-DAW-Setup-<version>-arm64.exe
+#   Linux   -> Agent-DAW-<version>-x86_64.AppImage , Agent-DAW-<version>-aarch64.AppImage
 
 on:
   push:
@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   # --------------------------------------------------------------------------------
-  # Gate: the tag must be on main, must match the VERSION file, and must have a
+  # Gate: the tag must be on develop, must match the VERSION file, and must have a
   # CHANGELOG section and curated release notes. Every build job depends on this, so a
   # bad tag never builds.
   # --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ jobs:
         with:
           fetch-depth: 0   # full history so we can test ancestry against main
 
-      - name: Verify tag is on main, matches VERSION, and has a changelog entry
+      - name: Verify tag is on develop, matches VERSION, and has a changelog entry
         id: meta
         run: |
           set -euo pipefail
@@ -60,10 +60,10 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           echo "Release tag: $GITHUB_REF_NAME  (version $version)"
 
-          # 1) The tagged commit must be reachable from main.
-          git fetch --no-tags origin main:refs/remotes/origin/main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
-            echo "::error::Tag $GITHUB_REF_NAME ($GITHUB_SHA) is not contained in main — releases build only from main."
+          # 1) The tagged commit must be reachable from develop (Agent DAW's default branch).
+          git fetch --no-tags origin develop:refs/remotes/origin/develop
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/develop; then
+            echo "::error::Tag $GITHUB_REF_NAME ($GITHUB_SHA) is not contained in develop — releases build only from develop."
             exit 1
           fi
 
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-node@v5   # builds the Nota Remote phone page (Vite: Node 20.19+ / 22.12+)
+      - uses: actions/setup-node@v5   # builds the Agent DAW Remote phone page (Vite: Node 20.19+ / 22.12+)
         with:
           node-version: '22'
       - name: Install build tools
@@ -128,7 +128,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: macos-${{ matrix.arch }}
-          path: dist/Nota-*-${{ matrix.arch }}.dmg
+          path: dist/Agent-DAW-*-${{ matrix.arch }}.dmg
           if-no-files-found: error
 
   # --------------------------------------------------------------------------------
@@ -157,7 +157,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-node@v5   # builds the Nota Remote phone page (Vite: Node 20.19+ / 22.12+)
+      - uses: actions/setup-node@v5   # builds the Agent DAW Remote phone page (Vite: Node 20.19+ / 22.12+)
         with:
           node-version: '22'
       - name: Install Inno Setup
@@ -169,7 +169,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: windows
-          path: dist/Nota-Setup-*.exe
+          path: dist/Agent-DAW-Setup-*.exe
           if-no-files-found: error
 
   # --------------------------------------------------------------------------------
@@ -209,7 +209,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-node@v5   # builds the Nota Remote phone page (Vite: Node 20.19+ / 22.12+)
+      - uses: actions/setup-node@v5   # builds the Agent DAW Remote phone page (Vite: Node 20.19+ / 22.12+)
         with:
           node-version: '22'
       # dnf names (EL8); cmake and gcc-toolset-14 (C++20) ship with the image, so
@@ -224,11 +224,11 @@ jobs:
       - name: Package AppImage
         run: bash scripts/package-linux.sh ${{ matrix.arch }}
       - name: Guard the glibc floor (the AppImage must run on glibc >= 2.28)
-        run: bash scripts/check-glibc-floor.sh dist/Nota.AppDir/usr/bin
+        run: bash scripts/check-glibc-floor.sh dist/Agent-DAW.AppDir/usr/bin
       - uses: actions/upload-artifact@v6
         with:
           name: linux-${{ matrix.arch }}
-          path: dist/Nota-*.AppImage
+          path: dist/Agent-DAW-*.AppImage
           if-no-files-found: error
 
   # --------------------------------------------------------------------------------
@@ -258,7 +258,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          name: Nota ${{ needs.guard.outputs.version }}
+          name: Agent DAW ${{ needs.guard.outputs.version }}
           body_path: RELEASE_NOTES.md
           files: artifacts/**/*
           fail_on_unmatched_files: true

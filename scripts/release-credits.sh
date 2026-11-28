@@ -27,8 +27,8 @@ usage="usage: $0 <from> <to> <commits|contributors|reporters>"
 from="${1:?$usage}"
 to="${2:?$usage}"
 mode="${3:?$usage}"
-repo_owner="nota-daw"
-repo_name="nota"
+repo_owner="TIME-FACTOR"
+repo_name="agent-daw"
 
 shas="$(git rev-list --reverse "${from}..${to}")" \
   || { echo "error: can't list ${from}..${to}" >&2; exit 1; }

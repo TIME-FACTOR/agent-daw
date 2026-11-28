@@ -122,7 +122,8 @@ internal static class ReleaseNotesTests
     }
 
     // "… ([a1b2c3d](https://github.com/nota-daw/nota/commit/<40 hex>), […](…))" at the end.
-    private const string CommitLink = @"\[[0-9a-f]{7}\]\(https://github\.com/nota-daw/nota/commit/[0-9a-f]{40}\)";
+    // Agent DAW: its own commits (TIME-FACTOR/agent-daw) or, in the Nota releases it is built on, Nota's.
+    private const string CommitLink = @"\[[0-9a-f]{7}\]\(https://github\.com/(?:nota-daw/nota|TIME-FACTOR/agent-daw)/commit/[0-9a-f]{40}\)";
     private static readonly System.Text.RegularExpressions.Regex CommitLinks =
         new($@"\({CommitLink}(, {CommitLink})*\)$");
 
