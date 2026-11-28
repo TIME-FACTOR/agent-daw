@@ -25,6 +25,7 @@ internal static class AgentDawHardeningTests
         Tools(r).GetAwaiter().GetResult();
         Appearance(r);
         Manual(r);
+        Downloads(r);
         return r;
     }
 
@@ -265,5 +266,30 @@ internal static class AgentDawHardeningTests
             var text = rd.ReadToEnd();
             r.Add((!System.Text.RegularExpressions.Regex.IsMatch(text, @"\bNota\b"), "manual index: the Assistant quotes the manual in Agent DAW's words (no \"Nota\")"));
         }
+    }
+    // Every address the app downloads from is Agent DAW's own (TIME-FACTOR) or the author's of
+    // what it fetches; none is the Nota project's.
+    private static void Downloads(List<(bool, string)> r)
+    {
+        var urls = new List<string> { PluginStore.DefaultIndexUrl, SampleStore.DefaultIndexUrl, LanguageCatalog.DefaultBase };
+        foreach (var m in ModelCatalog.Models)
+        {
+            urls.Add(m.Asset.Url);
+            urls.AddRange(m.Asset.Extras.Select(e => e.Url));
+        }
+        foreach (var rid in new[] { "osx-arm64", "osx-x86_64", "win-x64", "win-arm64", "linux-x64", "linux-aarch64" })
+            if (ModelCatalog.RuntimeFor(rid) is { } rt)
+            {
+                urls.Add(rt.Asset.Url);
+                urls.AddRange(rt.Asset.Extras.Select(e => e.Url));
+            }
+        var upstream = urls.Where(u => u.Contains("nota-daw", StringComparison.OrdinalIgnoreCase)).ToList();
+        r.Add((upstream.Count == 0 && urls.Count >= 12,
+            $"downloads: none of the {urls.Count} download addresses is the Nota project's" + (upstream.Count > 0 ? $" ({string.Join(", ", upstream)})" : "")));
+        r.Add((PluginStore.DefaultIndexUrl.StartsWith("https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-downloads/", StringComparison.Ordinal)
+               && SampleStore.DefaultIndexUrl.StartsWith("https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-downloads/", StringComparison.Ordinal)
+               && LanguageCatalog.DefaultBase == "https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-translations"
+               && ModelCatalog.RuntimeFor("osx-arm64")!.Asset.Url.StartsWith("https://github.com/TIME-FACTOR/agent-daw-downloads/releases/", StringComparison.Ordinal),
+            "downloads: plug-in and sample lists, languages and the AI runtime come from Agent DAW's own repositories"));
     }
 }

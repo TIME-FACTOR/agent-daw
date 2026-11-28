@@ -26,10 +26,10 @@ internal static class ModelStoreTests
             "every model is pinned to an https URL, size and sha256");
         string[] rids = ["osx-arm64", "osx-x86_64", "win-x64", "win-arm64", "linux-x64", "linux-aarch64"];
         yield return (rids.Select(ModelCatalog.RuntimeFor).All(r => r is { Asset: var a }
-                          && a.Url.StartsWith("https://github.com/nota-daw/nota-models/releases/download/onnxruntime-1.23.2/")
+                          && a.Url.StartsWith("https://github.com/TIME-FACTOR/agent-daw-downloads/releases/download/onnxruntime-1.23.2/")
                           && a.Sha256.Length == 64 && a.Size > 0
                           && a.Extras.Select(e => e.Name).SequenceEqual(["license.txt", "third-party-notices.txt"])
-                          && a.Extras.All(e => e.Url.StartsWith("https://github.com/nota-daw/nota-models/") && e.Sha256.Length == 64))
+                          && a.Extras.All(e => e.Url.StartsWith("https://github.com/TIME-FACTOR/agent-daw-downloads/") && e.Sha256.Length == 64))
                       && rids.Select(r => ModelCatalog.RuntimeFor(r)!.Asset.Url).Distinct().Count() == rids.Length,
             "the runtime comes from Agent DAW's own mirror, one library per platform, with its license and notices (#969)");
 

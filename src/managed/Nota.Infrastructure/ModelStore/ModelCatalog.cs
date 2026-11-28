@@ -4,14 +4,16 @@
 // The AI models Nota can download, pinned in code: there are only a few, and each goes with
 // the C# that runs it (StemSeparator, PitchTranscriber), so a new model ships with a new Nota
 // rather than through a registry index. Every asset is fixed to a URL, size and sha256.
-//   ONNX Runtime 1.23.2 — the native library alone, mirrored on nota-daw/nota-models releases
+//   Agent DAW serves the two files Nota mirrored from its own releases, byte for byte (same
+//   sha256): TIME-FACTOR/agent-daw-downloads, so the app never fetches from the Nota project.
+//   ONNX Runtime 1.23.2 — the native library alone, mirrored on agent-daw-downloads releases
 //     (tag onnxruntime-1.23.2) with its LICENSE and ThirdPartyNotices: microsoft/onnxruntime,
 //     which hosted the release archives, is gone (#969). The files come from Microsoft's signed
 //     NuGet package Microsoft.ML.OnnxRuntime 1.23.2 (runtimes/<rid>/native), byte for byte the
 //     library sizes the old archives carried. 1.23 is the last release with builds for all six
 //     targets (Intel Macs included).
 //   htdemucs — Demucs v4 (Meta, MIT) exported to ONNX without its STFT by
-//     nota-daw/nota-models/scripts/export_htdemucs.py, published on that repo's releases.
+//     nota-daw/nota-models/scripts/export_htdemucs.py (MIT), mirrored on agent-daw-downloads.
 //   basic-pitch — nmp.onnx straight from spotify/basic-pitch at the v0.4.0 tag.
 //   multilingual-e5-small — intfloat's model (MIT) as the int8 ONNX export and tokenizer published
 //     at Xenova/multilingual-e5-small, pinned to a commit; the Assistant's Manual search (specs/098).
@@ -45,7 +47,7 @@ public sealed record CatalogModel(StoreModel Info, ModelAsset Asset);
 public static class ModelCatalog
 {
     private const string OrtVersion = "1.23.2";
-    private const string OrtRelease = "https://github.com/nota-daw/nota-models/releases/download/onnxruntime-" + OrtVersion + "/";
+    private const string OrtRelease = "https://github.com/TIME-FACTOR/agent-daw-downloads/releases/download/onnxruntime-" + OrtVersion + "/";
     private const string OrtLicenseSha = "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674";
     private const long OrtLicenseSize = 1094;
     private const string OrtNoticesSha = "e00f828e0a33de591a355ae6606d2625f5758da7d2c844db7821c9dd3e3647b6";
@@ -61,7 +63,7 @@ public static class ModelCatalog
                 Loc.T("model_store.model_catalog.splits_a_mix_into_drums"),
                 "Meta AI (Demucs v4)", "MIT", "https://github.com/facebookresearch/demucs",
                 174264717, 174264717),
-            new ModelAsset("https://github.com/nota-daw/nota-models/releases/download/htdemucs-v1/htdemucs.onnx",
+            new ModelAsset("https://github.com/TIME-FACTOR/agent-daw-downloads/releases/download/htdemucs-v1/htdemucs.onnx",
                 "04c2b1a149788d048f710a6140446a72f7b4bab3171bc42189176a64ed609c78", 174264717, "file", [], "htdemucs.onnx")),
         new(new StoreModel(AiModels.Transcription, "basic-pitch", Loc.T("model_store.model_catalog.convert_to_midi"),
                 Loc.T("model_store.model_catalog.hears_every_note_in_a"),
