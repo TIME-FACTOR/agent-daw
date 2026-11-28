@@ -75,7 +75,7 @@ internal static class AgentDawHardeningTests
             "guards: a relative, empty or NUL path is refused"));
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         r.Add((ToolGuards.FullPath("~/Music/x.wav", "p") == Path.Combine(home, "Music", "x.wav")
-               && ToolGuards.FullPath("/a/b/../c.wav", "p") == Path.GetFullPath("/a/c.wav"),
+               && ToolGuards.FullPath(Path.Combine(Path.TrimEndingDirectorySeparator(Path.GetTempPath()), "a", "b", "..", "c.wav"), "p") == Path.Combine(Path.TrimEndingDirectorySeparator(Path.GetTempPath()), "a", "c.wav"),
             "guards: ~/ is the home folder and .. is resolved"));
 
         string dir = Path.Combine(Path.GetTempPath(), "agentdaw-guards-" + Guid.NewGuid().ToString("N"));

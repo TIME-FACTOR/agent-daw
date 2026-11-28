@@ -38,7 +38,8 @@ internal static class BrandTests
             Directory.CreateDirectory(Path.Combine(music, "Nota Samples"));
             File.WriteAllText(Path.Combine(music, "Nota Samples", "kick.wav"), "x");
             string settings = Path.Combine(root, "settings.json");
-            File.WriteAllText(settings, $"{{\"SamplesFolder\": \"{Path.Combine(music, "Nota Samples")}\", \"RecentInstruments\": [{{\"Name\": \"Nota Keys\"}}]}}");
+            // The path goes through the JSON encoder: on Windows it is full of backslashes.
+            File.WriteAllText(settings, $"{{\"SamplesFolder\": {System.Text.Json.JsonSerializer.Serialize(Path.Combine(music, "Nota Samples"))}, \"RecentInstruments\": [{{\"Name\": \"Nota Keys\"}}]}}");
             BrandMigration.UserFolders(settings, docs, music);
             string after = File.ReadAllText(settings);
             yield return (Directory.Exists(Path.Combine(docs, "Agent DAW Projects")) && !Directory.Exists(Path.Combine(docs, "Nota Projects")),
