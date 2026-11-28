@@ -295,6 +295,20 @@ public enum SessionFollowAction { None = 0, Stop, Again, Previous, Next, First, 
 /// Color is a track-palette index (-1 = the track's colour); QuantBeats &lt; 0 = global;
 /// ChanceA/B are relative weights 0..100; FollowBeats 0 = one pass. FollowBypass 1 holds
 /// the clip's follow actions without changing them (#499).</summary>
+/// <summary>One Session clip the running take has heard so far (#971): what the Arrangement draws
+/// while recording, before the clips are written at stop. Matches native NotaPassSpan.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct NotaPassSpan
+{
+    public int TrackId;
+    public int Slot;
+    public double StartBeat;
+    public double EndBeat;
+    public double SlotPos;
+    public int Open;
+    public int Warped;
+}
+
 [StructLayout(LayoutKind.Sequential)]
 public struct NotaSessionClipProps
 {
@@ -331,6 +345,27 @@ public struct NotaSlotTakeLength
     public const int MaxBars = 64;
 }
 
+/// <summary>What a fresh take landing in a Session slot launches (#481).</summary>
+public enum SlotLandingAction { Off = 0, NextScene = 1, Scene = 2 }
+
+/// <summary>A Session slot's landing rule (#481). Matches native NotaSlotLandingRule. Scene is the
+/// target for <see cref="SlotLandingAction.Scene"/>; QuantBeats &lt; 0 = the global launch quantum,
+/// 0 = at once, else up to <see cref="MaxQuantBeats"/>.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct NotaSlotLandingRule
+{
+    public int Action;
+    public int Scene;
+    public double QuantBeats;
+
+    public NotaSlotLandingRule(SlotLandingAction action, int scene = 0, double quantBeats = -1.0)
+    { Action = (int)action; Scene = scene; QuantBeats = quantBeats; }
+    public readonly SlotLandingAction LandingAction => (SlotLandingAction)Action;
+    public readonly bool IsGlobalQuant => QuantBeats < 0;
+    public const double MaxQuantBeats = 32.0;
+    public static readonly NotaSlotLandingRule Off = new(SlotLandingAction.Off);
+}
+
 /// <summary>Scene row properties. Matches native NotaSceneProps (Session P0). Color is a
 /// track-palette index (-1 = neutral); Tempo / SigNum+SigDen &gt; 0 apply on launch.</summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -362,6 +397,22 @@ public struct NotaMeter
 /// lane's device index (0..3), values 0..1.</summary>
 /// <summary>Tempo (specs/099) is valid only on the master track; its values are BPM (20–300).</summary>
 public enum AutomationTarget { Volume = 0, Pan = 1, DeviceParam = 2, PluginParam = 3, MidiDeviceParam = 4, Send = 5, Tempo = 6 }
+
+/// <summary>How far a hosted plug-in's load got (#979, specs/113). <see cref="Loaded"/> is also
+/// every device that isn't a hosted plug-in.</summary>
+public enum PluginLoadState { Loaded = 0, Waiting = 1, Loading = 2, NotResponding = 3, Failed = 4 }
+
+/// <summary>What the device card's buttons do to a load.</summary>
+public enum PluginLoadAction { KeepWaiting = 1, GiveUp = 2, TryAgain = 3 }
+
+/// <summary>Why a hosted plug-in hasn't loaded (yet), as the engine reports it; the app words it.
+/// The argument (DevicePluginLoadReasonArg) is the plug-in waited for (<see cref="WaitingFor"/>),
+/// this plug-in's name (<see cref="NotResponding"/>) or the format's message (<see cref="Failed"/>).</summary>
+public enum PluginLoadReason
+{
+    None = 0, WaitingFor = 1, NotResponding = 2, GaveUp = 3, RestartRequired = 4,
+    FrozeNota = 5, Failed = 6, Removed = 7,
+}
 
 /// <summary>What a device transfer (specs/043) moves: an audio effect, a MIDI effect or the
 /// track's instrument. Matches nota_track_transfer_device's family.</summary>

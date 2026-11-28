@@ -83,19 +83,6 @@ gliding to the next key: slide sideways to bend it (a key's width is its pitch s
 the keyboard, a scale step on the grid), and up or down the key to change its timbre. A phone or tablet
 that senses touch force also sends pressure.
 
-On **Pads**, **Repeat** turns a held pad into a roll at the rate on the rate chip (1/16 at first).
-Keep the finger down and slide it to play fills:
-
-- **Up or down** — a faster or slower rate, one step for every half a pad's height: 1/4, 1/4T, 1/8,
-  1/8T, 1/16, 1/16T, 1/32, 1/32T, in the project's tempo. The next hit follows the new rate with no
-  gap and no double hit.
-- **Sideways** — on a track whose synth plays [MPE](midi.md#pitch-wheel-aftertouch-and-mpe), bends
-  the repeated note, a pad's width per semitone. Only that pad bends, and the next press starts in
-  tune.
-
-The pad shows its rate and bend under the finger, and each finger keeps its own. Velocity comes from
-where the finger lands, as without Repeat.
-
 <a id="what-phones-may-do"></a>
 
 ## What phones may do

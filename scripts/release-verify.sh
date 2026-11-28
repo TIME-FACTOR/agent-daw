@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 
 version="${1:-$(tr -d '[:space:]' <VERSION)}"
 tag="v${version}"
-repo="nota-daw/nota"
+repo="TIME-FACTOR/agent-daw"
 
 json="$(gh release view "$tag" --repo "$repo" --json isDraft,body,assets,url)" \
   || { echo "error: no GitHub release for ${tag} yet — is the workflow still running?" >&2; exit 1; }

@@ -109,10 +109,10 @@ Download the file for your system from the
 Agent DAW isn't signed with a paid Apple or Microsoft certificate yet, so the system asks you to
 confirm the first time:
 
-- **macOS** — see [Opening Agent DAW on macOS](#opening-nota-on-macos) below.
+- **macOS** — see [Opening Agent DAW on macOS](#opening-agent-daw-on-macos) below.
 - **Windows** — if SmartScreen shows "Windows protected your PC", click **More info →
   Run anyway**.
-- **Linux** — make the AppImage executable (`chmod +x Agent DAW-*.AppImage`, or Properties →
+- **Linux** — make the AppImage executable (`chmod +x Agent-DAW-*.AppImage`, or Properties →
   Permissions in your file manager) and run it.
 
 ### Opening Agent DAW on macOS
@@ -135,7 +135,7 @@ That message is the same check with scarier wording — the download isn't actua
 Open **Terminal** (Applications → Utilities) and run:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Agent DAW.app
+xattr -dr com.apple.quarantine "/Applications/Agent DAW.app"
 ```
 
 This removes the "downloaded from the internet" mark from Agent DAW only. Then open Agent DAW
@@ -153,31 +153,30 @@ Agent DAW checks for updates itself and shows what's new after each update.
 
 ## Status
 
-New to Agent DAW? The [user manual](https://nota-daw.github.io/nota-docs/) (English and Russian)
-walks through every view and device.
+New to Agent DAW? The [user manual](docs/manual/README.md) (English, French and Russian) walks
+through every view and device; **Help → Documentation** opens it too.
 
-Agent DAW is young and moving fast — new releases come out every week or so (see the
-[changelog](CHANGELOG.md)). It's already used to make real music, but expect rough edges.
-Found a bug or missing something? [Open an issue](https://github.com/TIME-FACTOR/agent-daw/issues/new) —
-every report gets read. Want to help with code? Start with a
-[good first issue](https://github.com/TIME-FACTOR/agent-daw/issues).
-**Every change needs an issue approved by a core contributor first** (the `approved`
-label) — pull requests without one are closed unreviewed. Ask before you build; see
-[Start with an approved issue](CONTRIBUTING.md#start-with-an-approved-issue).
+Agent DAW follows [semantic versioning](https://semver.org): **1.0.0** is its first release, built
+on Nota 0.61.1. A patch release (1.0.1) only fixes things; a minor release (1.1.0) adds features,
+including what comes in from Nota; a major release (2.0.0) is kept for a change that older
+projects or agent tools can't follow. Every release is in the [changelog](CHANGELOG.md).
+
+Found a problem? Choose **Help → Report a problem…**: Agent One's Support opens with a report
+ready for you to finish and send, and the Support agent takes it from there. (It needs the
+[Agent One desktop app](https://artistagent.one/download).) Pull requests are welcome too.
+
 Development here is spec-driven: non-trivial changes start as a written spec in
 [`specs/`](specs/) — requirements, plan and tasks before any code — following the
 [Spec Kit](https://github.com/github/spec-kit)
 [workflow](CONTRIBUTING.md#spec-driven-workflow) in [`CONTRIBUTING.md`](CONTRIBUTING.md).
-Questions, ideas or music to share? Join the [Discord server](https://discord.gg/apf4Q2JKWk).
 
 ## For plugin developers
 
-Agent DAW has its own plugin registry —
-**[nota-daw/nota-plugins-registry](https://github.com/nota-daw/nota-plugins-registry)** —
-the list of open-source VST3 plugins that Agent DAW installs from **Settings → Downloads**.
-Add yours with a pull request and every Agent DAW user can install it in one click; the
-registry's [README](https://github.com/nota-daw/nota-plugins-registry#readme) explains
-what gets in and how.
+The open-source VST3 plugins Agent DAW installs from **Settings → Downloads** are listed in
+**[TIME-FACTOR/agent-daw-downloads](https://github.com/TIME-FACTOR/agent-daw-downloads)**
+(`plugins.json`). Each entry is the author's own GitHub release, checked by
+[`scripts/agentdaw/registry.py`](scripts/agentdaw/registry.py) against what GitHub reports for
+the file. To add yours, open a pull request there with your plugin's entry.
 
 ## Building from source
 

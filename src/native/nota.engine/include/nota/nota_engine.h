@@ -587,6 +587,9 @@ NOTA_API int32_t nota_engine_tempo_automated(const NotaEngine* engine);
  * clamping, live edits, undo/redo, unwarped clip reprojection, lane removal).
  * 0 = pass, else the number of the failed check. */
 NOTA_API int32_t nota_engine_tempo_lane_selftest(NotaEngine* engine);
+/* Device-free check of the Session-performance recording rules (#971): launch reports → played
+ * spans, and a slot's MIDI unrolled over a span. 0 = pass, else the failed check. */
+NOTA_API int32_t nota_engine_session_pass_selftest(NotaEngine* engine);
 NOTA_API double nota_tempo_beat_to_seconds(const NotaEngine* engine, double beat);
 NOTA_API double nota_tempo_seconds_to_beat(const NotaEngine* engine, double seconds);
 NOTA_API double nota_tempo_bpm_at(const NotaEngine* engine, double beat);
@@ -1074,8 +1077,26 @@ NOTA_API int32_t    nota_engine_is_recording(const NotaEngine* engine);
  * take retried, -1 discarded but recording could not start again (see
  * nota_engine_record_start_status). Message thread. */
 NOTA_API int32_t    nota_engine_retry_take(NotaEngine* engine);
-/* Why the last set_recording(1) did (not) start: 0 ok, 1 no armed track, 2 audio input failed. */
+/* Why the last set_recording(1) did (not) start: 0 ok, 1 no armed track, 2 audio input failed,
+ * 3 ok — a performance-only pass: nothing armed while a Session clip plays or waits, so the take
+ * records the Session performance alone (#971). Every Arrangement take also writes the Session
+ * clips that play during it onto the Arrangement when it stops. */
 NOTA_API int32_t    nota_engine_record_start_status(const NotaEngine* engine);
+/* What the running take has heard of the Session so far (#971): one span per Session clip that
+ * played, in the order they started. A span still playing ends at the playhead (open = 1). The
+ * Arrangement draws them while recording; the clips themselves are written when the take stops.
+ * An armed audio track's spans are left out (its input take wins there). Fills up to `cap`
+ * spans and returns how many there are (0 when no take runs). Message thread. */
+typedef struct NotaPassSpan {
+    int32_t trackId;
+    int32_t slot;      /* the Session slot (scene index) that played */
+    double  startBeat;
+    double  endBeat;
+    double  slotPos;   /* the slot's loop position at startBeat */
+    int32_t open;      /* 1 = still playing */
+    int32_t warped;    /* 1 = an audio slot that is warped (its waveform follows the tempo map) */
+} NotaPassSpan;
+NOTA_API int32_t    nota_engine_session_pass_spans(const NotaEngine* engine, NotaPassSpan* out, int32_t cap);
 /* Live audio-capture geometry for drawing a growing take: the armed track id
  * (0 when not capturing) and the beat where the current take began. */
 NOTA_API int32_t    nota_engine_audio_record_track(const NotaEngine* engine);
@@ -1513,6 +1534,26 @@ NOTA_API int32_t    nota_session_get_slot_take_length(const NotaEngine* engine, 
 NOTA_API NotaResult nota_session_set_slot_take_length(NotaEngine* engine, int32_t track_id, int32_t scene, const NotaSlotTakeLength* in);
 /* The length a fresh take into the slot would get now, in beats; 0 = open-ended. */
 NOTA_API double     nota_session_slot_take_beats(const NotaEngine* engine, int32_t track_id, int32_t scene);
+/* A slot's landing rule (#481): what happens once a fresh take recorded into the slot has landed —
+   been kept as a playable clip (not when Stop is pressed, not when capture ends, not on save).
+   action: NOTA_SLOT_LANDING_OFF, _NEXT_SCENE (wraps to the first) or _SCENE (launch `scene`).
+   quant_beats: < 0 = the global launch quantum, as a manual scene launch; >= 0 = every slot of the
+   launch waits for that quantum (0 = at once). Fires once per landed take, served by
+   nota_engine_poll; never for a cancelled, discarded, empty or overdub take, a global stop, with
+   Follow off globally, or on load / Undo / Redo. Belongs to the slot: kept, hidden, under a clip. */
+#define NOTA_SLOT_LANDING_OFF 0
+#define NOTA_SLOT_LANDING_NEXT_SCENE 1
+#define NOTA_SLOT_LANDING_SCENE 2
+typedef struct NotaSlotLandingRule {
+    int32_t action;
+    int32_t scene;      /* target, NOTA_SLOT_LANDING_SCENE only */
+    double quant_beats; /* -1 or 0..32 */
+} NotaSlotLandingRule;
+/* get: 1 and *out filled for an existing track/scene, 0 otherwise. set: one undo step;
+   NOTA_ERR_INVALID_ARG for an unknown track/scene/action, a target scene out of range or a
+   quant_beats that is not < 0 or 0..32. */
+NOTA_API int32_t    nota_session_get_slot_landing_rule(const NotaEngine* engine, int32_t track_id, int32_t scene, NotaSlotLandingRule* out);
+NOTA_API NotaResult nota_session_set_slot_landing_rule(NotaEngine* engine, int32_t track_id, int32_t scene, const NotaSlotLandingRule* in);
 /* Copy a slot (clip + properties) onto another slot of a track of the same kind; overwrites. */
 NOTA_API NotaResult nota_session_copy_slot(NotaEngine* engine, int32_t src_track, int32_t src_scene, int32_t dst_track, int32_t dst_scene);
 /* Scene properties and name. */
@@ -1941,8 +1982,54 @@ NOTA_API NotaResult nota_track_set_instrument_plugin(NotaEngine* engine, int32_t
 NOTA_API NotaResult nota_track_set_builtin_instrument(NotaEngine* engine, int32_t track_id, int32_t kind);
 
 /* Append catalog plugin `catalog_index` as an insert effect on the track's
- * device chain. Returns the new device index (>=0), or <0 on failure. */
+ * device chain. Returns the new device index (>=0), or <0 on failure. The device is
+ * there at once but its plug-in is still loading (see nota_device_plugin_load_state). */
 NOTA_API int32_t nota_track_add_effect_plugin(NotaEngine* engine, int32_t track_id, int32_t catalog_index);
+
+/* ---- hosted plug-ins load after they are inserted (#979, specs/113) ------------------
+ * Every way a hosted plug-in gets into a project (insert, instrument, rack chain, project
+ * open, preset, duplicate) puts its device in place at once: an effect passes audio
+ * through, an instrument is silent, and state handed to it is kept until it loads. Its
+ * binary loads on a background thread, so a plug-in that blocks while loading (a copy-
+ * protection wrapper waiting for the main run loop) can't freeze the app; the app's UI
+ * timer then calls nota_engine_plugin_loads_service to attach the instances. All of these
+ * are message-thread calls. */
+
+/* Attaches plug-ins whose binary has loaded, marks loads past their deadline (30 s;
+ * NOTA_PLUGIN_LOAD_TIMEOUT_MS overrides it) "not responding". Returns how many devices'
+ * load state changed (the UI refreshes their cards). */
+NOTA_API int32_t nota_engine_plugin_loads_service(NotaEngine* engine);
+
+/* Services until no plug-in is loading or `timeout_ms` passed; returns how many still
+ * load. For tests and tools that need the plug-in right away — it blocks the caller. */
+NOTA_API int32_t nota_engine_plugin_loads_wait(NotaEngine* engine, int32_t timeout_ms);
+
+/* A device's load state (device_index -1 = the track's instrument): 0 loaded (or not a
+ * hosted plug-in), 1 waiting for another plug-in to load, 2 loading, 3 not responding,
+ * 4 couldn't load. */
+NOTA_API int32_t nota_device_plugin_load_state(const NotaEngine* engine, int32_t track_id, int32_t device_index);
+
+/* Why, for the app to word: 0 nothing to say, 1 waiting for another plug-in (arg: its
+ * name), 2 not responding (arg: this plug-in's name), 3 given up, 4 a load that never
+ * returned blocks loading until a restart, 5 it was loading when the app last ended (held
+ * back on project open), 6 failed to load (arg: the format's message, may be empty), 7 it
+ * left the project while it loaded. */
+NOTA_API int32_t nota_device_plugin_load_reason_code(const NotaEngine* engine, int32_t track_id, int32_t device_index);
+
+/* The reason's argument (see above); empty when it has none. Valid until the next call. */
+NOTA_API const char* nota_device_plugin_load_reason_arg(const NotaEngine* engine, int32_t track_id, int32_t device_index);
+
+/* 1 keep waiting (a not-responding load gets another deadline), 2 give up (it becomes
+ * "couldn't load"; plug-ins queued behind a load that never returns can't load until a
+ * restart), 3 try again (a load that couldn't). */
+NOTA_API NotaResult nota_device_plugin_load_action(NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t action);
+
+/* Project open: between on=1 and on=0, a plug-in that froze the app while loading last time
+ * (it was loading when the app ended) is put in place as "couldn't load" instead of loaded. */
+NOTA_API void nota_pluginhost_autoload_scope(int32_t on);
+
+/* The name of the plug-in that was loading when the app last ended — once, then empty. */
+NOTA_API const char* nota_pluginhost_frozen_notice(void);
 
 /* Number of insert effects on the track's device chain. */
 NOTA_API int32_t nota_track_device_count(const NotaEngine* engine, int32_t track_id);

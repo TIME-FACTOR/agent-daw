@@ -123,6 +123,7 @@ public sealed class McpService(
         s.AddSingleton<IMidiLearnAccess>(new MidiLearnAccess(midiLearn));
         s.AddSingleton<IControllerAccess>(new ControllerAccess(controllers, applier));
         s.AddSingleton<IProjectVersionsAccess>(projectVersions);
+        s.AddSingleton<ISupportAccess>(new SupportAccess());
         s.AddSingleton(projectHistory);
         s.AddSingleton(models);
         s.AddSingleton(clipAi);
@@ -190,6 +191,19 @@ public sealed class ControllerAccess(Nota.App.Controllers.ControllerService svc,
     public void ReloadProfiles() => svc.ReloadProfiles();
     public void Rescan() => svc.RescanNow();
 
+    public bool StepDevice(int direction) => svc.StepDevice?.Invoke(Math.Sign(direction)) == true;
+
+    public SessionSelectionInfo SessionSelection()
+    {
+        var (kind, track, scene) = svc.SessionSelection?.Invoke() ?? ("none", 0, 0);
+        return kind switch
+        {
+            "slot" => new SessionSelectionInfo(kind, track, scene),
+            "scene" => new SessionSelectionInfo(kind, null, scene),
+            _ => new SessionSelectionInfo("none", null, null),
+        };
+    }
+
     public ControllerFocusInfo? Focus(string? portUid)
     {
         if (svc.Focused is not { } f) return null;
@@ -204,5 +218,16 @@ public sealed class ControllerAccess(Nota.App.Controllers.ControllerService svc,
         var a = f.Address;
         return new ControllerFocusInfo(a.TrackId, a.Section.ToString().ToLowerInvariant(), a.Index, a.Rack?.Chain, a.Rack?.Slot,
             f.DeviceName, f.TypeKey, (c?.State.KnobMode ?? Nota.Application.Controllers.KnobMode.Device).ToString(), page, f.PageCount, f.PageName(page), list);
+    }
+}
+
+/// <summary>Agent DAW: report_problem opens Agent One's Support with the agent's summary (no dialog:
+/// the agent is told what happened and tells the person).</summary>
+public sealed class SupportAccess : ISupportAccess
+{
+    public async Task<string> ReportProblemAsync(string summary)
+    {
+        var opened = await Task.Run(() => AgentOneSupportLauncher.Open(MainWindow.ProblemReport(summary)));
+        return opened switch { SupportOpened.Opened => "opened", SupportOpened.NoAgentOne => "no-agent-one", _ => "failed" };
     }
 }

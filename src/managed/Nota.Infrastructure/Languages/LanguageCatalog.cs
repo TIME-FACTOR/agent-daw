@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
 //
-// The languages nota-translations offers (spec 077, contracts/index.md) and their download. The
+// The languages Agent DAW's translations repository offers (TIME-FACTOR/agent-daw-translations,
+// a fork of nota-translations under Agent DAW's name) (spec 077, contracts/index.md) and their download. The
 // index is the published branch's index.json, cached a day under <data>/languages and used as
 // the offline fallback, like the plugin and sample registries (RegistryClient). A language file
 // is fetched from <base>/<commit>/<path> — the commit the index pins — so it always matches the
@@ -27,7 +28,7 @@ public sealed class LanguageCatalog
 {
     /// <summary>The index shape this build reads; a higher one is ignored ("update Nota").</summary>
     public const int IndexFormat = 1;
-    public const string DefaultBase = "https://raw.githubusercontent.com/nota-daw/nota-translations";
+    public const string DefaultBase = "https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-translations";
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 

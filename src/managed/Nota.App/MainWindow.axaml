@@ -121,6 +121,7 @@
             <NativeMenuItem Header="{app:T 'common.documentation'}" app:Commands.Id="help.docs"/>
             <NativeMenuItem Header="{app:T 'common.whats_new'}" app:Commands.Id="help.whatsNew"/>
             <NativeMenuItem Header="{app:T 'common.check_for_updates'}" app:Commands.Id="help.checkUpdates"/>
+            <NativeMenuItem Header="{app:T 'support.report_problem'}" app:Commands.Id="help.reportProblem"/>
             <NativeMenuItemSeparator/>
             <NativeMenuItem Header="{app:T 'common.about_nota'}" app:Commands.Id="help.about"/>
           </NativeMenu>

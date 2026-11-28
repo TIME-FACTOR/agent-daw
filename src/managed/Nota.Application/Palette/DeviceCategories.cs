@@ -33,7 +33,7 @@ public static class DeviceCategories
         new("EQ & filter", ["EQ-3", "EQ-8", "Dynamic EQ-8", "Auto Filter"]),
         new("Dynamics", ["Compressor", "Prism", "Ceiling", "Shutter"]),
         new("Reverb & delay", ["Reverb", "Chamber", "Delay"]),
-        new("Modulation", ["Chorus", "Flanger", "Phaser", "Orbit", "Vocoder"]),
+        new("Modulation", ["Chorus", "Flanger", "Phaser", "Orbit", "Vocoder", "Color"]),
         new("Distortion", ["Valve", "Vintage", "Forge", "Crush"]),
         new("Pitch & time", ["Auto Shift", "Beat Repeat", "Strata"]),
         new("Utility", ["Utility", "Level", "Lens"]),

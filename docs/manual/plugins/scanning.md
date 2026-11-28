@@ -11,9 +11,7 @@ first scan of a big collection takes a while.
 ## Adding a folder and rescanning
 
 1. Open **Settings ▸ Plug-ins**.
-2. **Add folder…** adds a folder to search for VST3 plug-ins; **Remove** takes one away. The
-   standard folders are in the list too, marked **default**: remove one you don't want scanned, and
-   **Restore defaults** brings it back.
+2. **Add folder…** adds a folder to search for VST3 plug-ins; **Remove** takes one away.
 3. **Rescan plugins** looks through every folder and loads the plug-ins it hasn't seen yet. While it
    runs, the status line counts them, e.g. **Scanning plugins · 312 of 1,000 · …**. When it's done,
    it says how many plug-ins Agent DAW knows and how many couldn't be loaded.
