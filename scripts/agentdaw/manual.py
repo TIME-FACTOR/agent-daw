@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Agent DAW manual: docs/manual/ built from FEATURES.md.
+"""Agent DAW manual: device pages from FEATURES.md, for the pages the manual itself lacks.
 
-Every "## chapter" of FEATURES.md becomes a page, and every built-in device in "## Built-in
-devices" its own page at the address Help → Documentation and a device's Documentation item
-open (NotaDocs.cs): devices/<group>/<slug>.md. GitHub renders the pages; nothing is hosted.
-Run after editing FEATURES.md:  python3 scripts/agentdaw/manual.py
+The manual in docs/manual is written by manual_index.py from the Assistant's manual index; a
+built-in device the manual has no page for (Twin, so far) gets one here from its FEATURES.md
+entry, at devices/<group>/<slug>.md. Run:  python3 scripts/agentdaw/manual.py  (runs both)
 """
 import os
 import re
@@ -58,79 +57,63 @@ def paragraph(text):
     return "\n".join(out)
 
 
-def write(rel, title, body, up):
-    path = os.path.join(OUT, rel)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(HEADER + f"# {title}\n\n" + body.rstrip() + f"\n\n---\n[← Agent DAW manual]({up})\n")
-
-
-def main():
+def device_pages():
+    """{rel path: (title, body)} for every built-in device described in FEATURES.md."""
     with open(SRC, encoding="utf-8") as f:
         lines = f.read().splitlines()
-    chaps = chapters(lines)
-    index = ["# Agent DAW manual", "",
-             "Agent DAW is the desktop DAW by Agent One. This manual is built from the project's feature list",
-             "([FEATURES.md](../../FEATURES.md)): one page per chapter, and one per built-in device.", "",
-             "New here? Start with **[Your first track](start-here/first-track.md)**.", "",
-             "## Chapters", ""]
-    device_index = ["## Built-in devices", ""]
-    written = 0
-    for title, body in chaps:
-        if title == "Built-in devices":
-            # Split into ### groups, then each device bullet into its own page.
-            groups, cur = [], None
-            for line in body:
-                if line.startswith("### "):
-                    cur = (line[4:].strip(), [])
-                    groups.append(cur)
-                elif cur:
-                    cur[1].append(line)
-            shared_rack = ""
-            for gtitle, glines in groups:
-                gslug = GROUPS.get(gtitle)
-                if gslug is None:
-                    continue
-                general = []
-                entries = []
-                for name, blines in bullets(glines):
-                    text = "\n".join(blines)
-                    if gslug == "racks" and name == "One rack card":
-                        shared_rack = text
-                        continue
-                    if gslug == "racks" and name not in RACKS:
-                        general.append((name, text))
-                        continue
-                    if gslug != "racks" and ("," in name or "(" in name):
-                        general.append((name, text))   # notes shared by several devices
-                        continue
-                    entries.append((name, text))
-                device_index += [f"### {gtitle}", ""]
-                for name, text in entries:
-                    rel = f"devices/{gslug}/{slug(name)}.md"
-                    extra = ""
-                    if gslug == "racks":
-                        extra = "\n\n## Every rack\n\n" + shared_rack if shared_rack else ""
-                        extra += "".join(f"\n\n{t}" for n, t in general if name == "Drum Rack" and "kit" in n.lower())
-                    elif general:
-                        extra = f"\n\n## Shared by the {gtitle.lower()}\n\n" + "\n".join(t for _, t in general)
-                    write(rel, name, paragraph(text) + extra, "../../README.md")
-                    device_index.append(f"- [{name}]({rel})")
-                    written += 1
-                device_index.append("")
-            index.append("- [Built-in devices](#built-in-devices)")
+    pages = {}
+    for title, body in chapters(lines):
+        if title != "Built-in devices":
             continue
-        rel = f"{slug(title)}.md"
-        if title == "Plugin hosting":
-            rel = "plugins.md"
-        write(rel, title, "\n".join(body), "README.md")
-        index.append(f"- [{title}]({rel})")
-        written += 1
-    os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8") as f:
-        f.write(HEADER + "\n".join(index + [""] + device_index) + "\n")
-    print(f"docs/manual: {written} pages and the index")
+        groups, cur = [], None
+        for line in body:
+            if line.startswith("### "):
+                cur = (line[4:].strip(), [])
+                groups.append(cur)
+            elif cur:
+                cur[1].append(line)
+        shared_rack = ""
+        for gtitle, glines in groups:
+            gslug = GROUPS.get(gtitle)
+            if gslug is None:
+                continue
+            general, entries = [], []
+            for name, blines in bullets(glines):
+                text = "\n".join(blines)
+                if gslug == "racks" and name == "One rack card":
+                    shared_rack = text
+                elif gslug == "racks" and name not in RACKS:
+                    general.append((name, text))
+                elif gslug != "racks" and ("," in name or "(" in name):
+                    general.append((name, text))   # notes shared by several devices
+                else:
+                    entries.append((name, text))
+            for name, text in entries:
+                extra = ""
+                if gslug == "racks":
+                    extra = "\n\n## Every rack\n\n" + shared_rack if shared_rack else ""
+                    extra += "".join(f"\n\n{t}" for n, t in general if name == "Drum Rack" and "kit" in n.lower())
+                elif general:
+                    extra = f"\n\n## Shared by the {gtitle.lower()}\n\n" + "\n".join(t for _, t in general)
+                pages[f"devices/{gslug}/{slug(name)}.md"] = (name, paragraph(text) + extra)
+    return pages
+
+
+def fill_missing(out):
+    """Writes a FEATURES.md page for each device page the manual in <out> lacks; returns them."""
+    written = []
+    for rel, (title, body) in device_pages().items():
+        path = os.path.join(out, rel)
+        if os.path.exists(path):
+            continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(HEADER + f"# {title}\n\n" + body.rstrip() + "\n\n---\n[← Agent DAW manual](../../README.md)\n")
+        written.append(rel[:-3])
+    return written
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # The manual is built from the Assistant's manual index; this file supplies the gaps.
+    import manual_index
+    manual_index.main()

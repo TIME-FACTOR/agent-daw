@@ -248,11 +248,22 @@ internal static class AgentDawHardeningTests
     {
         string root = AppContext.BaseDirectory;
         while (root != null && !File.Exists(Path.Combine(root, "VERSION"))) root = Path.GetDirectoryName(root)!;
-        var missing = Nota.App.ManualPages.Linked()
+        var linked = new[] { "", Nota.App.ManualPages.FirstTrack, "plugins" }
+            .Concat(Nota.Presentation.Assistant.DeviceSlugs.All().Select(d => d.Page));
+        var missing = linked
             .Where(p => !File.Exists(Path.Combine(root!, "docs", "manual", Nota.App.ManualPages.File(p)))).ToList();
         r.Add((missing.Count == 0, missing.Count == 0 ? "manual: every page the app links to exists in docs/manual"
             : "manual pages missing: " + string.Join(", ", missing)));
         r.Add((Nota.App.ManualPages.BaseUrl.StartsWith("https://github.com/TIME-FACTOR/agent-daw/", StringComparison.Ordinal),
             "manual: Help → Documentation opens the Agent DAW manual"));
+        var fr = new[] { "", Nota.App.ManualPages.FirstTrack }.Where(p => !File.Exists(Path.Combine(root!, "docs", "manual", "fr", Nota.App.ManualPages.File(p)))
+                                                                         || !File.Exists(Path.Combine(root!, "docs", "manual", "ru", Nota.App.ManualPages.File(p)))).ToList();
+        r.Add((fr.Count == 0, "manual: the French and Russian home and first-track pages exist"));
+        using (var gz = new System.IO.Compression.GZipStream(File.OpenRead(Path.Combine(root!, "assets", "manual", "manual-index.json.gz")), System.IO.Compression.CompressionMode.Decompress))
+        using (var rd = new StreamReader(gz))
+        {
+            var text = rd.ReadToEnd();
+            r.Add((!System.Text.RegularExpressions.Regex.IsMatch(text, @"\bNota\b"), "manual index: the Assistant quotes the manual in Agent DAW's words (no \"Nota\")"));
+        }
     }
 }

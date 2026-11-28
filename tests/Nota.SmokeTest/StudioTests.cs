@@ -32,6 +32,8 @@ internal static class StudioTests
             {
                 bool shouldAllow = ReadOnlyEngineProxy.IsAllowed(m.Name);
                 if (shouldAllow) { allowed++; continue; }
+                // A span parameter can't be passed by reflection (nor carried by the proxy): denied by its name.
+                if (m.GetParameters().Any(p => (p.ParameterType.IsByRef ? p.ParameterType.GetElementType()! : p.ParameterType).IsByRefLike)) { denied++; continue; }
                 var args = m.GetParameters().Select(p => DefaultFor(p.ParameterType)).ToArray();
                 try { m.Invoke(ro, args); leaks.Add(m.Name); }
                 catch (TargetInvocationException e) when (e.InnerException is StudioReadOnlyException) { denied++; }

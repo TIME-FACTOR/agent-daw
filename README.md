@@ -96,12 +96,13 @@ Download the file for your system from the
 
 | System | File | Notes |
 |---|---|---|
-| **macOS 13+**, Apple Silicon (M1 and later) | `Agent DAW-<version>-arm64.dmg` | |
-| **macOS 13+**, Intel | `Agent DAW-<version>-x86_64.dmg` | |
-| **Windows 10/11**, most PCs | `Agent DAW-Setup-<version>-x64.exe` | |
-| **Windows 11** on ARM | `Agent DAW-Setup-<version>-arm64.exe` | |
-| **Linux**, most PCs | `Agent DAW-<version>-x86_64.AppImage` | |
-| **Linux** on ARM | `Agent DAW-<version>-aarch64.AppImage` | |
+| **macOS 12+**, Apple Silicon (M1 and later) | `Agent-DAW-<version>-arm64.dmg` | |
+| **macOS 12+**, Intel | `Agent-DAW-<version>-x86_64.dmg` | |
+| **Windows 10/11**, most PCs | `Agent-DAW-Setup-<version>-x64.exe` | |
+| **Windows 11** on ARM | `Agent-DAW-Setup-<version>-arm64.exe` | |
+| **Linux**, most PCs | `Agent-DAW-<version>-x86_64.AppImage` | |
+| **Linux** on ARM | `Agent-DAW-<version>-aarch64.AppImage` | |
+| **NixOS** (or Nix on Linux) | `nix run github:TIME-FACTOR/agent-daw` | builds once, then cached |
 
 ### First launch
 
@@ -140,7 +141,7 @@ xattr -dr com.apple.quarantine /Applications/Agent DAW.app
 This removes the "downloaded from the internet" mark from Agent DAW only. Then open Agent DAW
 normally.
 
-On **macOS 13–14** there's also a shortcut for step 3: in Finder, **right-click** (or
+On **macOS 12–14** there's also a shortcut for step 3: in Finder, **right-click** (or
 Control-click) Agent DAW in Applications → **Open** → **Open**.
 </details>
 
@@ -188,7 +189,7 @@ JUCE-free.
 git clone https://github.com/TIME-FACTOR/agent-daw.git
 cd nota
 scripts/build.sh            # Build on macOS.
-scripts/build-linux.sh      # Build on Linux.
+scripts/build-linux.sh      # Build on Linux (on NixOS: `nix develop` first).
 scripts/build-win.ps1       # Build on Windows.
 dotnet run --project src/managed/Nota.App
 ```

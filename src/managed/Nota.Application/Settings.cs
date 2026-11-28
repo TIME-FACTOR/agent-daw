@@ -95,6 +95,12 @@ public sealed class Settings
     /// <summary>The Mixer was shown when the user last showed or hid it; restored on launch
     /// (specs/054). Quitting the app does not count as hiding it.</summary>
     public bool MixerShown { get; set; }
+    /// <summary>The Assistant panel (specs/098) was shown when the user last showed or hid it;
+    /// restored on launch, like <see cref="MixerShown"/>.</summary>
+    public bool AssistantShown { get; set; }
+    /// <summary>Width of the Assistant panel in design units, set by dragging its left edge
+    /// (specs/098). Clamped 280 – 560; 360 by default.</summary>
+    public double AssistantWidth { get; set; } = 360;
     /// <summary>Height of the docked Mixer panel in design units, set by dragging its top edge
     /// (specs/054). 0 = its natural height (full strips), clamped to what the window fits.</summary>
     public double MixerDockHeight { get; set; }
@@ -139,6 +145,10 @@ public sealed class Settings
     /// <summary>Base-octave shift for gamepad notes, in semitones ÷ 12 (d-pad
     /// up/down live-shifts this)</summary>
     public int GamepadOctave { get; set; }
+
+    /// <summary>Controller auto-mapping choices (specs/051), keyed by MIDI port uid: which
+    /// profile (automatic by default), whether Nota drives the controller, and pickup.</summary>
+    public Dictionary<string, ControllerChoice> Controllers { get; set; } = new();
 
     // --- snap grid (specs/003-adaptive-snap-grid) ------------------------------
     // App-wide, one per editor, never written to project files: opening a project
@@ -300,6 +310,15 @@ public enum SampleFolderOutcome { Added, AlreadyPresent, Inside, Contains, NotAD
 public readonly record struct SampleFolderResult(SampleFolderOutcome Outcome, int Other = -1)
 {
     public bool Ok => Outcome == SampleFolderOutcome.Added;
+}
+
+/// <summary>The user's choice for one controller port (specs/051). <see cref="ProfileId"/>
+/// null = pick the profile automatically; "none" = plain MIDI; otherwise a profile id.</summary>
+public sealed class ControllerChoice
+{
+    public string? ProfileId { get; set; }
+    public bool Enabled { get; set; } = true;
+    public bool PickupOn { get; set; } = true;
 }
 
 public interface ISettingsService

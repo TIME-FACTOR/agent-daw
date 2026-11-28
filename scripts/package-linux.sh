@@ -11,7 +11,7 @@
 # so it works in containers without FUSE.
 #
 # Usage: scripts/package-linux.sh [x64|arm64]   (default: host arch)
-# Output: dist/Nota-<version>-<arch>.AppImage
+# Output: dist/Agent-DAW-<version>-<arch>.AppImage
 
 set -euo pipefail
 cd "$(dirname "$0")/.."

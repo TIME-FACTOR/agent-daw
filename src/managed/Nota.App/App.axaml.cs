@@ -79,7 +79,16 @@ public partial class App : Avalonia.Application
         services.AddSingleton<RecoveryService>();
         services.AddSingleton<IRecoveryStore>(sp => sp.GetRequiredService<RecoveryService>());
         // MIDI Learn service (shared by the UI overlay and the MCP MIDI tools).
+        services.AddSingleton<Nota.App.Controllers.ControlApplier>();
         services.AddSingleton<MidiLearnService>();
+        // Controller auto-mapping (specs/051): recognises connected controllers by profile.
+        services.AddSingleton(_ => new Nota.Application.Controllers.DevicePagesStore(
+            System.IO.Path.Combine(NotaPaths.SubDir("controllers"), "pages.json")));
+        services.AddSingleton(_ => new Nota.Application.Controllers.ControllerOverrides(
+            System.IO.Path.Combine(NotaPaths.SubDir("controllers"), "overrides.json")));
+        services.AddSingleton(sp => new Nota.App.Controllers.ControllerService(
+            sp.GetRequiredService<IAudioEngine>(), sp.GetRequiredService<Nota.App.Controllers.ControlApplier>(),
+            sp.GetRequiredService<ISettingsService>(), NotaPaths.SubDir("controllers"), sp.GetService<ILogSink>()));
         // MCP server (AI drives the app) — off unless enabled in Preferences.
         services.AddSingleton<Nota.Mcp.IEngineDispatch, AvaloniaEngineDispatch>();
         services.AddSingleton<ArrangementRefresh>();
@@ -99,6 +108,28 @@ public partial class App : Avalonia.Application
         log.Info($"App started · v{AppInfo.Version}");
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             log.Error("Unhandled exception", e.ExceptionObject as Exception);
+        // A control moved between windows (the popped-out Detail window, the Mixer window) can
+        // leave an entry in its old window's layout queue; that window's next arrange pass then
+        // throws "Attempt to call InvalidateArrange on wrong LayoutManager" from Avalonia's
+        // render loop, and the unhandled exception closed Nota (#164). The layout is only one
+        // pass behind: keep running, note it, and lay every window out again.
+        Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            if (e.Exception is not ArgumentException ae
+                || !ae.Message.Contains("wrong LayoutManager", StringComparison.Ordinal)
+                || ae.StackTrace?.Contains("Avalonia.Layout.LayoutManager", StringComparison.Ordinal) != true) return;
+            e.Handled = true;
+            log.Warn($"Layout pass recovered after a control moved between windows (#164): {ae.Message}\n{ae.StackTrace}");
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop) return;
+                foreach (var w in desktop.Windows)
+                {
+                    w.InvalidateMeasure();
+                    w.InvalidateArrange();
+                }
+            }, Avalonia.Threading.DispatcherPriority.Background);
+        };
         System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) =>
         {
             log.Error("Unobserved task exception", e.Exception);

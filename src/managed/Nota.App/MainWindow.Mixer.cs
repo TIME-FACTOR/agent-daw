@@ -55,6 +55,7 @@ public partial class MainWindow
             settings.Save();
         };
         Timeline.TrackSelected += id => _mixer?.FollowSelection(id);
+        _mixer.TrackPicked += id => Timeline.SelectTrackFromOutside(id);   // a strip click selects its track (#538)
         Timeline.SelectionCleared += () => _mixer?.FollowSelection(-1);
         if (_modular is not null) _modular.TrackActivated += id => _mixer?.FollowSelection(id);
     }
@@ -258,6 +259,8 @@ public partial class MainWindow
         win.ViewPicked += v => { PickMixerView(v); Fit(); };
         win.DockRequested += () => SetMixerFloating(false);
         win.EnableMidiLearn(_learn);   // faders/knobs stay MIDI-mappable in the window
+        _controllerMenu?.Attach(win);  // …and rebindable from a control's menu (specs/051 Story 7)
+        if (NewControllerOverlay() is { } mixOverlay) win.AddBodyOverlay(mixOverlay);   // knob numbers, pickup hints
         win.WindowClosed += () =>
         {
             mixer.StripsChanged -= Fit;

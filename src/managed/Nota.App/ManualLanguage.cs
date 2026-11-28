@@ -3,8 +3,8 @@
 //
 // Which language of the user manual the app opens. The manual is English at its root, with a
 // translation under <code>/ for each language listed here.
-// Modified for Agent DAW: the manual is docs/manual, which has no translations yet, so every
-// language opens the English pages until a docs/manual/<code>/ is added to Translated. The choice
+// Modified for Agent DAW: the manual is docs/manual (scripts/agentdaw/manual_index.py), with its
+// French and Russian translations under docs/manual/fr/ and docs/manual/ru/. The choice
 // follows the language the interface runs in (Loc.Language), never the OS language
 // (spec 068 FR-006). Pure, no Avalonia, so the smoke test can walk it.
 
@@ -14,9 +14,9 @@ namespace Nota.App;
 
 internal static class ManualLanguage
 {
-    // The translations that exist in docs/manual/<code>/. Add a code here when a full
-    // translation lands there (a translation must carry every page the app links to).
-    private static readonly string[] Translated = Array.Empty<string>();
+    // The translations that exist in docs/manual/<code>/. Add a code here when one lands there.
+    // A page a translation lacks falls back to English (the smoke test checks the English pages).
+    private static readonly string[] Translated = { "fr", "ru" };
 
     /// <summary>The manual's folder for an interface language code: "fr/", "ru/", or "" (the
     /// English root) for English and for any language the manual does not have. A regional code

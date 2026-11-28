@@ -203,6 +203,8 @@ public partial class MainWindow
         _projectPath = null;
         if (_vm is not null) _vm.Browser.OpenProjectPath = null;
         _learn?.Clear();   // start with a clean MIDI-map for the new project
+        _devicePages?.LoadProject(null);   // a new project has no pages of its own
+        _controllers?.Overrides?.LoadProject(null, _controllers.TrackIdAt);   // …nor rebinds (Story 7)
         Timeline.ResetTrackView();  // …at the default track sizes
         Nota.Infrastructure.ProjectTemplate.ApplyDefault(Engine);   // instrument, audio, Reverb + Delay returns
         RefreshAfterLoad();
@@ -278,7 +280,7 @@ public partial class MainWindow
             finally { Engine.SetDeferWarpBuild(false); }
             _links.Clear();   // the old project's live-freeze ids mean nothing in the loaded graph
             // Load resets the engine but leaves transport; restore it via the VM.
-            _vm.Transport.Bpm = (decimal)result.Transport.Bpm;
+            _vm.Transport.RestoreBpm(result.Transport.Bpm);
             _vm.Transport.MasterVolume = result.Transport.MasterVolume;
             _vm.Transport.MetronomeOn = result.Transport.MetronomeOn;
             _vm.Transport.SyncLoop();   // the loop (on/off and its region) came with the project (#455)
@@ -290,6 +292,8 @@ public partial class MainWindow
             _panLawLegacy = result.Transport.PanLawLegacy;
             _projectPath = dir;
             _learn?.LoadMappings(dir);   // MIDI-learn mappings ride in the bundle sidecar
+            _devicePages?.LoadProject(dir);   // the project's copy of edited controller pages (specs/051)
+            _controllers?.Overrides?.LoadProject(dir, _controllers.TrackIdAt);   // its controller rebinds (Story 7)
             _modular?.LoadLayout(dir);   // modular-editor node/island positions (sidecar)
             Timeline.LoadTrackView(dir); // track heights + track-list width (sidecar)
             LoadFreezeLinks(dir);        // live-freeze links (v1.1) — re-sleep linked sources
@@ -304,6 +308,7 @@ public partial class MainWindow
             _vm.StatusText = warnings.Count == 0
                 ? Loc.F("main.files.opened", System.IO.Path.GetFileName(dir))
                 : Loc.F("main.files.opened_item_s_downgraded", System.IO.Path.GetFileName(dir), warnings.Count, warnings[0]);
+            if (result.TempoClamped) _vm.StatusText = Loc.T("project.tempo_clamped");   // specs/099, once: saving drops it
             _ = BuildWarpCachesAsync();   // fill the deferred warp caches in the background
             _ = OfferMissingPluginsAsync(dir, result.MissingPlugins);
         }
@@ -358,6 +363,8 @@ public partial class MainWindow
             if (previousPath is null || !SamePath(previousPath, dir)) DropReplacedHistory(dir);
             var warnings = _projects.Save(Engine, TransportSnapshot(), dir);
             _learn?.SaveMappings(dir);   // MIDI-learn mappings ride in the bundle sidecar
+            _devicePages?.SaveProject(dir, Nota.Application.Controllers.FocusedDevice.TypeKeysIn(Engine));   // FR-018a
+            _controllers?.Overrides?.SaveProject(dir, _controllers.TrackIndexOf);   // FR-034
             _modular?.SaveLayout(dir);   // modular-editor node/island positions (sidecar)
             Timeline.SaveTrackView(dir); // track heights + track-list width (sidecar)
             SaveFreezeLinks(dir);        // live-freeze links (v1.1) ride in the bundle sidecar
@@ -466,6 +473,7 @@ public partial class MainWindow
     // per-clip editor state and rebuild every view (cf. RefreshAfterUndoRedo).
     private void RefreshAfterLoad()
     {
+        _controllers?.ResetSessionState();   // first bank / page again (specs/051)
         _importEpoch++;                  // imports still running belong to the old graph
         Timeline.ClearPendingImports();
         Timeline.ForgetAutoTargets();    // lane targets are per-project track/device indices
@@ -474,6 +482,7 @@ public partial class MainWindow
         _blockMovesDone = 0;
         CloseDetail();                   // collapse the docked row too, not just hide the panel
         _deviceChain?.ForgetCardState();   // per-track preset labels belong to the old project, and so do device windows
+        _showMe?.Stop();                   // a Show me walkthrough points at the old project's controls (specs/098)
         _modular?.ForgetScopes();          // so do frozen Scope traces and Scope windows
         TrackArming.ForgetSelection();     // the arm-on-select memory too
         PianoRollView.ForgetBendPicks();   // and the Bend lane ranges picked per clip

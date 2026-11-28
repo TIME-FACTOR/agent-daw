@@ -8,7 +8,7 @@ import re
 import sys
 
 # Not devices: these keep the brand ("Nota Remote" -> "Agent DAW Remote").
-NOT_DEVICES = "Remote|Samples|Projects|Export|In|ASIO|Render|Command|Clip|Session|Preview|X|Kits|Pentad VST3"
+NOT_DEVICES = "Remote|Out|Samples|Projects|Export|In|ASIO|Render|Command|Clip|Session|Preview|X|Kits|Pentad VST3"
 # "Nota <Capitalised word>" is a built-in device name: the prefix goes ("Nota Volt" -> "Volt").
 DEVICE_PREFIX = re.compile(r"\bNota (?!(?:" + NOT_DEVICES + r")\b)(?=[A-Z][A-Za-z0-9-]*)")
 POSSESSIVE = re.compile(r"\bNota('|’)s\b")

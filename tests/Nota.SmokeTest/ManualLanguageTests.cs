@@ -3,7 +3,7 @@
 //
 // Which language of the user manual the app opens (nota#539): the folder follows the language
 // the interface runs in; English and any language the manual lacks open the English root.
-// Agent DAW: docs/manual has no translations yet, so the routing is checked against a list.
+// Agent DAW: docs/manual carries the French and Russian translations as before.
 
 using System;
 using System.Collections.Generic;
@@ -27,7 +27,8 @@ internal static class ManualLanguageTests
             yield return (got == folder, $"the manual for the interface language \"{code}\" is \"{folder}\" (got \"{got}\")");
         }
         yield return (ManualLanguage.Folder(null) == "", "no interface language opens the English manual");
-        yield return (ManualLanguage.Folder("fr") == "", "the Agent DAW manual has no translation yet: French opens the English pages");
+        yield return (ManualLanguage.Folder("fr") == "fr/" && ManualLanguage.Folder("ru-RU") == "ru/" && ManualLanguage.Folder("de") == "",
+            "the Agent DAW manual opens in French and Russian, English for any other language");
 
         // The OS language never picks the manual: NotaDocs reads the interface language only.
         string root = AppContext.BaseDirectory;

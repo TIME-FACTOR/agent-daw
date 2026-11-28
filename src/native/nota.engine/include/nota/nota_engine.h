@@ -184,7 +184,9 @@ typedef struct NotaSessionAudioSlot {
  * the global launch quantum. follow_a/b: 0 None, 1 Stop, 2 Again, 3 Previous, 4 Next,
  * 5 First, 6 Last, 7 Any, 8 Other, 9 Jump (to jump_scene); chance_a/b are relative weights
  * 0..100; follow_beats 0 = after one pass. velocity_amount 0..1 scales the clip by the
- * launch velocity. */
+ * launch velocity. follow_bypass 1 holds the clip's follow actions without changing them;
+ * when it ends the action fires at the next multiple of the follow time since the clip's
+ * follow count started, never as a catch-up (#499). */
 typedef struct NotaSessionClipProps {
     int32_t color;
     int32_t launch_mode;
@@ -198,6 +200,7 @@ typedef struct NotaSessionClipProps {
     int32_t chance_b;
     double  follow_beats;
     int32_t jump_scene;
+    int32_t follow_bypass;
 } NotaSessionClipProps;
 
 /* Scene row properties (Session P0). color: track-palette index, -1 = neutral. tempo > 0
@@ -370,7 +373,10 @@ NOTA_API int32_t nota_engine_graph_retire_selftest(NotaEngine* engine);
  * Lanes are structural data on the track (snapshot + undo/redo, M6-6). A lane
  * targets track volume (target 0), pan (1), a built-in device param (2, with
  * device_index/param_index) or a send level (5, specs/072: device_index = the return bus
- * 0..3, values 0..1; deleting a return drops its bus's lanes and renumbers later buses);
+ * 0..3, values 0..1; deleting a return drops its bus's lanes and renumbers later buses).
+ * Tempo (6, specs/099) is valid only on nota_engine_master_track_id(): values are BPM, clamped
+ * to 20..300 on set; it is not a parameter but the project's tempo map, rebuilt from the lane
+ * on every edit (set, live set, section/time edits) and restored with it by undo/redo;
  * add/set/remove checkpoint undo. add returns the
  * lane index (an existing lane on the same target is reused, not duplicated).
  * get_points with out=NULL returns the point count. */
@@ -483,6 +489,8 @@ NOTA_API int32_t nota_track_param_modulated(const NotaEngine* engine, int32_t ta
 NOTA_API int32_t nota_engine_master_volume_automation_count(const NotaEngine* engine);
 NOTA_API int32_t nota_engine_master_volume_automation_get(const NotaEngine* engine, NotaAutomationPoint* out, int32_t cap);
 NOTA_API NotaResult nota_engine_master_volume_automation_set(NotaEngine* engine, const NotaAutomationPoint* pts, int32_t count);
+/* As _set, without an undo checkpoint: the later moves of a drag whose first write used _set. */
+NOTA_API NotaResult nota_engine_master_volume_automation_set_live(NotaEngine* engine, const NotaAutomationPoint* pts, int32_t count);
 
 /* ---- hosted-plugin parameters (M9-B) ------------------------------------
  * device_index < 0 = the track's instrument; otherwise the effect at that chain
@@ -498,6 +506,12 @@ NOTA_API const char* nota_plugin_param_name(const NotaEngine* engine, int32_t tr
  * normalized default. Engine-owned string, valid until the next call. */
 NOTA_API const char* nota_plugin_param_text(const NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t param_index);
 NOTA_API float       nota_plugin_param_default(const NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t param_index);
+/* A stepped param (specs/100): the number of values it takes — 0 for a continuous param, n >= 2
+ * for the normalized values k / (n - 1) — and the name of value `step` ("A", "Pattern"; "" for
+ * none; engine-owned string, valid until the next call). Built-in instruments only; 0 / "" for
+ * anything else. */
+NOTA_API int32_t     nota_plugin_param_steps(const NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t param_index);
+NOTA_API const char* nota_plugin_param_step_text(const NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t param_index, int32_t step);
 NOTA_API float       nota_plugin_param_get(const NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t param_index);
 NOTA_API NotaResult  nota_plugin_param_set(NotaEngine* engine, int32_t track_id, int32_t device_index, int32_t param_index, float normalized);
 /* Add (or reuse) a PluginParam automation lane bound to a stable paramID; the
@@ -565,6 +579,17 @@ NOTA_API double     nota_transport_count_in_beats(const NotaEngine* engine);
 NOTA_API NotaResult nota_transport_set_loop_record_mode(NotaEngine* engine, int32_t mode);
 NOTA_API int32_t    nota_transport_loop_record_mode(const NotaEngine* engine);
 NOTA_API NotaResult nota_transport_set_bpm(NotaEngine* engine, double bpm);
+/* Tempo (specs/099) comes from the master track's Tempo automation lane (target 6, BPM
+ * 20..300). While that lane has points the conversions below follow it and
+ * nota_transport_set_bpm is refused (NOTA_ERR_INVALID_ARG, tempo unchanged). */
+NOTA_API int32_t nota_engine_tempo_automated(const NotaEngine* engine);
+/* Device-free self-test of lane -> tempo map derivation (curve, jumps, first point after 0,
+ * clamping, live edits, undo/redo, unwarped clip reprojection, lane removal).
+ * 0 = pass, else the number of the failed check. */
+NOTA_API int32_t nota_engine_tempo_lane_selftest(NotaEngine* engine);
+NOTA_API double nota_tempo_beat_to_seconds(const NotaEngine* engine, double beat);
+NOTA_API double nota_tempo_seconds_to_beat(const NotaEngine* engine, double seconds);
+NOTA_API double nota_tempo_bpm_at(const NotaEngine* engine, double beat);
 NOTA_API double     nota_transport_bpm(const NotaEngine* engine);
 NOTA_API NotaResult nota_transport_set_time_signature(NotaEngine* engine, int32_t num, int32_t denom);
 NOTA_API NotaResult nota_transport_set_loop(NotaEngine* engine, int32_t enabled,
@@ -602,6 +627,15 @@ NOTA_API double     nota_transport_loop_end(const NotaEngine* engine);
 
 /* ---- Mixer / master ------------------------------------------------------ */
 NOTA_API NotaResult nota_engine_set_master_volume(NotaEngine* engine, float volume);
+/* Master pan (specs/099), -1..1 (clamped): a stage after the master devices and before the
+ * master fader, in the project pan law with centre at unity. Like the master volume it is a
+ * plain set — undo goes through a mix gesture (kind pan on nota_engine_master_track_id()).
+ * A master Pan automation lane (target 1 on the master id) drives it during playback. */
+NOTA_API NotaResult nota_engine_set_master_pan(NotaEngine* engine, float pan);
+NOTA_API float      nota_engine_master_pan(const NotaEngine* engine);
+/* Device-free self-test of master Pan / device-parameter lanes (specs/099).
+ * 0 = pass, else the number of the failed check. */
+NOTA_API int32_t    nota_engine_master_automation_selftest(NotaEngine* engine);
 
 /* ---- Tracks & clips (message thread) ------------------------------------- */
 /* Returns the new track id (>0), or 0 on failure. */
@@ -1392,6 +1426,23 @@ NOTA_API NotaResult nota_session_stop_slot(NotaEngine* engine, int32_t track_id)
 NOTA_API NotaResult nota_session_launch_scene(NotaEngine* engine, int32_t scene);
 NOTA_API NotaResult nota_session_stop_scene(NotaEngine* engine, int32_t scene);
 NOTA_API NotaResult nota_session_stop_all(NotaEngine* engine);
+/* Cancel a queued launch before its quantized start (#480). The track keeps doing what it does
+ * now (a playing clip plays on, uninterrupted); nothing is undoable or marks the project dirty.
+ * Slot: withdraws the track's queued launch of `scene`. Scene: withdraws every queued launch of a
+ * slot in that row and every stop the row's waiting scene launch queued, and drops that launch's
+ * follow action and tempo / signature change. Applied by the audio thread at the start of its next
+ * block, before any track's boundary — so a scene is withdrawn on all its tracks or none.
+ * Returns NOTA_OK if something was queued to cancel, NOTA_ERR_UNKNOWN if nothing was (the launch
+ * already started or was never queued: use the normal stop). */
+NOTA_API NotaResult nota_session_cancel_slot_launch(NotaEngine* engine, int32_t track_id, int32_t scene);
+NOTA_API NotaResult nota_session_cancel_scene_launch(NotaEngine* engine, int32_t scene);
+/* Whether a launch waits for its launch point (#480), i.e. there is something to cancel. Slot:
+ * the track's launch of `scene` — also a queued restart of the slot already playing, which
+ * nota_session_slot_state reports as playing (3). A group id: any track below it. Scene: a queued
+ * launch of one of the row's slots, or the row's scene launch while nothing of it has started (a
+ * row that queued only stops counts too). 1 = queued, 0 = not. */
+NOTA_API int32_t nota_session_slot_launch_queued(const NotaEngine* engine, int32_t track_id, int32_t scene);
+NOTA_API int32_t nota_session_scene_queued(const NotaEngine* engine, int32_t scene);
 /* Session vs Arrangement (M5): launching a session clip starts the clock but leaves the
  * Arrangement inactive (non-session tracks stay silent — a session-only jam). back_to_arrangement
  * stops every session clip and re-activates the timeline; arrangement_active returns 1 when the
@@ -1444,6 +1495,24 @@ NOTA_API NotaResult nota_session_set_clip_name(NotaEngine* engine, int32_t track
 /* An EMPTY slot's stop button: 1 (default) = launching its scene stops the track, 0 = leaves it playing. */
 NOTA_API int32_t    nota_session_get_slot_stop_button(const NotaEngine* engine, int32_t track_id, int32_t scene);
 NOTA_API NotaResult nota_session_set_slot_stop_button(NotaEngine* engine, int32_t track_id, int32_t scene, int32_t on);
+/* A slot's next-take length (#503): how long a fresh take recorded into it runs.
+   mode: NOTA_SLOT_TAKE_GLOBAL follows nota_session_set_record_length, NOTA_SLOT_TAKE_OPEN records
+   until stopped, NOTA_SLOT_TAKE_FIXED records bars + beats of the meter in effect when the take
+   starts (1 beat .. 64 bars). The value belongs to the slot: kept, hidden, while it holds a clip. */
+#define NOTA_SLOT_TAKE_GLOBAL 0
+#define NOTA_SLOT_TAKE_OPEN 1
+#define NOTA_SLOT_TAKE_FIXED 2
+typedef struct NotaSlotTakeLength {
+    int32_t mode;
+    int32_t bars;  /* 0..64, Fixed only */
+    int32_t beats; /* 0..31 (a bar of the meter at most), Fixed only; 64 bars = 64 + 0 */
+} NotaSlotTakeLength;
+/* get: 1 and *out filled for an existing track/scene, 0 otherwise. set: one undo step;
+   NOTA_ERR_INVALID_ARG for an unknown track/scene/mode or a Fixed length out of range. */
+NOTA_API int32_t    nota_session_get_slot_take_length(const NotaEngine* engine, int32_t track_id, int32_t scene, NotaSlotTakeLength* out);
+NOTA_API NotaResult nota_session_set_slot_take_length(NotaEngine* engine, int32_t track_id, int32_t scene, const NotaSlotTakeLength* in);
+/* The length a fresh take into the slot would get now, in beats; 0 = open-ended. */
+NOTA_API double     nota_session_slot_take_beats(const NotaEngine* engine, int32_t track_id, int32_t scene);
 /* Copy a slot (clip + properties) onto another slot of a track of the same kind; overwrites. */
 NOTA_API NotaResult nota_session_copy_slot(NotaEngine* engine, int32_t src_track, int32_t src_scene, int32_t dst_track, int32_t dst_scene);
 /* Scene properties and name. */
@@ -1777,6 +1846,10 @@ NOTA_API int32_t    nota_audio_scatter_test(const NotaEngine* engine, const floa
 NOTA_API NotaResult nota_track_set_monitor(NotaEngine* engine, int32_t track_id, int32_t on);
 NOTA_API int32_t    nota_track_get_monitor(NotaEngine* engine, int32_t track_id);
 NOTA_API void       nota_engine_push_monitor_frames(NotaEngine* engine, const float* interleaved_stereo, int32_t frames);
+/* Tests only: the rate the pushed monitor frames were "captured" at (0 = the engine's), as a
+ * capture device that can't run at the engine's rate reports it, and its callback size in
+ * frames (0 = leave it) — what sizes the monitoring cushion (#563). */
+NOTA_API void       nota_engine_set_monitor_input_test(NotaEngine* engine, double sample_rate, int32_t block_frames);
 
 /* MIDI routing: forward an instrument track's MIDI to another instrument track
  * (source_track_id = -1 turns it off). */
@@ -1841,6 +1914,8 @@ NOTA_API void       nota_track_unfreeze(NotaEngine* engine, int32_t track_id);
  * an audio track at at_beat as a new clip, overwriting what it covers (one undo step);
  * returns the clip index or -1. name_utf8 may be NULL. */
 NOTA_API int64_t    nota_track_bounce_begin(NotaEngine* engine, int32_t track_id, double length_beats);
+/* Range-aware bounce: capture precisely [start_beat, end_beat), including tempo changes. */
+NOTA_API int64_t    nota_track_bounce_range_begin(NotaEngine* engine, int32_t track_id, double start_beat, double end_beat);
 NOTA_API int64_t    nota_track_freeze_take(NotaEngine* engine, float* out, int64_t cap_frames);
 NOTA_API int32_t    nota_track_paste_audio_frames(NotaEngine* engine, int32_t track_id, const float* interleaved,
                                                   int64_t frames, double at_beat, const char* name_utf8);
@@ -2025,6 +2100,10 @@ NOTA_API int32_t     nota_rack_chain_sidechain(const NotaEngine* engine, int32_t
 NOTA_API int32_t     nota_rack_chain_set_sidechain(NotaEngine* engine, int32_t track_id, int32_t device_index,
                                                    int32_t chain, int32_t slot, int32_t source_track, int32_t tap_pre,
                                                    float gain_db, float mix);
+/* Whether a rack chain's device (slot >= 0) can be keyed from a sidechain source, as
+ * nota_device_accepts_sidechain for a track's device (#643). 1 = yes, 0 = no or bad address. */
+NOTA_API int32_t     nota_rack_chain_accepts_sidechain(const NotaEngine* engine, int32_t track_id, int32_t device_index,
+                                                       int32_t chain, int32_t slot);
 NOTA_API float       nota_midi_effect_cc_depth(const NotaEngine* engine, int32_t track_id, int32_t index);
 
 /* ---- Built-in devices + generic params (M4-4/5) -------------------------- */
@@ -2556,6 +2635,17 @@ NOTA_API NotaResult nota_plugin_close_editor(NotaEngine* engine, int32_t track_i
 /* 1 while the plugin's editor window is on screen, else 0 (never opened, hidden by its close
  * button, failed to open, or not a hosted plugin). Call from the UI/main thread. */
 NOTA_API int32_t    nota_plugin_editor_is_open(const NotaEngine* engine, int32_t track_id, int32_t device_index);
+/* The computer keyboard over plug-in editor windows (#221). The app names the keys it plays
+ * with (note map, octave, velocity) by key code: a character key's character ('A'-'Z',
+ * '0'-'9', punctuation), a named key's AppKit code (F1 = 0xF704 ... F24, arrows 0xF700-0xF703,
+ * Home 0xF729, End 0xF72B, Page Up / Down 0xF72C / 0xF72D, forward delete 0xF728, backspace
+ * 0x7F, Return '\r', Tab '\t', Esc 0x1B, Space ' '). An editor window hands those keys to the
+ * app instead of the plug-in. drain moves up to `max` queued presses (down = 1) and releases
+ * (down = 0), oldest first, into the arrays and returns how many; push queues one as an
+ * editor window would (tests). UI/main thread. */
+NOTA_API void       nota_editor_keys_set_claimed(const int32_t* codes, int32_t count);
+NOTA_API int32_t    nota_editor_keys_drain(int32_t* out_codes, uint8_t* out_down, int32_t max);
+NOTA_API void       nota_editor_keys_push(int32_t code, int32_t down);
 
 /* Opaque plugin state (M3-5, FR-36), for project save/restore. get writes up to
  * `capacity` bytes into `out` (pass out=NULL to query the size) and returns the
@@ -2768,6 +2858,27 @@ NOTA_API int32_t     nota_pluginhost_scan_path_count(void);
 /* Directory at `index`, UTF-8, owned by the engine, valid until the next call. */
 NOTA_API const char* nota_pluginhost_scan_path(int32_t index);
 
+/* OS-standard default scan folders for a plugin format ("VST3" today;
+ * unknown formats, e.g. "CLAP" for now, report none). Read live from the
+ * format's own standard locations — the same set the scan searches — so
+ * the listing can never drift from it. A new format only needs its own
+ * defaults entry (issue #622); the shape below stays format-agnostic. */
+/* Number of OS defaults for `format` (0 for unknown/NULL format, never negative). */
+NOTA_API int32_t     nota_pluginhost_default_scan_path_count(const char* format);
+/* Absolute default folder `index` for `format`, UTF-8, owned by the engine,
+ * valid until the next call; NULL when out of range or format unknown. */
+NOTA_API const char* nota_pluginhost_default_scan_path(const char* format, int32_t index);
+/* Re-adds the missing OS defaults for `format`, keeps everything else
+ * (defaults and user-added) untouched and ordered, and clears the restored
+ * paths from the removed-set so they stay. Returns how many were added,
+ * 0 when complete or format unknown. */
+NOTA_API int32_t     nota_pluginhost_restore_default_scan_paths(const char* format);
+/* 1 when `dir` is in the user-removed set (backfill skips it), else 0.
+ * Lets the app tell an explicit removal apart from "never had it": the
+ * startup ensure skips removed folders, while "Restore defaults" (an
+ * explicit add) still brings them back. */
+NOTA_API int32_t     nota_pluginhost_is_scan_path_removed(const char* dir);
+
 /* --- audio device settings (M7-1) -----------------------------------------
  * The chosen output/input device (by stable UID), sample rate and buffer size
  * are persisted to audio.json in the data dir (nota_set_data_dir) and applied on
@@ -2923,6 +3034,81 @@ NOTA_API NotaResult  nota_midi_apply(NotaEngine* engine);
 /* MIDI-learn: drain incoming CC/note-on events into a caller buffer of int32 quads
  * {kind, channel, number, value}; returns the event count written (<= max). */
 NOTA_API int32_t     nota_midi_poll_control_events(NotaEngine* engine, int32_t* out, int32_t max);
+
+/* ---- MIDI control surfaces (specs/051) -----------------------------------
+ * Controllers recognised by a profile claim some of their messages: a claimed message is
+ * delivered to the app through the surface queue below and never reaches an instrument (nor
+ * the MIDI-learn copy above, except while learn listens). Unclaimed messages are routed
+ * exactly as before. Claims are published as one immutable table for all sources and swapped
+ * atomically; the MIDI thread only reads it. `source` is the 0..15 index an input tags its
+ * events with (nota_midi_port_source). All calls: message thread unless noted. */
+
+/* Bumped whenever MIDI sources / destinations appear or disappear (hot-plug). Poll it on the
+ * UI tick; on a change call nota_midi_apply to connect the new set, then re-read the ports.
+ * On RtMidi the lists are compared at most once a second. Any thread. */
+NOTA_API uint32_t    nota_midi_ports_generation(void);
+
+/* Connected (enabled) inputs as the MIDI thread numbers them, then test ports. count re-reads
+ * the list; the strings are engine-owned and valid until the next count call. NULL / -1 if
+ * out of range. */
+NOTA_API int32_t     nota_midi_port_count(NotaEngine* engine);
+NOTA_API int32_t     nota_midi_port_source(const NotaEngine* engine, int32_t index);
+NOTA_API const char* nota_midi_port_uid(const NotaEngine* engine, int32_t index);
+NOTA_API const char* nota_midi_port_name(const NotaEngine* engine, int32_t index);
+/* The output of the same device (CoreMIDI: same entity; RtMidi: same name). "" when none. */
+NOTA_API const char* nota_midi_port_output_uid(const NotaEngine* engine, int32_t index);
+
+/* Claim table. whole_port = 1 claims every channel message of that source (MCU / HUI / the
+ * setup wizard's capture) and ignores status/channel/data1. status: 0x80 note (on and off),
+ * 0xB0 CC, 0xD0 channel pressure, 0xE0 pitch bend; data1 = note / CC number (ignored for
+ * pressure / bend). Replaces the previous table; count 0 clears all claims.
+ * NOTA_OK, or NOTA_ERR_INVALID_ARG on a malformed entry (table unchanged). */
+typedef struct NotaMidiClaim {
+    int32_t source;
+    int32_t whole_port;
+    int32_t status;
+    int32_t channel; /* 0..15 */
+    int32_t data1;   /* 0..127 */
+} NotaMidiClaim;
+NOTA_API NotaResult  nota_midi_set_claims(NotaEngine* engine, const NotaMidiClaim* claims, int32_t count);
+
+/* While MIDI Learn waits for a message, claimed CC / note-on are ALSO copied to the MIDI-learn
+ * queue (nota_midi_poll_control_events), so a control a profile owns can still be learned.
+ * They keep going to the surface queue, never to instruments. */
+NOTA_API void        nota_midi_set_learn_listening(NotaEngine* engine, int32_t listening);
+
+/* Drain claimed channel messages: int32 quints {source, status, channel, data1, data2}
+ * (status high nibble; note-on with velocity 0 reported as 0x80). Returns the count written
+ * (<= max). Lossy when the 1024-entry queue overflows (counted by nota_midi_surface_dropped). */
+NOTA_API int32_t     nota_midi_poll_surface_events(NotaEngine* engine, int32_t* out, int32_t max);
+NOTA_API uint32_t    nota_midi_surface_dropped(const NotaEngine* engine);
+
+/* Drain one complete SysEx message (F0 … F7 inclusive, <= 512 bytes) received from a source
+ * that has a claim, or from a source within 2 s of an Identity Request (F0 7E 7F 06 01 F7)
+ * sent with nota_midi_send to its paired output. Returns the byte length copied (0 = none
+ * pending, -n = a message of n bytes did not fit in cap and is dropped); *out_source gets
+ * the source. */
+NOTA_API int32_t     nota_midi_poll_sysex(NotaEngine* engine, int32_t* out_source, uint8_t* out, int32_t cap);
+
+/* Send complete MIDI messages (SysEx allowed) to the output `output_uid`, opened on first
+ * use. Never from the audio thread. NOTA_OK, NOTA_ERR_INVALID_ARG (bad args / malformed
+ * bytes), NOTA_ERR_UNKNOWN (no such output, or the send failed). */
+NOTA_API NotaResult  nota_midi_send(NotaEngine* engine, const char* output_uid, const uint8_t* bytes, int32_t len);
+
+/* Deterministic self-test, no hardware: claimed → surface queue and not instruments,
+ * unclaimed → as before, whole-port claims and the learn copy, SysEx reassembly across
+ * packets and its gating, the 512-byte cap, output loopback. 0 = pass, else the first failed
+ * check. */
+NOTA_API int32_t     nota_midi_surface_selftest(void);
+
+/* Test ports (MCP controller_inject; the app gates them behind NOTA_CONTROLLER_TEST=1).
+ * add: a virtual input + loopback output named `name` (uid and output uid "test:<name>");
+ * returns its source or -1. inject: raw bytes through the same parser and claim path as a
+ * real input. take_sent: bytes sent to its output (64 KiB ring), oldest first; returns the
+ * count. */
+NOTA_API int32_t     nota_midi_test_port_add(NotaEngine* engine, const char* name);
+NOTA_API NotaResult  nota_midi_test_inject(NotaEngine* engine, int32_t source, const uint8_t* bytes, int32_t len);
+NOTA_API int32_t     nota_midi_test_take_sent(NotaEngine* engine, int32_t source, uint8_t* out, int32_t cap);
 
 /* --- Gamepad input (live note source) ---------------------------------------
  * A gamepad is polled on its own thread; button edges queue internally and are
