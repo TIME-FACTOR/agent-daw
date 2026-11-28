@@ -170,7 +170,7 @@ echo "==> Verifying:"
 echo -n "   apphost: "; lipo -archs "${CONTENTS}/MacOS/${EXE_NAME}"
 echo -n "   engine:  "; lipo -archs "${CONTENTS}/MacOS/libnota_engine.dylib"
 echo -n "   scanner: "; lipo -archs "${CONTENTS}/MacOS/nota-scanworker"
-for bin in "${APP_NAME}.App" libnota_engine.dylib nota-scanworker; do
+for bin in "${EXE_NAME}" libnota_engine.dylib nota-scanworker; do
   [ "$(lipo -archs "${CONTENTS}/MacOS/${bin}")" = "${ARCH}" ] || \
     { echo "error: ${bin} is not ${ARCH}-only" >&2; rm -f "${DMG}"; exit 1; }
 done
