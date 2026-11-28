@@ -201,7 +201,7 @@ public sealed partial class PresetAudition : IPresetAudition
         [11] = "Beat Repeat", [12] = "Crush", [13] = "Dynamic EQ-8", [14] = "Ceiling",
         [15] = "Strata", [16] = "EQ-3", [17] = "Forge", [18] = "Level", [19] = "Shutter",
         [20] = "Chamber", [21] = "Prism", [22] = "Lens", [23] = "Flanger", [24] = "Phaser",
-        [25] = "Chorus", [26] = "Vocoder",
+        [25] = "Chorus", [26] = "Vocoder", [27] = "Color",
     };
 
     private static string DeviceName(PresetDocument doc, int kind, bool instrument = false, bool midi = false)

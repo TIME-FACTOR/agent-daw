@@ -62,6 +62,21 @@ if (args.Length >= 2 && args[0] == "--profile-hosted")
         args.Length > 3 ? int.Parse(args[3]) : 48000);
     return 0;
 }
+if (args.Contains("--plugin-load-retry"))
+{
+    foreach (var (ok, label) in PluginLoadTests.RunRetry()) Check(ok, label);
+    return failures == 0 ? 0 : 1;
+}
+if (args.Contains("--plugin-load-removal"))
+{
+    foreach (var (ok, label) in PluginLoadTests.RunRemoval()) Check(ok, label);
+    return failures == 0 ? 0 : 1;
+}
+if (args.Contains("--plugin-load"))
+{
+    foreach (var (ok, label) in PluginLoadTests.Run()) Check(ok, label);
+    return failures == 0 ? 0 : 1;
+}
 if (args.Contains("--hosted-render-pool"))
 {
     foreach (var (ok, label) in HostedRenderPoolTests.Run()) Check(ok, label);
@@ -269,6 +284,8 @@ if (args.Length >= 1 && args[0] == "--shortcuts")
     foreach (var (ok, label) in ShortcutBuilderTests.Run()) Check(ok, label);
     Console.WriteLine("-- custom shortcuts --");
     foreach (var (ok, label) in KeyBindingTests.Run()) Check(ok, label);
+    Console.WriteLine("-- clip launch keys --");
+    foreach (var (ok, label) in ClipLaunchKeyTests.Run()) Check(ok, label);
     Console.WriteLine(failures == 0 ? "SHORTCUTS PASSED" : $"SHORTCUTS FAILED ({failures})");
     return failures == 0 ? 0 : 1;
 }
@@ -890,6 +907,23 @@ if (args.Length >= 1 && args[0] == "--sidechain-parts")
     Console.WriteLine(failures == 0 ? "SIDECHAIN PARTS PASSED" : $"SIDECHAIN PARTS FAILED ({failures})");
     return failures == 0 ? 0 : 1;
 }
+// Controller mapping editor alone: `--controller-remap` (specs/110). Also part of the full run.
+if (args.Length >= 1 && args[0] == "--controller-remap")
+{
+    Console.WriteLine("-- controller remap --");
+    foreach (var (ok, label) in ControllerRemapTests.Run()) Check(ok, label);
+    Console.WriteLine(failures == 0 ? "CONTROLLER REMAP PASSED" : $"CONTROLLER REMAP FAILED ({failures})");
+    return failures == 0 ? 0 : 1;
+}
+// The Remote LED displays alone: `--displays` (specs/114). Also part of the full run.
+if (args.Length >= 1 && args[0] == "--displays")
+{
+    Console.WriteLine("-- device displays --");
+    foreach (var (ok, label) in DisplayTests.Run()) Check(ok, label);
+    Console.WriteLine(failures == 0 ? "DISPLAYS PASSED" : $"DISPLAYS FAILED ({failures})");
+    return failures == 0 ? 0 : 1;
+}
+
 // Controller auto-mapping alone: `--controllers` (specs/051). Also part of the full run.
 if (args.Length >= 1 && args[0] == "--controllers")
 {
@@ -1030,6 +1064,12 @@ if (args.Length >= 1 && args[0] == "--twin")
     Console.WriteLine(failures == 0 ? "TWIN PASSED" : $"TWIN FAILED ({failures})");
     return failures == 0 ? 0 : 1;
 }
+// Experimental color bass device, also exercised by the full run.
+if (args.Length >= 1 && args[0] == "--color")
+{
+    foreach (var (ok, label) in ColorTests.Run()) Check(ok, label);
+    return failures == 0 ? 0 : 1;
+}
 // Nota Vocoder alone (fast iteration): `--vocoder`. Also part of the full run.
 if (args.Length >= 1 && args[0] == "--vocoder")
 {
@@ -1128,12 +1168,28 @@ if (args.Length >= 1 && args[0] == "--retry-take")
     Console.WriteLine(failures == 0 ? "RETRY TAKE PASSED" : $"RETRY TAKE FAILED ({failures})");
     return failures == 0 ? 0 : 1;
 }
+// Session performance → Arrangement alone (fast iteration): `--session-to-arrangement`. Also part of the full run.
+if (args.Length >= 1 && args[0] == "--session-to-arrangement")
+{
+    Console.WriteLine("-- session to arrangement --");
+    foreach (var (ok, label) in SessionToArrangementTests.Run()) Check(ok, label);
+    Console.WriteLine(failures == 0 ? "SESSION TO ARRANGEMENT PASSED" : $"SESSION TO ARRANGEMENT FAILED ({failures})");
+    return failures == 0 ? 0 : 1;
+}
 // A Session slot's next-take length alone (fast iteration): `--slot-take-length`. Also part of the full run.
 if (args.Length >= 1 && args[0] == "--slot-take-length")
 {
     Console.WriteLine("-- slot take length --");
     foreach (var (ok, label) in SlotTakeLengthTests.Run()) Check(ok, label);
     Console.WriteLine(failures == 0 ? "SLOT TAKE LENGTH PASSED" : $"SLOT TAKE LENGTH FAILED ({failures})");
+    return failures == 0 ? 0 : 1;
+}
+// A slot's landing rule alone (fast iteration): `--take-landed`. Also part of the full run.
+if (args.Length >= 1 && args[0] == "--take-landed")
+{
+    Console.WriteLine("-- take landed follow --");
+    foreach (var (ok, label) in TakeLandedFollowTests.Run()) Check(ok, label);
+    Console.WriteLine(failures == 0 ? "TAKE LANDED PASSED" : $"TAKE LANDED FAILED ({failures})");
     return failures == 0 ? 0 : 1;
 }
 // Live MIDI recording alone (fast iteration): `--live-record`. Also part of the full run.
@@ -1253,6 +1309,7 @@ if (args.Length >= 2 && args[0] == "--hostcheck")
     {
         Console.WriteLine($"instrument: {NotaEngine.PluginDescription(instIdx)}");
         int tid = eng.AddPluginInstrumentTrack(instIdx);
+        eng.WaitPluginLoads(60000); // plug-ins load after they are inserted (specs/113)
         Check(tid > 0, "load hosted instrument onto a new track");
         int c = eng.AddMidiClip(tid, 0.0, 4.0);
         eng.SetClipNotes(tid, c, new[] { new NotaNote(60, 0.0, 2.0, 1.0f) });
@@ -1277,6 +1334,7 @@ if (args.Length >= 2 && args[0] == "--hostcheck")
         {
             Console.WriteLine($"effect: {NotaEngine.PluginDescription(fxIdx)}");
             int di = eng.AddTrackEffectPlugin(tid, fxIdx);
+            eng.WaitPluginLoads(60000);
             Check(di >= 0, "add hosted effect to the track chain");
             Check(eng.TrackDeviceCount(tid) == 1, "device count == 1");
             eng.Seek(0);
@@ -1441,6 +1499,23 @@ Nota.SmokeTest.WavWriter.WriteSine(wav, seconds: 1.0, freq: 440.0, sampleRate: 4
 Console.WriteLine($"wrote test wav: {wav}");
 
 using var engine = new NotaEngine();
+
+// Plug-in load state (#979, specs/113) without a plug-in: built-ins and instruments read loaded,
+// with nothing to say, and the per-device calls refuse what isn't there.
+using (var loads = new NotaEngine())
+{
+    int lt = loads.AddInstrumentTrack();
+    int ld = loads.AddBuiltinDevice(lt, 0);
+    Check(loads.DevicePluginLoadState(lt, ld) == Nota.Application.PluginLoadState.Loaded
+          && loads.DevicePluginLoadState(lt, -1) == Nota.Application.PluginLoadState.Loaded
+          && loads.DevicePluginLoadReasonCode(lt, ld) == Nota.Application.PluginLoadReason.None
+          && loads.DevicePluginLoadReasonArg(lt, ld) == "",
+        "built-in devices and instruments report their plug-in load state as loaded");
+    Check(loads.DevicePluginLoadState(lt, 99) == Nota.Application.PluginLoadState.Loaded
+          && !loads.DevicePluginLoadAction(lt, 99, Nota.Application.PluginLoadAction.TryAgain),
+        "plug-in load calls on a missing device are harmless");
+    Check(loads.ServicePluginLoads() >= 0 && loads.WaitPluginLoads(10) >= 0, "plug-in load service and wait run with nothing to load");
+}
 
 int track = engine.AddAudioTrack();
 Check(track > 0, "add audio track");
@@ -3960,7 +4035,7 @@ Console.WriteLine("-- Operator --");
     Check(oe.DeviceName(t, -1) == "Operator", $"instrument is Operator (got '{oe.DeviceName(t, -1)}')");
 
     int pc = oe.PluginParamCount(t, -1);
-    Check(pc == 60, $"Operator exposes 60 params (got {pc})");
+    Check(pc == 64, $"Operator exposes 64 params (got {pc})");
     int algoI = -1; bool idsOk = true;
     var opIds = new System.Collections.Generic.HashSet<string>();
     for (int i = 0; i < pc; i++)
@@ -3976,6 +4051,8 @@ Console.WriteLine("-- Operator --");
     Check(opIds.Contains("bend") && opIds.Contains("bendrange") && opIds.Contains("modwheel")
           && opIds.Contains("filkeytrk") && opIds.Contains("veltolevel"),
           "wheel + tracking params present (bend/bendrange/modwheel/filkeytrk/veltolevel)");
+    Check(opIds.Contains("asemi") && opIds.Contains("bsemi") && opIds.Contains("csemi") && opIds.Contains("dsemi"),
+          "the Semitones knobs are present (asemi…dsemi)");
 
     // State round-trips to another track.
     int dlvl = -1; for (int i = 0; i < pc; i++) if (oe.PluginParamId(t, -1, i) == "dlevel") dlvl = i;
@@ -4013,6 +4090,53 @@ Console.WriteLine("-- Operator --");
         bool ok = sn == 32; float mx = 0;
         for (int i = 0; i < sn; i++) { if (!float.IsFinite(sbuf[i]) || sbuf[i] < 0 || sbuf[i] > 1.001f) ok = false; mx = Math.Max(mx, sbuf[i]); }
         Check(ok && mx > 0.01f, $"Operator spectrum scope returns 32 partials (n={sn}, peak {mx:F2})");
+    }
+
+    // The Semitones knob (asemi…dsemi): a per-operator offset from its coarse ratio. +7 on a
+    // ×1 operator is a fifth — the interval the 16-ratio table cannot reach — and +12 an
+    // octave; both show up in the rendered fundamental. Its own engine: the measurement
+    // reads the whole mix, so no other track may sound.
+    {
+        using var se = new NotaEngine();
+        se.SetBpm(120); se.SetTimeSignature(4, 4);
+        int ts = se.AddOperatorSynthTrack();
+        int Ps(string id) { for (int i = 0; i < se.PluginParamCount(ts, -1); i++) if (se.PluginParamId(ts, -1, i) == id) return i; return -1; }
+        se.PluginParamSet(ts, -1, Ps("algo"), 1f);            // the 11th algorithm: all parallel, A is a carrier
+        se.PluginParamSet(ts, -1, Ps("alevel"), 0.8f);
+        se.PluginParamSet(ts, -1, Ps("blevel"), 0f);
+        se.PluginParamSet(ts, -1, Ps("clevel"), 0f);
+        se.PluginParamSet(ts, -1, Ps("dlevel"), 0f);
+        se.PluginParamSet(ts, -1, Ps("acoarse"), 1f / 15f);   // ratio ×1 (index 1 of the 16)
+        se.PluginParamSet(ts, -1, Ps("afine"), 0.5f);         // no cents
+        se.PluginParamSet(ts, -1, Ps("asus"), 1f);            // hold the tone through the measurement
+        se.PluginParamSet(ts, -1, Ps("fmdepth"), 0.5f);       // ×1 modulation index
+        se.PluginParamSet(ts, -1, Ps("filfreq"), 1f);         // filter wide open
+        se.PluginParamSet(ts, -1, Ps("volume"), 1f);
+        se.AddMidiClip(ts, 0.0, 4.0);
+        se.SetClipNotes(ts, 0, new[] { new NotaNote(60, 0.0, 2.0, 0.9f) });
+
+        // The engine's map: 0.5 = 0 st, the travel ±12 st, so v = 0.5 + semis / 24. Render at an
+        // explicit rate — a fresh engine has negotiated none, so SampleRate is 0 until audio runs.
+        const double Sr = 44100;
+        double F0(double semis)
+        {
+            se.PluginParamSet(ts, -1, Ps("asemi"), (float)(0.5 + semis / 24.0));
+            var b = new float[8192 * 2];
+            se.Seek(0.0); se.Play(); se.RenderOffline(b, 8192, Sr); se.StopTransport();
+            int rising = 0, first = -1, last = -1;
+            for (int i = 1; i < 8192; i++)
+            {
+                if (b[(i - 1) * 2] <= 0f && b[i * 2] > 0f) { if (first < 0) first = i; last = i; rising++; }
+            }
+            return rising > 2 && last > first ? (rising - 1) * Sr / (last - first) : 0;
+        }
+
+        double plain = F0(0), fifth = F0(7), octave = F0(12);
+        Check(Math.Abs(plain - 261.63) < 5, $"Operator Semitones 0 sounds the written note (f0 {plain:F1} Hz)");
+        Check(plain > 0 && Math.Abs(fifth / plain - 1.4983) < 0.02,
+              $"Operator Semitones +7 sounds a fifth above its ratio (×{(plain > 0 ? fifth / plain : 0):F3})");
+        Check(plain > 0 && Math.Abs(octave / plain - 2.0) < 0.02,
+              $"Operator Semitones +12 sounds an octave above its ratio (×{(plain > 0 ? octave / plain : 0):F3})");
     }
 
     // Mono + glide render stays finite (legato voice path).
@@ -9065,6 +9189,39 @@ Check(engine.DeviceSidechainSource(scDstT, scComp) == -1, "sidechain source clea
 engine.StopTransport();
 engine.RemoveTrack(scSrcT);
 engine.RemoveTrack(scDstT);
+
+// -- specs/108: walking the Session grid by meaning, either way round --
+Console.WriteLine("-- 108 grid nav --");
+{
+    bool Maps(bool across, Nota.Application.Editing.GridArrow a, Nota.Application.Editing.SessionStep st)
+        => Nota.Application.Editing.SessionGridNav.FromArrow(a, across) == st;
+    Check(Maps(false, Nota.Application.Editing.GridArrow.Up, Nota.Application.Editing.SessionStep.PrevScene)
+        && Maps(false, Nota.Application.Editing.GridArrow.Down, Nota.Application.Editing.SessionStep.NextScene)
+        && Maps(false, Nota.Application.Editing.GridArrow.Left, Nota.Application.Editing.SessionStep.PrevTrack)
+        && Maps(false, Nota.Application.Editing.GridArrow.Right, Nota.Application.Editing.SessionStep.NextTrack),
+        "Scenes down: up/down step scenes, left/right step tracks");
+    Check(Maps(true, Nota.Application.Editing.GridArrow.Left, Nota.Application.Editing.SessionStep.PrevScene)
+        && Maps(true, Nota.Application.Editing.GridArrow.Right, Nota.Application.Editing.SessionStep.NextScene)
+        && Maps(true, Nota.Application.Editing.GridArrow.Up, Nota.Application.Editing.SessionStep.PrevTrack)
+        && Maps(true, Nota.Application.Editing.GridArrow.Down, Nota.Application.Editing.SessionStep.NextTrack),
+        "Scenes across: left/right step scenes, up/down step tracks");
+    var K = Nota.Application.Editing.GridSelKind.Slot;
+    Nota.Application.Editing.GridPos P(Nota.Application.Editing.GridSelKind k, int i, int s) => new(k, i, s);
+    Nota.Application.Editing.GridPos Step(Nota.Application.Editing.GridPos at, Nota.Application.Editing.SessionStep st)
+        => Nota.Application.Editing.SessionGridNav.Step(at, st, tracks: 3, buses: 2, scenes: 4);
+    var scene = Nota.Application.Editing.GridSelKind.Scene; var bus = Nota.Application.Editing.GridSelKind.Bus;
+    Check(Step(P(K, 0, 1), Nota.Application.Editing.SessionStep.PrevTrack) == P(scene, 0, 1), "previous track off the first track selects the scene");
+    Check(Step(P(scene, 0, 1), Nota.Application.Editing.SessionStep.NextTrack) == P(K, 0, 1), "next track from the scene selects the first track");
+    Check(Step(P(K, 2, 1), Nota.Application.Editing.SessionStep.NextTrack) == P(bus, 0, 1), "next track past the last track reaches the first Return");
+    Check(Step(P(bus, 0, 1), Nota.Application.Editing.SessionStep.PrevTrack) == P(K, 2, 1), "previous track off the first Return goes back to the last track");
+    Check(Step(P(bus, 1, 1), Nota.Application.Editing.SessionStep.NextScene) == P(bus, 1, 1), "scene steps do nothing on a Return / Master");
+    Check(Step(P(K, 1, 3), Nota.Application.Editing.SessionStep.NextScene) == P(K, 1, 3), "next scene stops at the last scene");
+    Check(Step(P(K, 1, 0), Nota.Application.Editing.SessionStep.PrevScene) == P(K, 1, 0), "previous scene stops at the first scene");
+    Check(Step(P(K, 1, 2), Nota.Application.Editing.SessionStep.NextScene) == P(K, 1, 3), "next scene keeps the track");
+    Check(Nota.Application.Editing.SessionGridNav.IsAcross("across") && !Nota.Application.Editing.SessionGridNav.IsAcross("down")
+        && !Nota.Application.Editing.SessionGridNav.IsAcross(null) && !Nota.Application.Editing.SessionGridNav.IsAcross("sideways"),
+        "Session grid setting: only \"across\" turns the grid");
+}
 
 // -- M5: Session view launch --
 Console.WriteLine("-- M5 --");
@@ -15246,6 +15403,20 @@ Console.WriteLine("-- MCP tools --");
         mcpSession.SetSessionSlotTakeLength(mcpT, emptyScene, "global").Wait();
         Check(!Array.Exists(mcpSession.GetSession().Result.PreparedSlots, x => x.TrackId == mcpT && x.Scene == emptyScene),
             "MCP: a slot set back to global leaves PreparedSlots");
+
+        // A slot's landing rule over MCP (#481): set, listed by get_session, refused when unknown, removed by "off".
+        mcpSession.SetSessionSlotLandingRule(mcpT, emptyScene, "scene", 0, 8).Wait();
+        var landSnap = mcpSession.GetSession().Result;
+        var land = Array.Find(landSnap.LandingRules, x => x.TrackId == mcpT && x.Scene == emptyScene);
+        Check(land is { Action: "scene", TargetScene: 0 } && Math.Abs(land.QuantBeats - 8) < 1e-9,
+            $"MCP set_session_slot_landing_rule shows in get_session ({land?.Action} {land?.TargetScene} q{land?.QuantBeats})");
+        Check(McpRefused(() => mcpSession.SetSessionSlotLandingRule(mcpT, emptyScene, "sometimes"))
+              && McpRefused(() => mcpSession.SetSessionSlotLandingRule(mcpT, emptyScene, "scene", landSnap.SceneCount))
+              && McpRefused(() => mcpSession.SetSessionSlotLandingRule(mcpT, emptyScene, "next_scene", 0, 64)),
+            "MCP set_session_slot_landing_rule refuses an unknown action, a missing scene and a 64-beat quantum");
+        mcpSession.SetSessionSlotLandingRule(mcpT, emptyScene, "off").Wait();
+        Check(!Array.Exists(mcpSession.GetSession().Result.LandingRules, x => x.TrackId == mcpT && x.Scene == emptyScene),
+            "MCP: a rule set to off leaves LandingRules");
     }
 
     // Rack: build an Instrument Rack, add a chain, drive a macro + trigger note.
@@ -16228,6 +16399,10 @@ Console.WriteLine("-- retry take --");
 foreach (var (ok, label) in RetryTakeTests.Run()) Check(ok, label);
 Console.WriteLine("-- slot take length --");
 foreach (var (ok, label) in SlotTakeLengthTests.Run()) Check(ok, label);
+Console.WriteLine("-- take landed follow --");
+foreach (var (ok, label) in TakeLandedFollowTests.Run()) Check(ok, label);
+Console.WriteLine("-- session to arrangement --");
+foreach (var (ok, label) in SessionToArrangementTests.Run()) Check(ok, label);
 Console.WriteLine("-- midi controllers --");
 foreach (var (ok, label) in MidiControllerTests.Run()) Check(ok, label);
 Console.WriteLine("-- sustain pedal --");
@@ -16247,6 +16422,8 @@ foreach (var (ok, label) in MidiInputFilterTests.Run()) Check(ok, label);
 Console.WriteLine("-- MIDI In switch --");
 foreach (var (ok, label) in MidiSourceSwitchTests.Run()) Check(ok, label);
 foreach (var (ok, label) in CancelLaunchTests.Run()) Check(ok, label);
+Console.WriteLine("-- clip launch keys --");
+foreach (var (ok, label) in ClipLaunchKeyTests.Run()) Check(ok, label);
 Console.WriteLine("-- cue output --");
 foreach (var (ok, label) in CueOutputTests.Run()) Check(ok, label);
 Console.WriteLine("-- rc envelopes: live sustain --");
@@ -16257,6 +16434,12 @@ Console.WriteLine("-- group membership --");
 foreach (var (ok, label) in GroupMembershipTests.Run()) Check(ok, label);
 Console.WriteLine("-- tempo follow --");
 foreach (var (ok, label) in TempoFollowTests.Run()) Check(ok, label);
+Console.WriteLine("-- play past the loop (#981) --");
+foreach (var (ok, label) in PlayPastLoopTests.Run()) Check(ok, label);
+Console.WriteLine("-- non-ASCII sample paths (#974) --");
+foreach (var (ok, label) in UnicodeSamplePathTests.Run()) Check(ok, label);
+Console.WriteLine("-- play vs count-in (#988) --");
+foreach (var (ok, label) in PlayCountInTests.Run()) Check(ok, label);
 using (var tempoLane = new NotaEngine())
 {
     int failed = tempoLane.TempoLaneSelfTest();
@@ -16279,6 +16462,7 @@ Console.WriteLine("-- nota twin --");
 foreach (var (ok, label) in TwinTests.Run()) Check(ok, label);
 Console.WriteLine("-- nota vocoder --");
 foreach (var (ok, label) in VocoderTests.Run()) Check(ok, label);
+foreach (var (ok, label) in ColorTests.Run()) Check(ok, label);
 Console.WriteLine("-- instrument on/off --");
 foreach (var (ok, label) in InstrumentBypassTests.Run()) Check(ok, label);
 Console.WriteLine("-- synth lfo sync --");
@@ -16387,6 +16571,10 @@ foreach (var (ok, label) in SidechainPartTests.Run()) Check(ok, label);
 
 Console.WriteLine("-- controllers --");
 foreach (var (ok, label) in ControllerTests.Run()) Check(ok, label);
+foreach (var (ok, label) in ControllerRemapTests.Run()) Check(ok, label);
+
+Console.WriteLine("-- device displays (specs/114) --");
+foreach (var (ok, label) in DisplayTests.Run()) Check(ok, label);
 
 Console.WriteLine("-- eq analyzer --");
 foreach (var (ok, label) in EqAnalyzerTests.Run()) Check(ok, label);

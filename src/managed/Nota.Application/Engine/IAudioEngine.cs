@@ -177,6 +177,12 @@ public interface IAudioEngine : IDisposable
     bool SetSessionSlotTakeLength(int trackId, int scene, NotaSlotTakeLength value);
     /// <summary>Beats a fresh take into the slot would record now; 0 = until stopped.</summary>
     double SessionSlotTakeBeats(int trackId, int scene);
+    /// <summary>A slot's landing rule (#481): what a fresh take landing in it launches. False for an
+    /// unknown track/scene. Kept, hidden, while the slot holds a clip.</summary>
+    bool TryGetSessionSlotLandingRule(int trackId, int scene, out NotaSlotLandingRule value);
+    /// <summary>One undo step; false when refused (unknown slot or action, target scene out of
+    /// range, quantum not &lt; 0 or 0..32 beats).</summary>
+    bool SetSessionSlotLandingRule(int trackId, int scene, NotaSlotLandingRule value);
     /// <summary>Copies a slot (clip + properties) onto a slot of a same-kind track.</summary>
     bool CopySessionSlot(int srcTrackId, int srcScene, int dstTrackId, int dstScene);
     bool TryGetSceneProps(int scene, out NotaSceneProps props);
@@ -672,6 +678,22 @@ public interface IAudioEngine : IDisposable
     /// given kind. Returns false for Racks/unknown kinds or non-instrument tracks.</summary>
     bool SetTrackBuiltinInstrument(int trackId, int kind);
     int AddTrackEffectPlugin(int trackId, int catalogIndex);
+    /// <summary>Hosted plug-ins load after they are inserted (#979, specs/113): attaches the ones
+    /// whose binary has loaded and marks overdue ones not responding. Returns how many devices'
+    /// load state changed. Call it from a UI timer.</summary>
+    int ServicePluginLoads();
+    /// <summary>Services plug-in loads until none is left or <paramref name="timeoutMs"/> passed;
+    /// returns how many still load. Blocks the caller — for tests and tools.</summary>
+    int WaitPluginLoads(int timeoutMs);
+    /// <summary>A device's load state (deviceIndex −1 = the track's instrument).</summary>
+    PluginLoadState DevicePluginLoadState(int trackId, int deviceIndex);
+    /// <summary>Why the device is waiting, not responding or couldn't load — the app words it.</summary>
+    PluginLoadReason DevicePluginLoadReasonCode(int trackId, int deviceIndex);
+    /// <summary>The reason's argument: the plug-in being waited for, this plug-in's name, or the
+    /// format's message (<see cref="PluginLoadReason"/>); empty otherwise.</summary>
+    string DevicePluginLoadReasonArg(int trackId, int deviceIndex);
+    /// <summary>Keep waiting / give up / try again on a device's load.</summary>
+    bool DevicePluginLoadAction(int trackId, int deviceIndex, PluginLoadAction action);
     int TrackDeviceCount(int trackId);
     /// <summary>Copies an audio clip's played region down-mixed to mono for offline audio→MIDI
     /// analysis. Pass null to query the frame count. Returns the frame count; sr = source rate.</summary>
@@ -1249,7 +1271,13 @@ public interface IAudioEngine : IDisposable
     /// started and counts in again if the take did; a Session slot records again from the next
     /// launch quantum while everything else keeps playing.</summary>
     RetryTakeResult RetryTake();
+    /// <summary>Why the last SetRecording(true) did (not) start: 0 ok, 1 no armed track, 2 audio input failed,
+    /// 3 ok — a performance-only pass: nothing armed while the Session plays, so the take records the
+    /// Session performance into the Arrangement alone (#971).</summary>
     int RecordStartStatus { get; }
+    /// <summary>The Session clips the running take has heard so far (#971), into <paramref name="buf"/>;
+    /// returns how many there are (may exceed the buffer). 0 when no take runs.</summary>
+    int SessionPassSpans(NotaPassSpan[] buf);
     /// <summary>Track id of the in-progress audio take (0 when not capturing).</summary>
     int AudioRecordTrackId { get; }
     /// <summary>Beat where the in-progress audio take began.</summary>

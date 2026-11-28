@@ -67,6 +67,15 @@ class SessionPlayer {
 
     // Audio-thread-only.
     double localBeats = 0.0; // absolute position within the loop clock
+    // Where the last applied request took effect on the timeline (#971): the quantum boundary inside
+    // the block for a quantized request, else the block start. applyCount counts applied requests;
+    // a running take reports the ones it has not seen yet (reportedCount) after each render segment.
+    // appliedPos is the slot position there (0, or the Legato carry), saved at the apply because a
+    // monitored or frozen track does not run its slot clock. reportedPlaying is the slot the take
+    // last reported, so a one-shot that runs out (no request applied) is reported too.
+    double appliedBeat = 0.0, appliedPos = 0.0;
+    uint32_t applyCount = 0, reportedCount = 0;
+    int32_t reportedPlaying = -1;
     ArticulationReleaseState articulationReleases; // pending latching keys, timed by rendered frames
     float gain = 1.0f;       // launch-velocity gain of the playing slot
     // Follow bypass (#499): the follow check counts playedBeats - followBase. followHeld is set
@@ -81,8 +90,10 @@ class SessionPlayer {
     }
 
     void requestLaunch(int32_t slot, double quant = -1.0, bool legato = false, float g = 1.0f, int32_t gen = 0);
-    void requestStop(int32_t gen = 0) {
+    // quant < 0: the global launch quantum; >= 0: a scene launch's own (a landing rule, #481).
+    void requestStop(int32_t gen = 0, double quant = -1.0) {
         repeatSlot.store(-1, std::memory_order_relaxed);
+        pendingQuant.store(quant, std::memory_order_relaxed);
         request.store(fresh(kStop, gen));
     }
     void requestStopNow() {

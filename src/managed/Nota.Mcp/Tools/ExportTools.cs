@@ -77,19 +77,27 @@ public sealed class ExportTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "bitDepth = pcm16 | pcm24 | float32 (wav/flac), format = wav | flac | mp3 (default wav), "
         + "bitrateKbps = 128 | 192 | 256 | 320 (mp3 only, default 320). path is a full path; the format's extension is added "
         + "when missing, and an existing file is replaced only with overwrite=true. Stops playback first. Returns the output path.")]
-    public Task<string> ExportMaster(string path, double totalBeats, string bitDepth = "float32",
-                                     string format = "wav", int bitrateKbps = 320, double startBeat = 0, bool overwrite = false) => Mutate(() =>
+    public async Task<string> ExportMaster(string path, double totalBeats, string bitDepth = "float32",
+                                           string format = "wav", int bitrateKbps = 320, double startBeat = 0, bool overwrite = false)
     {
+        // Checked before anything waits or stops: a refused call changes nothing.
         CheckSpan(totalBeats, startBeat);
-        path = ToolGuards.NewFile(path, Ext(ParseFormat(format)), overwrite, "path");
-        E.StopTransport();
-        var req = BuildRequest(path, totalBeats, bitDepth, format, bitrateKbps, startBeat);
-        _exporter.ExportMaster(E, req);
-        string note = req.Format == ExportFormat.Wav ? "" : $" ({format.ToLowerInvariant()})";
-        if (req.Format == ExportFormat.Mp3 && (int)Math.Round(E.SampleRate) > 48000)
-            note += " [rate capped at 48 kHz]";
-        return path + note;
-    });
+        path = Explain(() => ToolGuards.NewFile(path, Ext(ParseFormat(format)), overwrite, "path"));
+        // The render holds the UI thread, where plug-ins attach: let those still loading land first.
+        int loading = await SettlePluginLoadsAsync();
+        return await Mutate(() =>
+        {
+            E.StopTransport();
+            var req = BuildRequest(path, totalBeats, bitDepth, format, bitrateKbps, startBeat);
+            _exporter.ExportMaster(E, req);
+            string note = req.Format == ExportFormat.Wav ? "" : $" ({format.ToLowerInvariant()})";
+            if (req.Format == ExportFormat.Mp3 && (int)Math.Round(E.SampleRate) > 48000)
+                note += " [rate capped at 48 kHz]";
+            if (loading > 0)
+                note += $" [{loading} plug-in(s) were still loading: rendered unprocessed, instruments silent]";
+            return path + note;
+        });
+    }
 
     [McpServerTool(Name = "export_stems"), Description(
         "Render one file per non-return track (stems) into the given folder. folder = output directory, "
@@ -97,15 +105,23 @@ public sealed class ExportTools(IAudioEngine engine, IEngineDispatch dispatch, I
         + "format = wav | flac | mp3 (default wav), bitrateKbps = 128 | 192 | 256 | 320 (mp3 only, default 320). "
         + "folder is a full path, created when missing; a folder that already holds files of the format is used only with "
         + "overwrite=true. Returns the number of stems written.")]
-    public Task<int> ExportStems(string folder, double totalBeats, string bitDepth = "float32",
-                                 string format = "wav", int bitrateKbps = 320, double startBeat = 0, bool overwrite = false) => Mutate(() =>
+    public async Task<int> ExportStems(string folder, double totalBeats, string bitDepth = "float32",
+                                       string format = "wav", int bitrateKbps = 320, double startBeat = 0, bool overwrite = false)
     {
         CheckSpan(totalBeats, startBeat);
-        folder = ToolGuards.OutputFolder(folder, "folder");
-        var ext = Ext(ParseFormat(format));
-        if (!overwrite && Directory.EnumerateFiles(folder, "*" + ext).Any())
-            throw ToolGuards.Refuse($"{folder} already holds {ext} files that stems could replace. Pick an empty folder, or pass overwrite=true.");
-        E.StopTransport();
-        return _exporter.ExportStems(E, BuildRequest(folder, totalBeats, bitDepth, format, bitrateKbps, startBeat));
-    });
+        folder = Explain(() =>
+        {
+            var f = ToolGuards.OutputFolder(folder, "folder");
+            var ext = Ext(ParseFormat(format));
+            if (!overwrite && Directory.EnumerateFiles(f, "*" + ext).Any())
+                throw ToolGuards.Refuse($"{f} already holds {ext} files that stems could replace. Pick an empty folder, or pass overwrite=true.");
+            return f;
+        });
+        await SettlePluginLoadsAsync();   // as export_master: plug-ins can't attach during the render
+        return await Mutate(() =>
+        {
+            E.StopTransport();
+            return _exporter.ExportStems(E, BuildRequest(folder, totalBeats, bitDepth, format, bitrateKbps, startBeat));
+        });
+    }
 }
