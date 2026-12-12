@@ -58,6 +58,8 @@ public static class CommandCatalog
         C("view.assistant", Loc.T("commands.show_assistant"), Loc.T("commands.view"), Shortcut.CmdShift('H'), "help manual docs chat ask how assistant"),
         C("view.mixerFloat", Loc.T("commands.mixer_in_its_own_window"), Loc.T("commands.view"), "", "dock undock float pop out mixer window"),
         C("view.connectPhone", Loc.T("commands.connect_phone"), Loc.T("commands.view"), "", "remote mobile qr"),
+        C("view.aiBandmate", "AI Bandmate by Agent One", Loc.T("commands.view"), "", "ai bandmate jam accompany magenta realtime stems"),
+        C("view.soundScrypt", "SoundScrypt by Agent One", Loc.T("commands.view"), "", "soundscrypt live code music pattern synth walzer"),
         C("view.articulationMaps", Loc.T("commands.articulation_maps"), Loc.T("commands.view"), "", "expression map keyswitch articulation manager library"),
         C("view.toggleBrowser", Loc.T("commands.toggle_browser"), Loc.T("commands.view"), "", "library sidebar"),
         C("view.toggleDetail", Loc.T("commands.toggle_detail_panel"), Loc.T("commands.view"), "", "devices clip"),

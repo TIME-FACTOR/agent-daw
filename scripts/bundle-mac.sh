@@ -78,6 +78,8 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key> <true/>
   <key>NSMicrophoneUsageDescription</key>
   <string>Agent DAW records audio from your selected input device.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>AI Bandmate by Agent One captures optional studio performance video alongside your 3-stem audio take.</string>
 </dict>
 </plist>
 PLIST

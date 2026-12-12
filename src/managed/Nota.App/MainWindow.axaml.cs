@@ -658,6 +658,7 @@ public partial class MainWindow : Window
         {
             _playheadFramesClosed = true;
             StopPlayheadFrames();
+            DisposeAgentDawStudio();
             vm.Dispose();
         };
         SetUpCpuTip(vm.Engine);
@@ -675,6 +676,7 @@ public partial class MainWindow : Window
         App.Services.GetRequiredService<ArrangementRefresh>().OnSaveProjectAs = SaveProjectAsAsync;
         _ = App.Services.GetRequiredService<McpService>().ApplyAsync();
         AgentOneLink.Start();   // Agent DAW: wear what Agent One wears, and follow it
+        InitAgentDawStudio();   // AI Bandmate + SoundScrypt local bridge (127.0.0.1:18940)
 
         // TEMP visual-check hook (NOTA_DEBUG_SESSION) — Amplifier card on an audio track.
         if (Environment.GetEnvironmentVariable("NOTA_DEBUG_SESSION") is not null)
