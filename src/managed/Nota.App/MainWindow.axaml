@@ -81,8 +81,7 @@
             <NativeMenuItem Header="{app:T 'assistant.title'}" app:Commands.Id="view.assistant"/>
             <NativeMenuItem Header="{app:T 'main.mixer_in_its_own_window'}" app:Commands.Id="view.mixerFloat" ToggleType="CheckBox"/>
             <NativeMenuItem Header="{app:T 'main.connect_phone'}" app:Commands.Id="view.connectPhone"/>
-            <NativeMenuItem Header="AI Bandmate by Agent One" app:Commands.Id="view.aiBandmate"/>
-            <NativeMenuItem Header="SoundScrypt by Agent One" app:Commands.Id="view.soundScrypt"/>
+            <NativeMenuItem Header="SoundScrypt" app:Commands.Id="view.soundScrypt"/>
             <NativeMenuItem Header="{app:T 'main.articulation_maps'}" app:Commands.Id="view.articulationMaps"/>
             <NativeMenuItemSeparator/>
             <NativeMenuItem Header="{app:T 'main.toggle_browser'}" app:Commands.Id="view.toggleBrowser"/>
@@ -378,16 +377,8 @@
              Remote (Nota Remote) beside it: off / the number of phones, a dot that flashes on
              each touch from a phone. Click opens Connect Phone. -->
         <StackPanel x:Name="RemotePanel" Grid.Column="6" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
-          <Button x:Name="AiBandmateBtn" Classes="chip" Click="OnAiBandmateClick"
-                  ToolTip.Tip="Open AI Bandmate by Agent One (AGENT DAW Pro)">
-            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-              <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource Brush.Accent}"/>
-              <TextBlock Text="AI Bandmate" VerticalAlignment="Center" FontWeight="SemiBold"
-                         Foreground="{Binding $parent[Button].Foreground}"/>
-            </StackPanel>
-          </Button>
           <Button x:Name="SoundScryptBtn" Classes="chip" Click="OnSoundScryptClick"
-                  ToolTip.Tip="Open SoundScrypt by Agent One (Free live-coding synth)">
+                  ToolTip.Tip="Open SoundScrypt (live-coding synth &amp; pattern studio)">
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource Brush.Success}"/>
               <TextBlock Text="SoundScrypt" VerticalAlignment="Center" FontWeight="SemiBold"
