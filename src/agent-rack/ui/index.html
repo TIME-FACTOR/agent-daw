@@ -10,6 +10,7 @@
     <meta name="theme-color" content="#000000" />
     <title>Agent Rack — AGENT DAW</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./kit/rack.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -17,14 +18,7 @@
       <!-- Top Precision Studio Bar -->
       <header class="ar-topbar">
         <div class="ar-brand-group">
-          <div class="ar-logo" title="Agent Rack by Agent One">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-              <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="1.8" />
-              <circle cx="8.5" cy="9.5" r="2.2" fill="currentColor" />
-              <circle cx="15.5" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.6" />
-              <path d="M8.5 11.8 C8.5 16.8, 15.5 16.8, 15.5 11.8" stroke="#42D99B" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </div>
+          <div class="ar-logo" title="Agent Rack by Agent One"><span class="ar-logo-mark" aria-hidden="true"></span></div>
           <div class="ar-title-stack">
             <span class="ar-title">AGENT RACK</span>
             <span class="ar-subtitle">AGENT ONE MODULAR</span>
@@ -76,8 +70,7 @@
           </button>
 
           <label class="ar-slider-pill" title="Patch Cable Opacity">
-            <span class="ar-micro-label">CABLES</span>
-            <input id="cableOpacity" type="range" min="0.2" max="1" step="0.05" value="0.88" />
+            <input id="cableOpacity" aria-label="Patch cable opacity" type="range" min="0.2" max="1" step="0.05" value="0.88" />
           </label>
 
           <div class="ar-zoom-group">
@@ -89,6 +82,11 @@
           <button id="undoBtn" class="ar-icon-btn" title="Undo (Cmd+Z)">↶</button>
           <button id="vcvImportBtn" class="ar-btn ar-btn-ghost" title="Import VCV (.vcv / .json) or Agent Rack (.arack) Patch">Import</button>
           <button id="vcvExportBtn" class="ar-btn ar-btn-ghost" title="Export VCV v2 Compatible JSON Patch">Export .vcv</button>
+          <div class="ar-finish" id="finishSwatches" role="radiogroup" aria-label="Faceplate finish" title="Faceplate finish">
+            <button type="button" role="radio" data-finish="obsidian" aria-label="Obsidian finish" title="Obsidian"></button>
+            <button type="button" role="radio" data-finish="silver" aria-label="Raw Silver finish" title="Raw Silver"></button>
+            <button type="button" role="radio" data-finish="signal" aria-label="Signal finish" title="Signal"></button>
+          </div>
           <button id="themeBtn" class="ar-icon-btn" title="Toggle Agent One Dark / Daylight Skin">◐</button>
 
           <button id="producerStatusBtn" class="ar-producer-pill" title="Producer Bot Live Bridge Status">

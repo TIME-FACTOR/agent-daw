@@ -1328,3 +1328,426 @@ body {
   color: var(--ar-accent-bright);
   letter-spacing: 0.05em;
 }
+
+/* Studio window switcher (shared with SoundScrypt) */
+.ar-rooms {
+  display: flex;
+  gap: 2px;
+  margin-left: 10px;
+  padding: 2px;
+  background: var(--ar-oled-bg);
+  border: 1px solid var(--ar-panel-border);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.ar-rooms[hidden] {
+  display: none;
+}
+.ar-rooms button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ar-text-secondary);
+  font: 500 12px/1 "Exo 2", "Geist", -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 140ms ease-out, background 140ms ease-out;
+}
+.ar-rooms button:hover {
+  color: var(--ar-text-primary);
+}
+.ar-rooms button[aria-current="page"] {
+  background: var(--ar-surface-raised);
+  color: var(--ar-text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+.ar-rooms button:focus-visible {
+  outline: 2px solid var(--ar-accent);
+  outline-offset: 1px;
+}
+.ar-room-status:not(:empty) {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--ar-warning);
+}
+
+/* ==================== Agent One hardware kit (kit/rack.css) ==================== */
+/* [impl->req~ao-dec-1229~1] The kit draws plates, knobs, jacks, leads and displays; these rules fit
+   them to the rack's rows, header and live parts, and win over the older .ar-module styles above. */
+
+.ar-logo {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ar-text-primary);
+}
+.ar-logo-mark {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background: currentColor;
+  -webkit-mask: url(./kit/brand/agent-one-symbol.svg) center / contain no-repeat;
+  mask: url(./kit/brand/agent-one-symbol.svg) center / contain no-repeat;
+}
+.ar-title {
+  font-family: Michroma, "Exo 2", sans-serif;
+  letter-spacing: 0.14em;
+}
+
+/* The case: rails with HP ticks and holes, ribbed back, steel cheeks. */
+.ar-chassis {
+  border: solid #121314;
+  border-width: 0 12px;
+  border-radius: 6px;
+  box-shadow: 0 5px 14px #000a, 0 0 0 1px #414345;
+  background: #070708;
+}
+.ar-rail {
+  height: 16px;
+  position: relative;
+  background: linear-gradient(#55575b, #111214 12%, #242527 25%, #101112 30%, #171819 76%, #070708 82%, #343537 94%, #030303);
+  border: 0;
+  box-shadow: none;
+}
+.ar-rail::before,
+.ar-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ar-rail::after {
+  background: radial-gradient(circle, #070708 2px, #555 3px, #000 4px, transparent 4.5px) 0 center / 20px 14px repeat-x;
+}
+.ar-rail::before {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #9999 0 1px, transparent 1px 20px);
+}
+.ar-row-modules {
+  background: repeating-linear-gradient(90deg, #090909 0 4px, #151515 5px, #070708 7px);
+  box-shadow: inset 0 14px 14px #000;
+}
+
+/* Plates. */
+.ar-module.plate {
+  position: absolute;
+  top: 0;
+  height: 380px;
+  padding: 0;
+  display: block;
+  border: 0;
+  flex: none;
+  background-color: transparent;
+  background-image: var(--texture), linear-gradient(#fff1, transparent 23%, #0002), var(--metal);
+  background-size: 340px, 100% 100%, 100% 100%;
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow: inset 1px 1px 1px var(--edge), inset -1px -1px 1px #0009, inset 0 -4px 5px -3px #fff3, 2px 5px 10px #0009, 4px 0 4px #0007;
+  transition: left 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+.ar-module.plate[data-theme="silver"] {
+  background-blend-mode: overlay, normal, normal;
+}
+.ar-module.plate .module-name {
+  cursor: grab;
+  position: relative;
+}
+.ar-module.dragging .module-name {
+  cursor: grabbing;
+}
+.ar-module.plate .ar-mod-remove {
+  position: absolute;
+  right: -22px;
+  top: 9px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--legend);
+  background: #0006;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.ar-module.plate:hover .ar-mod-remove,
+.ar-module.plate .ar-mod-remove:focus-visible {
+  opacity: 1;
+}
+.ar-module.plate.bot-highlight {
+  box-shadow: 0 0 0 2px var(--ui-accent, #2f63ed), 0 0 22px #2f63ed66, 2px 5px 10px #0009;
+}
+
+/* Jacks: stacked banks when a panel has more ports than one row holds. */
+.ar-module .jacks.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.ar-module .jacks.stacked .bank {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  justify-items: center;
+  align-content: center;
+  row-gap: 2px;
+  flex: auto;
+  height: auto;
+  padding: 3px 0;
+}
+.ar-module .jacks.stacked .jack {
+  height: 42px;
+  width: 100%;
+}
+
+/* Displays inside the face. */
+.ar-module .face > .well {
+  position: relative;
+}
+.ar-module.scope .face > .well {
+  height: 122px;
+}
+.ar-module.euclid .face > .well {
+  height: 74px;
+}
+.ar-module .live-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ar-module .clock-led {
+  position: absolute;
+  right: 9px;
+  top: 8px;
+}
+.ar-module .bank-tag {
+  position: absolute;
+  right: 9px;
+  bottom: 6px;
+  font: 10px "Geist Mono", ui-monospace, monospace;
+  color: #6fd5ff;
+  text-shadow: 0 0 5px #6fd5ff88;
+}
+
+/* 8-Step Sequencer: step light, pitch knob and gate-mode pad per column. */
+.ar-module .steps-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: start;
+}
+.ar-module .step-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.ar-module .step-col.playing .step-led {
+  background: radial-gradient(circle at 38% 28%, white 0%, #42d99b 48%, #2a8f66);
+  box-shadow: 0 0 0 1px #000a, 0 0 7px #42d99b, 0 0 18px #42d99b55;
+}
+.ar-module .mode-pad {
+  width: 32px;
+  padding: 3px 0 2px;
+  border-radius: 3px;
+  border-top: 2px solid var(--mode);
+  background: linear-gradient(#56585b, #26272a);
+  color: #e8e8e6;
+  font: 650 8.5px/1 "Exo 2", sans-serif;
+  letter-spacing: 0.8px;
+  text-shadow: 0 1px #000;
+  box-shadow: inset 0 1px #fff4, 0 1px 0 #000, 0 0 0 1px #0b0b0c;
+}
+.ar-module .mode-pad[data-mode="0"] {
+  color: #8a8d92;
+}
+
+/* Scale Quantizer: the note strip in glass. */
+.ar-module .quant-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: 34px;
+  flex: none;
+  gap: 2px;
+  padding: 5px 6px;
+  font: 9.5px "Geist Mono", ui-monospace, monospace;
+}
+.ar-module .quant-cell {
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  color: #4f5c57;
+}
+.ar-module .quant-cell.in-scale {
+  color: #9aff82;
+  text-shadow: 0 0 5px #9aff8288;
+}
+.ar-module .quant-cell.active {
+  background: #9aff8230;
+  color: #fff;
+}
+
+/* MIDI & Keys CV: a playable keybed. */
+.ar-module .piano {
+  position: relative;
+  display: flex;
+  height: 66px;
+  flex: none;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px #000, 0 1px #fff3, 0 0 0 1px #0b0b0c;
+}
+.ar-module .key.white {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  background: linear-gradient(#f4f2ec, #d9d6cf);
+  border-right: 1px solid #9a978f;
+  color: #5e5c57;
+  font: 650 9px "Exo 2", sans-serif;
+  text-shadow: none;
+  cursor: pointer;
+}
+.ar-module .key.black {
+  position: absolute;
+  top: 0;
+  width: 6%;
+  height: 58%;
+  z-index: 1;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(#2b2c2e, #0d0d0e);
+  box-shadow: 0 2px 2px #000a;
+  cursor: pointer;
+}
+.ar-module .key.active {
+  filter: brightness(0.82);
+}
+
+/* Header: one line, never wrapping; it scrolls sideways on narrow windows instead. */
+.ar-topbar {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ar-topbar::-webkit-scrollbar {
+  display: none;
+}
+.ar-topbar *,
+.ar-topbar button {
+  white-space: nowrap;
+}
+.ar-topbar .ar-title-stack {
+  flex: none;
+}
+.ar-topbar .ar-title {
+  font-size: 13px;
+}
+.ar-topbar .ar-subtitle {
+  font-size: 7.5px;
+  letter-spacing: 0.24em;
+}
+
+/* Header fit: compact finish swatches, a capped patch name, and whole groups wrap before anything hides. */
+.ar-topbar {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 48px;
+  row-gap: 6px;
+  padding: 6px 14px;
+  overflow-x: visible;
+}
+.ar-topbar > div {
+  flex: none;
+  gap: 6px;
+}
+.ar-topbar .ar-preset-wrap .ar-select {
+  max-width: 200px;
+  text-overflow: ellipsis;
+}
+.ar-topbar .ar-btn {
+  padding-inline: 10px;
+}
+.ar-finish {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--ar-surface-raised);
+  border: 1px solid var(--ar-panel-border);
+}
+.ar-finish button {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -1px 2px #0008, 0 0 0 1px #000a;
+}
+.ar-finish [data-finish="obsidian"] {
+  background: linear-gradient(135deg, #4a4c50, #232528);
+}
+.ar-finish [data-finish="silver"] {
+  background: linear-gradient(135deg, #f1efeb, #b9b7b3);
+}
+.ar-finish [data-finish="signal"] {
+  background: conic-gradient(#2f63ed 0 25%, #42d99b 0 50%, #ffb34d 0 75%, #a78bfa 0);
+}
+.ar-finish button[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--ar-bg), 0 0 0 4px var(--ui-accent, #2f63ed);
+}
+
+/* Stacked banks take exactly their rows; the clock light sits between the display labels;
+   mute keys fit four across. */
+.ar-module .jacks.stacked .bank {
+  flex: none;
+  grid-auto-rows: 42px;
+}
+.ar-module .clock-led {
+  right: auto;
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+}
+.ar-module .mutes .plunger {
+  min-width: 0;
+  padding: 4px 7px;
+  gap: 5px;
+}
+.ar-module .mutes {
+  gap: 4px;
+}
+
+/* Module library: each entry shows its faceplate in miniature. */
+.ar-catalog-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.ar-catalog-thumb {
+  position: relative;
+  flex: none;
+  width: calc(var(--w) * 0.28);
+  height: calc(380px * 0.28);
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px #0008;
+}
+.ar-catalog-thumb > .plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(0.28);
+  transform-origin: 0 0;
+}
+.ar-catalog-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.ar-catalog-text .ar-catalog-name {
+  font-weight: 650;
+}

@@ -6,7 +6,6 @@ import {
   CABLE_PALETTE,
   defaultParamsFor,
   formatParamValue,
-  HP_PX,
   MODULE_LIST,
   MODULE_SPECS,
   normToParam,
@@ -20,6 +19,8 @@ import {
 import { clonePreset, FACTORY_PRESETS } from "./presets.js";
 import { exportToVcvJson, importFromPatchJson } from "./vcv-compat.js";
 import { AgentRackAudioHost } from "./audio-host.js";
+import { buildPanel, PANEL_HP_PX } from "./panels.js";
+import { CableLayer } from "../kit/cables.js";
 
 const SCALE_MASKS = [
   0b111111111111,
@@ -50,6 +51,9 @@ const state = {
   zoom: 1,
   cableOpacity: 0.88,
   theme: "dark",
+  // Faceplate finish (Obsidian, Raw Silver, Signal). Until the user picks one it follows the theme.
+  faceplate: readStoredFinish() || "obsidian",
+  faceplateChosen: !!readStoredFinish(),
   hoveredCableId: null,
   undoStack: [],
   telemetry: {
@@ -91,6 +95,7 @@ const dom = {
   vcvExportBtn: document.getElementById("vcvExportBtn"),
   fileImportInput: document.getElementById("fileImportInput"),
   themeBtn: document.getElementById("themeBtn"),
+  finishSwatches: document.getElementById("finishSwatches"),
   producerStatusBtn: document.getElementById("producerStatusBtn"),
   producerDot: document.getElementById("producerDot"),
   producerStatusLabel: document.getElementById("producerStatusLabel"),
@@ -115,7 +120,6 @@ const dom = {
 
 // Maps for fast live updates without full DOM re-render
 const moduleDom = new Map(); // id -> { el, knobs: Map<idx, obj>, canvases: {}, jacks: {}, seqCols: [], vuCols: [] }
-let dragPatch = null; // { fromDir, moduleId, portIdx, color, x, y, existingCableId }
 let botCursorHideTimer = null;
 let botPos = { x: 240, y: 180 };
 let statePushTimer = null;
@@ -368,134 +372,6 @@ function removeCable(cableId, { saveUndo = true } = {}) {
   return true;
 }
 
-// ==================== HARDWARE SVG KNOB BUILDER ====================
-function createKnob(mod, ps, compact = false) {
-  const wrap = document.createElement("div");
-  wrap.className = `ar-knob-wrap${compact ? " compact" : ""}`;
-  wrap.dataset.modId = String(mod.id);
-  wrap.dataset.paramIdx = String(ps.idx);
-
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("viewBox", "0 0 40 40");
-  svg.classList.add("ar-knob-svg");
-
-  const trackArc = document.createElementNS(svgNS, "path");
-  trackArc.setAttribute("fill", "none");
-  trackArc.setAttribute("stroke", "var(--ar-knob-ring)");
-  trackArc.setAttribute("stroke-width", "2.6");
-  trackArc.setAttribute("stroke-linecap", "round");
-  trackArc.setAttribute("d", describeArc(20, 20, 17, -135, 135));
-
-  const valArc = document.createElementNS(svgNS, "path");
-  valArc.setAttribute("fill", "none");
-  valArc.setAttribute("stroke", MODULE_SPECS[mod.type]?.accent || "var(--ar-accent)");
-  valArc.setAttribute("stroke-width", "2.8");
-  valArc.setAttribute("stroke-linecap", "round");
-
-  const cap = document.createElementNS(svgNS, "circle");
-  cap.setAttribute("cx", "20");
-  cap.setAttribute("cy", "20");
-  cap.setAttribute("r", "12.5");
-  cap.setAttribute("fill", "var(--ar-surface-raised)");
-  cap.setAttribute("stroke", "var(--ar-panel-border)");
-  cap.setAttribute("stroke-width", "1.2");
-
-  const innerCap = document.createElementNS(svgNS, "circle");
-  innerCap.setAttribute("cx", "20");
-  innerCap.setAttribute("cy", "20");
-  innerCap.setAttribute("r", "10.2");
-  innerCap.setAttribute("fill", "rgba(0,0,0,0.28)");
-
-  const pointer = document.createElementNS(svgNS, "line");
-  pointer.setAttribute("x1", "20");
-  pointer.setAttribute("y1", "20");
-  pointer.setAttribute("x2", "20");
-  pointer.setAttribute("y2", "10");
-  pointer.setAttribute("stroke", "var(--ar-text-primary)");
-  pointer.setAttribute("stroke-width", "2");
-  pointer.setAttribute("stroke-linecap", "round");
-
-  svg.append(trackArc, valArc, cap, innerCap, pointer);
-
-  const labelEl = document.createElement("div");
-  labelEl.className = "ar-knob-label";
-  labelEl.textContent = ps.label;
-
-  const valEl = document.createElement("div");
-  valEl.className = "ar-knob-val ar-mono";
-
-  wrap.append(svg, labelEl, valEl);
-
-  const applyVisual = (v) => {
-    const norm = paramToNorm(ps, v);
-    const angle = -135 + norm * 270;
-    pointer.setAttribute("transform", `rotate(${angle.toFixed(1)} 20 20)`);
-    const endAngle = Math.max(-134.5, angle);
-    valArc.setAttribute("d", describeArc(20, 20, 17, -135, endAngle));
-    valEl.textContent = formatParamValue(ps, v);
-  };
-  applyVisual(mod.params[ps.idx]);
-
-  // Smooth vertical drag + Shift micro precision
-  wrap.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    e.stopPropagation();
-    wrap.setPointerCapture(e.pointerId);
-    const startY = e.clientY;
-    const startNorm = paramToNorm(ps, mod.params[ps.idx]);
-    pushUndo();
-
-    const onMove = (ev) => {
-      const sens = ev.shiftKey ? 700 : 155;
-      const nextNorm = Math.max(0, Math.min(1, startNorm + (startY - ev.clientY) / sens));
-      const nextVal = normToParam(ps, nextNorm);
-      setModuleParam(mod.id, ps.idx, nextVal);
-      showValueToast(`${MODULE_SPECS[mod.type].code} · ${ps.label}: ${formatParamValue(ps, nextVal)}`, ev.clientX, ev.clientY - 28);
-    };
-    const onUp = () => {
-      wrap.removeEventListener("pointermove", onMove);
-      wrap.removeEventListener("pointerup", onUp);
-      hideValueToast();
-    };
-    wrap.addEventListener("pointermove", onMove);
-    wrap.addEventListener("pointerup", onUp);
-  });
-
-  // Double-click resets to factory default
-  wrap.addEventListener("dblclick", (e) => {
-    e.stopPropagation();
-    pushUndo();
-    setModuleParam(mod.id, ps.idx, ps.def);
-    showToast(`Reset ${MODULE_SPECS[mod.type].code} ${ps.label} → ${formatParamValue(ps, ps.def)}`);
-  });
-
-  // Mouse wheel fine-adjust on hover
-  wrap.addEventListener("wheel", (e) => {
-    if (e.ctrlKey || e.metaKey) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const stepNorm = e.shiftKey ? 0.005 : 0.022;
-    const dir = e.deltaY < 0 ? 1 : -1;
-    const nextVal = normToParam(ps, paramToNorm(ps, mod.params[ps.idx]) + dir * stepNorm);
-    setModuleParam(mod.id, ps.idx, nextVal);
-  }, { passive: false });
-
-  return { wrap, applyVisual };
-}
-
-function polarToCartesian(cx, cy, r, deg) {
-  const rad = ((deg - 90) * Math.PI) / 180;
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-}
-
-function describeArc(cx, cy, r, startDeg, endDeg) {
-  const s = polarToCartesian(cx, cy, r, endDeg);
-  const e = polarToCartesian(cx, cy, r, startDeg);
-  const large = endDeg - startDeg <= 180 ? "0" : "1";
-  return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
-}
-
 // ==================== MODULE FACEPLATE RENDERER ====================
 function renderAll(spawnedModId = null) {
   dom.row0.innerHTML = "";
@@ -505,87 +381,41 @@ function renderAll(spawnedModId = null) {
   for (const mod of state.modules) {
     const spec = MODULE_SPECS[mod.type];
     if (!spec) continue;
-    const el = document.createElement("article");
-    el.className = `ar-module${mod.id === spawnedModId ? " bot-spawn bot-highlight" : ""}`;
+    const refs = buildPanel(mod, spec, panelContext());
+    const el = refs.el;
+    el.classList.add("ar-module");
+    if (mod.id === spawnedModId) el.classList.add("bot-spawn", "bot-highlight");
     el.dataset.modId = String(mod.id);
-    el.style.width = `${spec.hp * HP_PX}px`;
-    el.style.left = `${mod.hpX * HP_PX}px`;
+    el.style.left = `${mod.hpX * PANEL_HP_PX}px`;
 
-    const refs = {
-      el,
-      knobs: new Map(),
-      switches: new Map(),
-      jacks: { in: new Map(), out: new Map() },
-      oledCanvas: null,
-      seqCols: [],
-      vuCols: [],
-      quantCells: [],
-      clockLed: null,
-      clockBpmEl: null,
-      wtBankEl: null,
-    };
-
-    // Header Bar with Torx screws & drag handle
-    const head = document.createElement("div");
-    head.className = "ar-mod-head";
-    head.innerHTML = `
-      <span class="ar-screw"></span>
-      <div class="ar-mod-ident">
-        <span class="ar-mod-stripe" style="background:${spec.accent}"></span>
-        <span class="ar-mod-code">${spec.code}</span>
-      </div>
-      <button class="ar-mod-remove" title="Remove ${spec.name}">✕</button>
-      <span class="ar-screw"></span>
-    `;
-    head.querySelector(".ar-mod-remove").addEventListener("click", (e) => {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "ar-mod-remove";
+    remove.title = `Remove ${spec.name}`;
+    remove.setAttribute("aria-label", `Remove ${spec.name}`);
+    remove.textContent = "✕";
+    remove.addEventListener("click", (e) => {
       e.stopPropagation();
       removeModule(mod.id);
     });
-    attachModuleDrag(head, mod, el);
-
-    const body = document.createElement("div");
-    body.className = "ar-mod-body";
-
-    // Build bespoke module faceplates
-    buildModuleBody(mod, spec, body, refs);
-
-    // Patch Bay (Inputs + Highlighted Outputs)
-    const patchbay = document.createElement("div");
-    patchbay.className = "ar-patchbay";
-
-    if (spec.inputs.length > 0) {
-      const inRow = document.createElement("div");
-      inRow.className = "ar-jack-row inputs";
-      for (const port of spec.inputs) {
-        const j = createJack(mod, port, "in");
-        refs.jacks.in.set(port.idx, j.jack);
-        inRow.appendChild(j.wrap);
-      }
-      patchbay.appendChild(inRow);
-    }
-
-    if (spec.outputs.length > 0) {
-      const outRow = document.createElement("div");
-      outRow.className = "ar-jack-row outputs";
-      for (const port of spec.outputs) {
-        const j = createJack(mod, port, "out");
-        refs.jacks.out.set(port.idx, j.jack);
-        outRow.appendChild(j.wrap);
-      }
-      patchbay.appendChild(outRow);
-    }
-
-    body.appendChild(patchbay);
-    el.append(head, body);
+    refs.head.append(remove);
+    attachModuleDrag(refs.head, mod, el);
 
     const targetRow = mod.row === 1 ? dom.row1 : dom.row0;
     targetRow.appendChild(el);
     moduleDom.set(mod.id, refs);
+    refs.refresh();
+    if (mod.type === "quantizer") updateQuantizerStrip(mod, refs);
+    drawStaticModuleOled(mod, refs);
 
     if (mod.id === spawnedModId) {
       setTimeout(() => el.classList.remove("bot-highlight", "bot-spawn"), 1400);
     }
   }
+
+  // The stage is as wide as the widest row, so leads and the cable canvas reach every module.
+  const widest = Math.max(80, ...state.modules.map((m) => m.hpX + (MODULE_SPECS[m.type]?.hp ?? 12)));
+  dom.stage.style.minWidth = `${widest * PANEL_HP_PX + 64 + 24}px`;
 
   // Update BPM readout from first Clock
   const clk = state.modules.find((m) => m.type === "clock");
@@ -594,272 +424,6 @@ function renderAll(spawnedModId = null) {
   updateJackConnectedStates();
   requestAnimationFrame(() => renderCables());
   updateStatusCounts();
-}
-
-function buildModuleBody(mod, spec, body, refs) {
-  if (mod.type === "clock") {
-    const oled = document.createElement("div");
-    oled.className = "ar-oled";
-    oled.innerHTML = `
-      <div class="ar-oled-row">
-        <span class="ar-oled-big ar-mono">${Number(mod.params[0]).toFixed(1)}</span>
-        <span class="ar-dot" style="background:#ffb34d"></span>
-      </div>
-      <div class="ar-oled-sub">MASTER SYNC · 16TH</div>
-    `;
-    refs.clockBpmEl = oled.querySelector(".ar-oled-big");
-    refs.clockLed = oled.querySelector(".ar-dot");
-    body.appendChild(oled);
-    appendStandardControls(mod, spec, body, refs, 2);
-    return;
-  }
-
-  if (mod.type === "vco" || mod.type === "wavetable" || mod.type === "vcf" || mod.type === "adsr" || mod.type === "euclid") {
-    const oled = document.createElement("div");
-    oled.className = "ar-oled";
-    oled.style.height = mod.type === "euclid" ? "86px" : "56px";
-    const canvas = document.createElement("canvas");
-    canvas.width = 240;
-    canvas.height = mod.type === "euclid" ? 136 : 92;
-    oled.appendChild(canvas);
-    if (mod.type === "wavetable") {
-      const tag = document.createElement("div");
-      tag.className = "ar-oled-sub";
-      tag.style.position = "absolute";
-      tag.style.left = "6px";
-      tag.style.top = "4px";
-      tag.textContent = WAVETABLE_BANKS[Math.round(mod.params[2]) % WAVETABLE_BANKS.length];
-      refs.wtBankEl = tag;
-      oled.appendChild(tag);
-    }
-    refs.oledCanvas = canvas;
-    body.appendChild(oled);
-    appendStandardControls(mod, spec, body, refs, mod.type === "euclid" ? 3 : 2);
-    drawStaticModuleOled(mod, refs);
-    return;
-  }
-
-  if (mod.type === "seq8") {
-    const seqGrid = document.createElement("div");
-    seqGrid.className = "ar-seq-grid";
-    const modeLabels = ["OFF", "ON", "ACC", "SLD"];
-    for (let i = 0; i < 8; i++) {
-      const col = document.createElement("div");
-      col.className = "ar-seq-col";
-      const led = document.createElement("div");
-      led.className = "ar-seq-led";
-      const pitchSpec = spec.params[i];
-      const knob = createKnob(mod, pitchSpec, true);
-      refs.knobs.set(pitchSpec.idx, knob);
-
-      const pad = document.createElement("button");
-      const gIdx = 8 + i;
-      const updatePad = () => {
-        const m = Math.round(mod.params[gIdx]) % 4;
-        pad.className = `ar-seq-pad mode-${m}`;
-        pad.textContent = modeLabels[m];
-      };
-      updatePad();
-      pad.addEventListener("click", (e) => {
-        e.stopPropagation();
-        pushUndo();
-        const next = (Math.round(mod.params[gIdx]) + 1) % 4;
-        setModuleParam(mod.id, gIdx, next);
-      });
-      refs.switches.set(gIdx, updatePad);
-
-      col.append(led, knob.wrap, pad);
-      seqGrid.appendChild(col);
-      refs.seqCols.push(col);
-    }
-    body.appendChild(seqGrid);
-
-    const ctrlRow = document.createElement("div");
-    ctrlRow.className = "ar-knob-grid cols-4";
-    for (const idx of [16, 17, 18, 19]) {
-      const ps = spec.params.find((p) => p.idx === idx);
-      const k = createKnob(mod, ps, true);
-      refs.knobs.set(ps.idx, k);
-      ctrlRow.appendChild(k.wrap);
-    }
-    body.appendChild(ctrlRow);
-    return;
-  }
-
-  if (mod.type === "quantizer") {
-    const strip = document.createElement("div");
-    strip.className = "ar-quant-strip";
-    for (let n = 0; n < 12; n++) {
-      const cell = document.createElement("div");
-      cell.className = "ar-quant-cell";
-      cell.textContent = NOTE_NAMES[n];
-      strip.appendChild(cell);
-      refs.quantCells.push(cell);
-    }
-    body.appendChild(strip);
-    updateQuantizerStrip(mod, refs);
-    appendStandardControls(mod, spec, body, refs, 2);
-    return;
-  }
-
-  if (mod.type === "drum") {
-    const pads = document.createElement("div");
-    pads.className = "ar-switch-row";
-    const voices = [
-      { label: "KICK", idx: 0, note: "Audition Kick" },
-      { label: "SNARE", idx: 1, note: "Audition Snare" },
-      { label: "HAT", idx: 2, note: "Audition Hi-Hat" },
-    ];
-    for (const v of voices) {
-      const btn = document.createElement("button");
-      btn.className = "ar-switch-btn coral";
-      btn.textContent = v.label;
-      btn.title = v.note;
-      btn.addEventListener("pointerdown", async () => {
-        if (!audio.running) await toggleAudio(true);
-        // Quick visual pulse & nudge internal drum by sending a brief manual trigger via pitch accent
-        btn.classList.add("on");
-        setTimeout(() => btn.classList.remove("on"), 130);
-      });
-      pads.appendChild(btn);
-    }
-    body.appendChild(pads);
-    appendStandardControls(mod, spec, body, refs, 3);
-    return;
-  }
-
-  if (mod.type === "scope") {
-    const oled = document.createElement("div");
-    oled.className = "ar-oled";
-    oled.style.height = "148px";
-    const canvas = document.createElement("canvas");
-    canvas.width = 420;
-    canvas.height = 240;
-    oled.appendChild(canvas);
-    refs.oledCanvas = canvas;
-    body.appendChild(oled);
-    appendStandardControls(mod, spec, body, refs, 3);
-    return;
-  }
-
-  if (mod.type === "midi") {
-    const piano = document.createElement("div");
-    piano.className = "ar-piano";
-    const whiteSemis = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
-    const whiteHints = ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", ""];
-    whiteSemis.forEach((semi, idx) => {
-      const key = document.createElement("div");
-      key.className = "ar-key-white";
-      key.dataset.note = String(60 + semi);
-      key.textContent = whiteHints[idx];
-      bindPianoKey(key, 60 + semi);
-      piano.appendChild(key);
-    });
-    const blackDefs = [
-      { semi: 1, left: 15 }, { semi: 3, left: 36 },
-      { semi: 6, left: 77 }, { semi: 8, left: 97 }, { semi: 10, left: 118 },
-      { semi: 13, left: 159 }, { semi: 15, left: 180 },
-    ];
-    for (const b of blackDefs) {
-      const key = document.createElement("div");
-      key.className = "ar-key-black";
-      key.dataset.note = String(60 + b.semi);
-      key.style.left = `${b.left}px`;
-      bindPianoKey(key, 60 + b.semi);
-      piano.appendChild(key);
-    }
-    body.appendChild(piano);
-    appendStandardControls(mod, spec, body, refs, 2);
-    return;
-  }
-
-  if (mod.type === "output") {
-    const vu = document.createElement("div");
-    vu.className = "ar-vu-pair";
-    for (let ch = 0; ch < 2; ch++) {
-      const col = document.createElement("div");
-      col.className = "ar-vu-col";
-      const segs = [];
-      for (let s = 0; s < 14; s++) {
-        const seg = document.createElement("div");
-        seg.className = "ar-vu-seg";
-        col.appendChild(seg);
-        segs.push(seg);
-      }
-      vu.appendChild(col);
-      refs.vuCols.push(segs);
-    }
-    body.appendChild(vu);
-    appendStandardControls(mod, spec, body, refs, 1);
-    return;
-  }
-
-  if (mod.type === "mixer") {
-    const muteRow = document.createElement("div");
-    muteRow.className = "ar-switch-row";
-    for (let ch = 0; ch < 4; ch++) {
-      const mIdx = 8 + ch;
-      const btn = document.createElement("button");
-      btn.className = "ar-switch-btn coral";
-      btn.textContent = `M${ch + 1}`;
-      const upd = () => btn.classList.toggle("on", mod.params[mIdx] >= 0.5);
-      upd();
-      btn.addEventListener("click", () => {
-        setModuleParam(mod.id, mIdx, mod.params[mIdx] >= 0.5 ? 0 : 1);
-      });
-      refs.switches.set(mIdx, upd);
-      muteRow.appendChild(btn);
-    }
-    body.appendChild(muteRow);
-    appendStandardControls(mod, spec, body, refs, 3);
-    return;
-  }
-
-  appendStandardControls(mod, spec, body, refs, spec.hp >= 12 ? 3 : 2);
-}
-
-function appendStandardControls(mod, spec, body, refs, cols = 2) {
-  const knobs = spec.params.filter((p) => !p.toggle && !p.momentary && !p.hiddenKnob);
-  const toggles = spec.params.filter((p) => (p.toggle || p.momentary) && !p.hiddenKnob);
-
-  if (knobs.length > 0) {
-    const grid = document.createElement("div");
-    grid.className = `ar-knob-grid cols-${cols}`;
-    const compact = knobs.length >= 6;
-    for (const ps of knobs) {
-      const k = createKnob(mod, ps, compact);
-      refs.knobs.set(ps.idx, k);
-      grid.appendChild(k.wrap);
-    }
-    body.appendChild(grid);
-  }
-
-  if (toggles.length > 0) {
-    const row = document.createElement("div");
-    row.className = "ar-switch-row";
-    for (const ps of toggles) {
-      const btn = document.createElement("button");
-      btn.className = `ar-switch-btn${ps.id === "run" || ps.id === "limiter" ? " emerald" : ""}`;
-      btn.textContent = ps.label;
-      const upd = () => btn.classList.toggle("on", mod.params[ps.idx] >= 0.5);
-      upd();
-      if (ps.momentary) {
-        btn.addEventListener("pointerdown", () => setModuleParam(mod.id, ps.idx, 1));
-        btn.addEventListener("pointerup", () => setModuleParam(mod.id, ps.idx, 0));
-        btn.addEventListener("pointerleave", () => {
-          if (mod.params[ps.idx] >= 0.5) setModuleParam(mod.id, ps.idx, 0);
-        });
-      } else {
-        btn.addEventListener("click", () => {
-          pushUndo();
-          setModuleParam(mod.id, ps.idx, mod.params[ps.idx] >= 0.5 ? 0 : 1);
-        });
-      }
-      refs.switches.set(ps.idx, upd);
-      row.appendChild(btn);
-    }
-    body.appendChild(row);
-  }
 }
 
 function bindPianoKey(el, note) {
@@ -885,14 +449,36 @@ function updateModuleParamVisual(mod, ps) {
   if (k) k.applyVisual(mod.params[ps.idx]);
   const sw = refs.switches.get(ps.idx);
   if (sw) sw();
-  if (mod.type === "clock" && refs.clockBpmEl && ps.idx === 0) {
-    refs.clockBpmEl.textContent = Number(mod.params[0]).toFixed(1);
-  }
+  refs.refresh?.();
   if (mod.type === "wavetable" && refs.wtBankEl) {
     refs.wtBankEl.textContent = WAVETABLE_BANKS[Math.round(mod.params[2]) % WAVETABLE_BANKS.length];
   }
   if (mod.type === "quantizer") updateQuantizerStrip(mod, refs);
   drawStaticModuleOled(mod, refs);
+}
+
+function panelContext() {
+  return {
+    theme: state.faceplate,
+    pushUndo,
+    setModuleParam,
+    showValueToast,
+    hideValueToast,
+    showToast,
+    formatParamValue,
+    onAudition: async () => {
+      if (!audio.running) await toggleAudio(true);
+    },
+    onPianoKey: bindPianoKey,
+    noteNames: NOTE_NAMES,
+    wavetableBanks: WAVETABLE_BANKS,
+  };
+}
+
+// Library miniatures are pictures: their controls do nothing.
+function previewContext() {
+  const noop = () => {};
+  return { ...panelContext(), pushUndo: noop, setModuleParam: noop, showValueToast: noop, hideValueToast: noop, showToast: noop, onAudition: noop, onPianoKey: noop };
 }
 
 function updateQuantizerStrip(mod, refs) {
@@ -917,9 +503,9 @@ function attachModuleDrag(head, mod, el) {
 
     const onMove = (ev) => {
       const dx = (ev.clientX - startX) / state.zoom;
-      const nextHp = Math.max(0, Math.round(origHp + dx / HP_PX));
+      const nextHp = Math.max(0, Math.round(origHp + dx / PANEL_HP_PX));
       mod.hpX = nextHp;
-      el.style.left = `${nextHp * HP_PX}px`;
+      el.style.left = `${nextHp * PANEL_HP_PX}px`;
       renderCables();
     };
     const onUp = () => {
@@ -929,7 +515,7 @@ function attachModuleDrag(head, mod, el) {
       packRowNoOverlap(mod.row);
       for (const m of state.modules) {
         const ref = moduleDom.get(m.id);
-        if (ref) ref.el.style.left = `${m.hpX * HP_PX}px`;
+        if (ref) ref.el.style.left = `${m.hpX * PANEL_HP_PX}px`;
       }
       renderCables();
       scheduleStateSync();
@@ -939,82 +525,76 @@ function attachModuleDrag(head, mod, el) {
   });
 }
 
-// ==================== PATCH JACKS & PHYSICS CABLES ====================
-function createJack(mod, port, direction) {
-  const wrap = document.createElement("div");
-  wrap.className = "ar-jack-wrap";
-  const jack = document.createElement("div");
-  jack.className = "ar-jack";
-  jack.dataset.modId = String(mod.id);
-  jack.dataset.portIdx = String(port.idx);
-  jack.dataset.dir = direction;
-  jack.style.setProperty("--jack-color", SIGNAL_COLORS[port.signal] || "#2F63ED");
-
-  const lbl = document.createElement("span");
-  lbl.className = "ar-jack-label";
-  lbl.textContent = port.label;
-  wrap.append(jack, lbl);
-
-  jack.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    e.stopPropagation();
-    const pos = getJackStageCenter(mod.id, direction, port.idx);
-    if (!pos) return;
-
-    // If dragging an already-plugged INPUT jack, grab that cable to re-route or unplug
-    let existingCableId = null;
-    let fromDir = direction;
-    let fromMod = mod.id;
-    let fromPort = port.idx;
-    let color = SIGNAL_COLORS[port.signal] || CABLE_PALETTE[0];
-
-    if (direction === "in") {
-      const plugged = state.cables.find(
-        (c) => c.dstModule === mod.id && c.dstPort === port.idx
-      );
-      if (plugged) {
-        existingCableId = plugged.id;
-        fromDir = "out";
-        fromMod = plugged.srcModule;
-        fromPort = plugged.srcPort;
-        color = plugged.color;
+// ==================== PATCH CABLES (Agent One hardware kit) ====================
+// The kit's CableLayer draws the leads and runs the drag gesture; the patch itself stays in
+// addCable/removeCable (undo, engine sync, Producer state). Any output may feed any input.
+class RackCables extends CableLayer {
+  compatible(a, b) {
+    return !!a && !!b && a.dataset.direction !== b.dataset.direction;
+  }
+  startDrag(jack, event) {
+    // Picking up a plugged input re-routes its lead from the source, as before.
+    if (jack.dataset.direction === "input") {
+      const modId = Number(jack.dataset.modId);
+      const port = Number(jack.dataset.portIdx);
+      const plugged = state.cables.find((c) => c.dstModule === modId && c.dstPort === port);
+      const source = plugged && moduleDom.get(plugged.srcModule)?.jacks.out.get(plugged.srcPort);
+      if (plugged && source) {
+        this.regrab = plugged.color;
         removeCable(plugged.id, { saveUndo: true });
+        return super.startDrag(source, event);
       }
     }
-
-    dragPatch = {
-      fromDir,
-      moduleId: fromMod,
-      portIdx: fromPort,
-      color,
-      curX: pos.x,
-      curY: pos.y,
-      existingCableId,
+    this.regrab = null;
+    return super.startDrag(jack, event);
+  }
+  add(a, b, animate = false) {
+    if (!this.compatible(a, b)) return null;
+    const [from, to] = a.dataset.direction === "output" ? [a, b] : [b, a];
+    let cable = null;
+    try {
+      cable = addCable(
+        Number(from.dataset.modId),
+        Number(from.dataset.portIdx),
+        Number(to.dataset.modId),
+        Number(to.dataset.portIdx),
+        this.regrab ? { color: this.regrab } : {}
+      );
+    } catch (err) {
+      showToast(String(err?.message || err));
+    }
+    this.regrab = null;
+    const link = cable && this.cables.find((l) => l.id === cable.id);
+    if (link && animate) this.drop_(link);
+    return link || null;
+  }
+  // The kit's settle on drop: a short damped bounce of the new lead.
+  drop_(link) {
+    this.finish();
+    this.falling = link;
+    this.render();
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = (now - t0) / 1000;
+      if (t > 0.65) {
+        this.finish();
+        this.render();
+        return;
+      }
+      this.paintMoving(link.a, link.b, link.color, Math.sin(t * 25) * Math.exp(-6 * t) * 20);
+      this.frame = requestAnimationFrame(tick);
     };
-    window.addEventListener("pointermove", onPatchDragMove);
-    window.addEventListener("pointerup", onPatchDragUp);
-    renderDragCable();
-  });
-
-  jack.addEventListener("contextmenu", (e) => {
-    e.preventDefault();
-    const match = state.cables.find((c) =>
-      direction === "in"
-        ? c.dstModule === mod.id && c.dstPort === port.idx
-        : c.srcModule === mod.id && c.srcPort === port.idx
-    );
-    if (match) removeCable(match.id);
-  });
-
-  return { wrap, jack };
+    this.frame = requestAnimationFrame(tick);
+  }
+  remove(link) {
+    if (link && link.id != null) removeCable(link.id);
+  }
 }
-
-function clientToStage(clientX, clientY) {
-  const rect = dom.stage.getBoundingClientRect();
-  return {
-    x: (clientX - rect.left) / state.zoom,
-    y: (clientY - rect.top) / state.zoom,
-  };
+let cableLayer = null;
+const cableLinks = new Map();
+function cables() {
+  if (!cableLayer) cableLayer = new RackCables(dom.stage, { opacity: state.cableOpacity });
+  return cableLayer;
 }
 
 function getJackStageCenter(modId, dir, portIdx) {
@@ -1029,147 +609,25 @@ function getJackStageCenter(modId, dir, portIdx) {
   };
 }
 
-function onPatchDragMove(e) {
-  if (!dragPatch) return;
-  const pt = clientToStage(e.clientX, e.clientY);
-  dragPatch.curX = pt.x;
-  dragPatch.curY = pt.y;
-  renderDragCable();
-
-  // Highlight valid compatible drop target
-  document.querySelectorAll(".ar-jack.drop-target").forEach((el) => el.classList.remove("drop-target"));
-  const target = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".ar-jack");
-  if (target && target.dataset.dir !== dragPatch.fromDir) {
-    target.classList.add("drop-target");
-  }
-}
-
-function onPatchDragUp(e) {
-  window.removeEventListener("pointermove", onPatchDragMove);
-  window.removeEventListener("pointerup", onPatchDragUp);
-  document.querySelectorAll(".ar-jack.drop-target").forEach((el) => el.classList.remove("drop-target"));
-
-  const active = dragPatch;
-  dragPatch = null;
-  dom.dragCableGroup.innerHTML = "";
-  if (!active) return;
-
-  const target = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".ar-jack");
-  if (!target || target.dataset.dir === active.fromDir) return;
-
-  const tMod = Number(target.dataset.modId);
-  const tPort = Number(target.dataset.portIdx);
-  if (active.fromDir === "out") {
-    addCable(active.moduleId, active.portIdx, tMod, tPort, { color: active.color });
-  } else {
-    addCable(tMod, tPort, active.moduleId, active.portIdx, { color: active.color });
-  }
-}
-
-function catenaryPath(x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const dist = Math.hypot(dx, dy);
-  const sag = Math.min(210, 34 + dist * 0.28);
-  const mx = (x1 + x2) * 0.5;
-  const my = Math.max(y1, y2) + sag * 0.62;
-  const cx1 = x1 + dx * 0.25;
-  const cy1 = y1 + sag * 0.58;
-  const cx2 = x2 - dx * 0.25;
-  const cy2 = y2 + sag * 0.58;
-  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`.replace(
-    `${mx.toFixed(1)} ${my.toFixed(1)}`,
-    `${cx2.toFixed(1)} ${cy2.toFixed(1)}`
-  );
-}
-
-function renderDragCable() {
-  if (!dragPatch) return;
-  const start = getJackStageCenter(dragPatch.moduleId, dragPatch.fromDir, dragPatch.portIdx);
-  if (!start) return;
-  const d = catenaryPath(start.x, start.y, dragPatch.curX, dragPatch.curY);
-  dom.dragCableGroup.innerHTML = `
-    <path d="${d}" class="ar-cable-stroke" stroke="${dragPatch.color}" opacity="0.95" filter="url(#cableGlow)" />
-    <circle cx="${start.x}" cy="${start.y}" r="5.5" fill="${dragPatch.color}" class="ar-cable-plug" />
-    <circle cx="${dragPatch.curX}" cy="${dragPatch.curY}" r="5.5" fill="${dragPatch.color}" class="ar-cable-plug" />
-  `;
-}
-
 function renderCables() {
-  const svgNS = "http://www.w3.org/2000/svg";
-  dom.cablesGroup.innerHTML = "";
-  const hovered = state.hoveredCableId;
-
+  const layer = cables();
+  layer.opacity = state.cableOpacity;
+  const seen = new Set();
+  const list = [];
   for (const c of state.cables) {
-    const p1 = getJackStageCenter(c.srcModule, "out", c.srcPort);
-    const p2 = getJackStageCenter(c.dstModule, "in", c.dstPort);
-    if (!p1 || !p2) continue;
-
-    const g = document.createElementNS(svgNS, "g");
-    g.classList.add("ar-cable-group");
-    if (hovered !== null && hovered !== c.id) g.classList.add("dimmed");
-    if (hovered === c.id) g.classList.add("hovered");
-
-    const d = catenaryPath(p1.x, p1.y, p2.x, p2.y);
-
-    const stroke = document.createElementNS(svgNS, "path");
-    stroke.setAttribute("d", d);
-    stroke.setAttribute("stroke", c.color || "#2F63ED");
-    stroke.setAttribute("opacity", String(state.cableOpacity));
-    stroke.setAttribute("filter", "url(#cableShadow)");
-    stroke.classList.add("ar-cable-stroke");
-
-    const sheen = document.createElementNS(svgNS, "path");
-    sheen.setAttribute("d", d);
-    sheen.setAttribute("opacity", String(state.cableOpacity * 0.8));
-    sheen.classList.add("ar-cable-sheen");
-
-    const hit = document.createElementNS(svgNS, "path");
-    hit.setAttribute("d", d);
-    hit.classList.add("ar-cable-hit");
-
-    const plug1 = document.createElementNS(svgNS, "circle");
-    plug1.setAttribute("cx", String(p1.x));
-    plug1.setAttribute("cy", String(p1.y));
-    plug1.setAttribute("r", "5.5");
-    plug1.setAttribute("fill", c.color || "#2F63ED");
-    plug1.classList.add("ar-cable-plug");
-
-    const plug2 = document.createElementNS(svgNS, "circle");
-    plug2.setAttribute("cx", String(p2.x));
-    plug2.setAttribute("cy", String(p2.y));
-    plug2.setAttribute("r", "5.5");
-    plug2.setAttribute("fill", c.color || "#2F63ED");
-    plug2.classList.add("ar-cable-plug");
-
-    hit.addEventListener("pointerenter", (ev) => {
-      state.hoveredCableId = c.id;
-      const sm = state.modules.find((m) => m.id === c.srcModule);
-      const dm = state.modules.find((m) => m.id === c.dstModule);
-      const sSpec = MODULE_SPECS[sm?.type];
-      const dSpec = MODULE_SPECS[dm?.type];
-      const sp = sSpec?.outputs.find((p) => p.idx === c.srcPort)?.label || c.srcPort;
-      const dp = dSpec?.inputs.find((p) => p.idx === c.dstPort)?.label || c.dstPort;
-      showCableTooltip(`${sSpec?.code} [${sp}] → ${dSpec?.code} [${dp}]  ·  Right-click to unplug`, ev.clientX, ev.clientY - 28);
-      renderCables();
-    });
-    hit.addEventListener("pointerleave", () => {
-      if (state.hoveredCableId === c.id) {
-        state.hoveredCableId = null;
-        hideCableTooltip();
-        renderCables();
-      }
-    });
-    hit.addEventListener("contextmenu", (ev) => {
-      ev.preventDefault();
-      state.hoveredCableId = null;
-      hideCableTooltip();
-      removeCable(c.id);
-    });
-
-    g.append(stroke, sheen, plug1, plug2, hit);
-    dom.cablesGroup.appendChild(g);
+    const from = moduleDom.get(c.srcModule)?.jacks.out.get(c.srcPort);
+    const to = moduleDom.get(c.dstModule)?.jacks.in.get(c.dstPort);
+    if (!from || !to) continue;
+    // Keep each lead's object across renders so an in-flight settle animation stays attached.
+    const link = cableLinks.get(c.id) || { id: c.id };
+    Object.assign(link, { from, to, color: c.color });
+    cableLinks.set(c.id, link);
+    seen.add(c.id);
+    list.push(link);
   }
+  for (const id of cableLinks.keys()) if (!seen.has(id)) cableLinks.delete(id);
+  layer.cables = list;
+  layer.render();
 }
 
 function updateJackConnectedStates() {
@@ -1426,11 +884,21 @@ function animationLoop() {
     const mt = t.modules?.[mod.id];
 
     if (mod.type === "clock" && refs.clockLed && mt) {
-      refs.clockLed.style.opacity = mt[0] > 0.5 ? "1" : "0.25";
-      refs.clockLed.style.boxShadow = mt[0] > 0.5 ? "0 0 10px #ffb34d" : "none";
+      const high = mt[0] > 0.5;
+      refs.clockLed.lit = high;
+      if (high && !refs.clockHigh) {
+        refs.clockSub = ((refs.clockSub ?? -1) + 1) % 16;
+        refs.display?.update(mod.params[0], refs.clockSub);
+      }
+      refs.clockHigh = high;
     } else if (mod.type === "seq8" && mt) {
       const cur = Math.round(mt[0]);
       refs.seqCols.forEach((col, i) => col.classList.toggle("playing", i === cur && audio.running));
+      const head = audio.running ? cur : -1;
+      if (refs.playhead !== head) {
+        refs.playhead = head;
+        refs.refresh();
+      }
     } else if (mod.type === "euclid" && refs.oledCanvas && mt) {
       drawEuclideanRadar(mod, refs.oledCanvas, Math.round(mt[0]), Math.round(mt[1]));
     } else if (mod.type === "quantizer" && mt) {
@@ -1438,17 +906,9 @@ function animationLoop() {
       refs.quantCells.forEach((c, i) => c.classList.toggle("active", i === noteIdx && audio.running));
     } else if (mod.type === "scope" && refs.oledCanvas) {
       drawScopeOled(mod, refs.oledCanvas);
-    } else if (mod.type === "output" && refs.vuCols.length === 2) {
+    } else if (mod.type === "output" && refs.display) {
       const levels = [mt ? mt[0] : 0, mt ? mt[1] : 0];
-      refs.vuCols.forEach((segs, ch) => {
-        const litCount = Math.round(Math.min(1, levels[ch] * 1.15) * segs.length);
-        segs.forEach((seg, s) => {
-          seg.className = "ar-vu-seg";
-          if (s < litCount) {
-            seg.classList.add(s >= 12 ? "lit-red" : s >= 9 ? "lit-amber" : "lit-green");
-          }
-        });
-      });
+      refs.display.update(Math.min(1, levels[0] * 1.15), Math.min(1, levels[1] * 1.15));
     }
   }
 
@@ -1509,7 +969,7 @@ async function animateFlyingCable(srcMod, srcPort, dstMod, dstPort, color, label
       botPos.x = p2.x;
       botPos.y = p2.y;
       dom.botCursor.style.transform = `translate(${p2.x.toFixed(1)}px, ${p2.y.toFixed(1)}px)`;
-      dom.dragCableGroup.innerHTML = "";
+      cables().clearMoving();
       resolve();
     };
     setTimeout(finish, dur + 80);
@@ -1522,12 +982,7 @@ async function animateFlyingCable(srcMod, srcPort, dstMod, dstPort, color, label
       botPos.x = cx;
       botPos.y = cy;
       dom.botCursor.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
-      const d = catenaryPath(p1.x, p1.y, cx, cy);
-      dom.dragCableGroup.innerHTML = `
-        <path d="${d}" class="ar-cable-stroke" stroke="${color}" opacity="0.98" filter="url(#cableGlow)" />
-        <circle cx="${p1.x}" cy="${p1.y}" r="6" fill="${color}" class="ar-cable-plug" />
-        <circle cx="${cx}" cy="${cy}" r="6" fill="#FFFFFF" class="ar-cable-plug" />
-      `;
+      cables().paintMoving({ x: p1.x, y: p1.y }, { x: cx, y: cy }, color);
       if (u < 1) requestAnimationFrame(tick);
       else finish();
     };
@@ -1972,7 +1427,38 @@ function applyAgentOneTheme(th) {
   const kind = th.kind === "light" ? "light" : "dark";
   state.theme = kind;
   document.documentElement.setAttribute("data-theme", kind);
-  if (th.accent) document.documentElement.style.setProperty("--ar-accent", th.accent);
+  if (th.accent) {
+    document.documentElement.style.setProperty("--ar-accent", th.accent);
+    document.documentElement.style.setProperty("--ui-accent", th.accent);
+  }
+  if (!state.faceplateChosen) setFaceplate(kind === "light" ? "silver" : "obsidian");
+}
+
+function readStoredFinish() {
+  try {
+    const v = localStorage.getItem("agentRack.faceplate");
+    return ["obsidian", "silver", "signal"].includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function setFaceplate(finish, { remember = false } = {}) {
+  state.faceplate = finish;
+  if (remember) {
+    state.faceplateChosen = true;
+    try {
+      localStorage.setItem("agentRack.faceplate", finish);
+    } catch {
+      /* private mode: the choice lasts for this session */
+    }
+  }
+  document.querySelectorAll(".ar-module").forEach((p) => (p.dataset.theme = finish));
+  if (dom.moduleCatalogList?.childElementCount) populateCatalog(dom.moduleSearch?.value || "");
+  dom.finishSwatches
+    ?.querySelectorAll("button")
+    .forEach((b) => b.setAttribute("aria-checked", String(b.dataset.finish === finish)));
+  requestAnimationFrame(() => renderCables());
 }
 
 // ==================== UI WIRING ====================
@@ -2014,7 +1500,7 @@ function fitRackToViewport() {
     80,
     ...state.modules.map((m) => m.hpX + (MODULE_SPECS[m.type]?.hp ?? 12))
   );
-  const contentW = maxHp * HP_PX + 64;
+  const contentW = maxHp * PANEL_HP_PX + 64;
   setZoom(Math.min(1.05, Math.max(0.6, availW / contentW)));
 }
 
@@ -2036,12 +1522,23 @@ function populateCatalog(filter = "") {
       const btn = document.createElement("button");
       btn.className = "ar-catalog-item";
       btn.innerHTML = `
-        <span style="display:flex;align-items:center;gap:8px">
-          <span class="ar-catalog-code">${m.code}</span>
+        <span class="ar-catalog-thumb" aria-hidden="true"></span>
+        <span class="ar-catalog-text">
           <span class="ar-catalog-name">${m.name}</span>
+          <span class="ar-catalog-code">${m.code} · <span class="ar-mono">${m.hp} HP</span></span>
         </span>
-        <span class="ar-catalog-hp ar-mono">${m.hp} HP</span>
       `;
+      // A live miniature of the real faceplate, in the current finish.
+      const thumb = btn.querySelector(".ar-catalog-thumb");
+      const spec = MODULE_SPECS[m.type];
+      const preview = buildPanel(
+        { id: -1, type: m.type, params: defaultParamsFor(m.type), hpX: 0, row: 0 },
+        spec,
+        previewContext()
+      );
+      thumb.style.setProperty("--w", `${spec.hp * PANEL_HP_PX}px`);
+      thumb.append(preview.el);
+      preview.refresh();
       btn.addEventListener("click", () => {
         const added = addModule(m.type);
         showToast(`Added ${m.code} ${m.name} (#${added.id})`);
@@ -2139,6 +1636,12 @@ function init() {
     const next = state.theme === "dark" ? "light" : "dark";
     applyAgentOneTheme({ kind: next });
   });
+
+  dom.finishSwatches?.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-finish]");
+    if (b) setFaceplate(b.dataset.finish, { remember: true });
+  });
+  setFaceplate(state.faceplate);
 
   dom.producerStatusBtn.addEventListener("click", () => {
     dom.producerHud.classList.toggle("open");

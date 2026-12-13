@@ -19,6 +19,7 @@ cp "${ROOT}/ui/favicon.svg" "${OUT}/favicon.svg"
 cp "${ROOT}/ui/THIRD_PARTY_NOTICES.txt" "${OUT}/THIRD_PARTY_NOTICES.txt"
 cp "${ROOT}/ui/engine/worklet.js" "${OUT}/engine/worklet.js"
 cp "${ROOT}/ui/js/"*.js "${OUT}/js/"
+cp -R "${ROOT}/ui/kit" "${OUT}/kit"
 cp "${ROOT}/engine-rs/target/wasm32-unknown-unknown/release/agent_rack_engine.wasm" "${OUT}/engine/agent-rack-engine.wasm"
 
 echo "==> Agent Rack bundle size:"
