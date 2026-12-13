@@ -11,7 +11,7 @@ use crate::eprom::{decode_mulaw, encode_mulaw};
 use crate::modules::{ModuleKind, MAX_INPUTS, MAX_OUTPUTS, MAX_PARAMS};
 
 pub enum ClassicsState {
-    /// Module 46: A1-606 Crisp Analog Acid/Electro Drum Box (Kick, Snare, Tom, Sizzling 606 Hats/Cymbal)
+    /// Module 46: A1-666 Crisp Analog Acid/Electro Drum Box (Kick, Snare, Tom, Sizzling 606 Hats/Cymbal)
     Drum606 {
         tk: SchmittTrigger,
         ts: SchmittTrigger,
@@ -29,7 +29,7 @@ pub enum ClassicsState {
         t_env: f32,
         rng: Rng,
     },
-    /// Module 47: A1-707 1985 8-Bit Companded House & Latin 727 Drum Machine
+    /// Module 47: A1-777 1985 8-Bit Companded House & Latin 727 Drum Machine
     Drum707 {
         tk: SchmittTrigger,
         ts: SchmittTrigger,
@@ -48,7 +48,7 @@ pub enum ClassicsState {
         hold_cnt: f32,
         rng: Rng,
     },
-    /// Module 48: A1-CR78 1978 Warm Analog Rhythm Box (Woody Kick, Brush Snare, Metal Guiro/Tamb, Bongo)
+    /// Module 48: A1-RITMO78 1978 Warm Analog Rhythm Box (Woody Kick, Brush Snare, Metal Guiro/Tamb, Bongo)
     DrumCr78 {
         tk: SchmittTrigger,
         ts: SchmittTrigger,
@@ -63,7 +63,7 @@ pub enum ClassicsState {
         b_env: f32,
         rng: Rng,
     },
-    /// Module 49: A1-LINN 1982 Companded Pop/Boogie/Electro Drum Machine (Tunable 8-Bit Acoustic Punch)
+    /// Module 49: A1-LYNN 1982 Companded Pop/Boogie/Electro Drum Machine (Tunable 8-Bit Acoustic Punch)
     DrumLinn {
         tk: SchmittTrigger,
         ts: SchmittTrigger,
@@ -82,7 +82,7 @@ pub enum ClassicsState {
         hold_c: f32,
         rng: Rng,
     },
-    /// Module 50: A1-MINI 3-Oscillator Fat Analog Monosynth (Moog-inspired 24 dB Ladder + Mixer Overload)
+    /// Module 50: A1-MAXI 3-Oscillator Fat Analog Monosynth (Moog-inspired 24 dB Ladder + Mixer Overload)
     MiniMono {
         p1: f32,
         p2: f32,
@@ -99,7 +99,7 @@ pub enum ClassicsState {
         env: f32,
         gate: SchmittTrigger,
     },
-    /// Module 52: A1-OBX Wide Stereo Analog Brass & Pad Synth (12/24 dB Filter + Analog Drift)
+    /// Module 52: A1-OBY Wide Stereo Analog Brass & Pad Synth (12/24 dB Filter + Analog Drift)
     ObxBrass {
         p1_l: f32,
         p2_l: f32,
@@ -112,7 +112,7 @@ pub enum ClassicsState {
         env: f32,
         gate: SchmittTrigger,
     },
-    /// Module 53: A1-101 Liquid Acid/Electro Mono Synth (Saw + PW + Sub -1/-2 + Self-Osc Filter)
+    /// Module 53: A1-111 Liquid Acid/Electro Mono Synth (Saw + PW + Sub -1/-2 + Self-Osc Filter)
     Mono101 {
         ph: f32,
         sub1: f32,
@@ -122,7 +122,7 @@ pub enum ClassicsState {
         gate: SchmittTrigger,
         rng: Rng,
     },
-    /// Module 54: A1-MS20 Screaming Dual-Filter Semi-Modular Synth (Ring Mod + Resonant HPF + LPF)
+    /// Module 54: A1-MS22 Screaming Dual-Filter Semi-Modular Synth (Ring Mod + Resonant HPF + LPF)
     Ms20Dual {
         p1: f32,
         p2: f32,
@@ -133,7 +133,7 @@ pub enum ClassicsState {
         env: f32,
         gate: SchmittTrigger,
     },
-    /// Module 55: A1-JUP8 Dual-Layer Cross-Mod Stereo Flagship Analog Synth
+    /// Module 55: A1-SAT8 Dual-Layer Cross-Mod Stereo Flagship Analog Synth
     Jupiter8 {
         p1: f32,
         p2: f32,
@@ -154,7 +154,7 @@ pub enum ClassicsState {
         amp_env: f32,
         gate: SchmittTrigger,
     },
-    /// Module 57: A1-PPG 8-Bit Stepped Wavetable + Warm 24 dB Analog Lowpass Hybrid
+    /// Module 57: A1-PGG 8-Bit Stepped Wavetable + Warm 24 dB Analog Lowpass Hybrid
     PpgHybrid {
         ph: f32,
         ph2: f32,
@@ -193,7 +193,7 @@ pub enum ClassicsState {
         car_ic2: [f32; 12],
         env: [f32; 12],
     },
-    /// Module 61: A1-RE201 Multi-Head Vintage Space Tape Echo + Built-In Spring Reverb
+    /// Module 61: A1-RE222 Multi-Head Vintage Space Tape Echo + Built-In Spring Reverb
     SpaceEcho201 {
         tape_l: DelayLine,
         tape_r: DelayLine,

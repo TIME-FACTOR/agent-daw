@@ -76,10 +76,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "acid-303-squelch",
-    name: "Acid 303 Squelch",
+    name: "Acid 333 Squelch",
     category: "Acid",
     bpm: 134,
-    description: "Resonant 24dB ladder acid bassline with slides, accents, wavefolder overdrive & driving 909 rhythm.",
+    description: "Resonant 24dB ladder acid bassline with slides, accents, wavefolder overdrive & driving 999 rhythm.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 134, 1: 0.14, 2: 1 }),
       mod(2, "seq8", 0, 10, {
@@ -287,7 +287,7 @@ export const FACTORY_PRESETS = [
 
   {
     id: "84-ppg-databend-acid",
-    name: "84 PPG Wave Databend",
+    name: "84 PGG Wave Databend",
     category: "Chip Vault",
     bpm: 128,
     description: "Morphing 8-bit EPROM wavetables in A1-ROMWT with live address-line circuit bending, ladder resonance, and stereo tape shimmer.",
@@ -323,10 +323,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "warehouse-303-909-acid",
-    name: "Warehouse 303 + 909 Acid",
+    name: "Warehouse 333 + 999 Acid",
     category: "Acid Techno",
     bpm: 136,
-    description: "Classic A1-303 diode-ladder acid bassline pumping against A1-909 club drums with A1-COMP sidechain glue and A1-DIST tube bite.",
+    description: "Classic A1-333 diode-ladder acid bassline pumping against A1-999 club drums with A1-COMP sidechain glue and A1-DIST tube bite.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 136, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 2, 3: 3 }),
@@ -359,10 +359,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "808-trap-sub-boom",
-    name: "808 Sub Trap & Phonk",
+    name: "888 Sub Trap & Phonk",
     category: "Hip-Hop / Trap",
     bpm: 142,
-    description: "Tuned booming A1-808 sub-bass kick + cowbell/hats with dark A1-CHORD minor pads and A1-DIST tape saturation.",
+    description: "Tuned booming A1-888 sub-bass kick + cowbell/hats with dark A1-CHORD minor pads and A1-DIST tape saturation.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 142, 2: 1 }),
       mod(2, "euclid", 0, 12, { 0: 16, 1: 5, 2: 0, 3: 16, 4: 11, 5: 1, 6: 1.0 }),
@@ -393,7 +393,7 @@ export const FACTORY_PRESETS = [
     name: "2000s Supersaw Trance",
     category: "Trance / EDM",
     bpm: 138,
-    description: "Massive stereo A1-SUPER7 7-oscillator supersaw arpeggiated by A1-ARP through A1-SVF filter, A1-SPACE hall, and A1-COMP pumping to A1-909.",
+    description: "Massive stereo A1-SUPER7 7-oscillator supersaw arpeggiated by A1-ARP through A1-SVF filter, A1-SPACE hall, and A1-COMP pumping to A1-999.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 138, 2: 1 }),
       mod(2, "arp", 0, 12, { 0: 2, 1: 0, 2: 2, 3: 0.65 }),
@@ -426,10 +426,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "84-juno-synthwave-drive",
-    name: "84 Juno Neon Synthwave",
+    name: "84 June Neon Synthwave",
     category: "Synthwave",
     bpm: 112,
-    description: "Warm A1-JUNO DCO + stereo BBD chorus arpeggios layered with A1-CHORD pads and gated 80s A1-SPACE snare drums.",
+    description: "Warm A1-JUNE DCO + stereo BBD chorus arpeggios layered with A1-CHORD pads and gated 80s A1-SPACE snare drums.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 112, 2: 1 }),
       mod(2, "arp", 0, 12, { 0: 0, 1: 2, 2: 2, 3: 0.6 }),
@@ -458,10 +458,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "deep-house-909-chords",
-    name: "909 Deep House Chords",
+    name: "999 Deep House Chords",
     category: "House",
     bpm: 122,
-    description: "Classic Min9 A1-CHORD stabs through A1-PHASER & A1-COMP sidechained to a punchy A1-909 4-on-the-floor groove.",
+    description: "Classic Min9 A1-CHORD stabs through A1-PHASER & A1-COMP sidechained to a punchy A1-999 4-on-the-floor groove.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 122, 1: 0.14, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 2, 3: 3 }),
@@ -495,7 +495,7 @@ export const FACTORY_PRESETS = [
     name: "83 DX6 FM Slap & Bells",
     category: "Pop / Funk",
     bpm: 116,
-    description: "6-Operator A1-DX6 FM synth + A1-CHORUS BBD shimmer driven by A1-ARP with crisp A1-808 funk percussion.",
+    description: "6-Operator A1-DX6 FM synth + A1-CHORUS BBD shimmer driven by A1-ARP with crisp A1-888 funk percussion.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 116, 1: 0.1, 2: 1 }),
       mod(2, "arp", 0, 12, { 0: 2, 1: 1, 2: 2, 3: 0.5 }),
@@ -548,7 +548,7 @@ export const FACTORY_PRESETS = [
 
   {
     id: "lofi-tine-ep-boom-bap",
-    name: "Lo-Fi Rhodes & Dust EP",
+    name: "Lo-Fi Tine & Dust EP",
     category: "Lo-Fi / Soul",
     bpm: 88,
     description: "Warm A1-ORGAN Tine Electric Piano + rotary tremolo through A1-DIST tape warmth alongside dusty A1-EPROM 12-bit drums.",
@@ -638,7 +638,7 @@ export const FACTORY_PRESETS = [
     name: "DJ Beat-Repeat Stutter Rig",
     category: "Performance",
     bpm: 132,
-    description: "Punchy A1-909 + A1-303 routed through A1-LOOPER live stutter micro-looper and A1-EQ3 3-band full-kill DJ isolator.",
+    description: "Punchy A1-999 + A1-333 routed through A1-LOOPER live stutter micro-looper and A1-EQ3 3-band full-kill DJ isolator.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 132, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 2, 3: 16 }),
@@ -695,10 +695,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "chicago-707-101-house",
-    name: "85 Chicago 707 + 101 House",
+    name: "85 Chicago 777 + 111 House",
     category: "Classic House",
     bpm: 124,
-    description: "Authentic 8-bit companded A1-707/727 drums pumping alongside a liquid A1-101 bassline and A1-RE201 dub space echo.",
+    description: "Authentic 8-bit companded A1-777 drums pumping alongside a liquid A1-111 bassline and A1-RE222 dub tape echo.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 124, 1: 0.12, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 2, 3: 3 }),
@@ -728,10 +728,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "606-303-acid-minimal",
-    name: "606 + 303 Silver Box Acid",
+    name: "666 + 333 Silver Box Acid",
     category: "Acid Techno",
     bpm: 132,
-    description: "The original silver-box pairing: sizzling A1-606 analog hats & punchy kick locked to a squelching A1-303 and A1-SPRING splash.",
+    description: "The original silver-box pairing: sizzling A1-666 analog hats & punchy kick locked to a squelching A1-333 and A1-SPRING splash.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 132, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 2, 3: 6 }),
@@ -762,10 +762,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "82-linn-obx-boogie",
-    name: "82 Linn + OB-X Stereo Boogie",
+    name: "82 Lynn + OBY Stereo Boogie",
     category: "80s Pop / Funk",
     bpm: 114,
-    description: "Huge companded A1-LINN pop drums driving wide stereo A1-OBX analog brass chords through A1-TAPE reel warmth.",
+    description: "Huge companded A1-LYNN pop drums driving wide stereo A1-OBY analog brass chords through A1-TAPE reel warmth.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 114, 1: 0.14, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 6, 3: 12 }),
@@ -796,10 +796,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "78-cr78-solina-kraut",
-    name: "78 CR-78 + Solina Krautrock",
+    name: "78 Ritmo + String Machine Krautrock",
     category: "Vintage Analog",
     bpm: 108,
-    description: "1978 A1-CR78 warm analog rhythm box beneath lush triple-BBD A1-STRING ensemble pads and A1-RE201 vintage tape echo.",
+    description: "1978 A1-RITMO78 warm analog rhythm box beneath lush triple-BBD A1-STRING ensemble pads and A1-RE222 vintage tape echo.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 108, 2: 1 }),
       mod(2, "clkdiv", 0, 12, { 0: 4, 1: 8, 2: 2, 3: 3 }),
@@ -826,10 +826,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "minimoog-p5-analog-funk",
-    name: "Mini Ladder + Prophet Funk",
+    name: "Maxi Ladder + Profit Funk",
     category: "Classic Analog",
     bpm: 110,
-    description: "Fat 3-oscillator A1-MINI ladder bass trading bars with A1-P5 Poly-Mod brass through A1-TAPE reel saturation.",
+    description: "Fat 3-oscillator A1-MAXI ladder bass trading bars with A1-PROFIT5 Poly-Mod brass through A1-TAPE reel saturation.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 110, 1: 0.16, 2: 1 }),
       mod(2, "seq8", 0, 12, { 16: 8, 18: 0.6 }),
@@ -856,10 +856,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "ms20-screaming-electro",
-    name: "MS-20 Screaming Electro",
+    name: "MS-22 Screaming Electro",
     category: "Electro / Industrial",
     bpm: 130,
-    description: "Aggressive A1-MS20 ring-mod + screaming HPF/LPF resonant bassline paired with A1-VOCODER talking drums.",
+    description: "Aggressive A1-MS22 ring-mod + screaming HPF/LPF resonant bassline paired with A1-VOCODER talking drums.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 130, 2: 1 }),
       mod(2, "seq8", 0, 12, { 16: 8, 18: 0.55 }),
@@ -886,10 +886,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "cz-ppg-digital-cinema",
-    name: "85 CZ Phase Dist + PPG Wave",
+    name: "85 KZ Phase Dist + PGG Wave",
     category: "Retro Digital",
     bpm: 118,
-    description: "Glassy A1-CZ Phase Distortion Resonance arpeggios layered over stepped 8-bit A1-PPG waves and lush A1-JUP8 stereo pads.",
+    description: "Glassy A1-KZ Phase Distortion Resonance arpeggios layered over stepped 8-bit A1-PGG waves and lush A1-SAT8 stereo pads.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 118, 2: 1 }),
       mod(2, "arp", 0, 12, { 0: 2, 1: 0, 2: 2, 3: 0.6 }),
@@ -918,10 +918,10 @@ export const FACTORY_PRESETS = [
 
   {
     id: "dnb-neuro-reese-vocoder",
-    name: "174 DnB Neuro Reese + 909",
+    name: "174 DnB Neuro Reese + 999",
     category: "Drum & Bass",
     bpm: 174,
-    description: "Split clean mono-sub + stereo notch-swept A1-REESE bass tearing over fast 174 BPM A1-909 breaks and A1-COMP glue.",
+    description: "Split clean mono-sub + stereo notch-swept A1-REESE bass tearing over fast 174 BPM A1-999 breaks and A1-COMP glue.",
     modules: [
       mod(1, "clock", 0, 0, { 0: 174, 2: 1 }),
       mod(2, "euclid", 0, 12, { 0: 16, 1: 3, 2: 0, 3: 16, 4: 6, 5: 4 }),

@@ -687,7 +687,7 @@ export const MODULE_SPECS = {
   acid303: {
     kind: 21,
     type: "acid303",
-    code: "A1-303",
+    code: "A1-333",
     name: "Acid Bassline Synth",
     category: "Iconic Synths",
     hp: 16,
@@ -721,8 +721,8 @@ export const MODULE_SPECS = {
   drum808: {
     kind: 22,
     type: "drum808",
-    code: "A1-808",
-    name: "808 Analog Drums",
+    code: "A1-888",
+    name: "888 Analog Drums",
     category: "Drums",
     hp: 16,
     accent: "#FF5E3A",
@@ -756,8 +756,8 @@ export const MODULE_SPECS = {
   drum909: {
     kind: 23,
     type: "drum909",
-    code: "A1-909",
-    name: "909 Club Drums",
+    code: "A1-999",
+    name: "999 Club Drums",
     category: "Drums",
     hp: 16,
     accent: "#FF8C42",
@@ -850,7 +850,7 @@ export const MODULE_SPECS = {
   juno: {
     kind: 26,
     type: "juno",
-    code: "A1-JUNO",
+    code: "A1-JUNE",
     name: "DCO Poly + BBD Chorus",
     category: "Iconic Synths",
     hp: 16,
@@ -975,7 +975,7 @@ export const MODULE_SPECS = {
     accent: "#D97706",
     vcvSlugs: ["ToneOrgan"],
     params: [
-      { idx: 0, id: "mode", label: "Model", min: 0, max: 3, def: 0, step: 1, choices: ["B3", "TINE", "REED", "CLAV"] },
+      { idx: 0, id: "mode", label: "Model", min: 0, max: 3, def: 0, step: 1, choices: ["WHEEL", "TINE", "REED", "CLAV"] },
       { idx: 1, id: "coarse", label: "Tune", min: -24, max: 24, def: 0, step: 1, unit: "st" },
       { idx: 2, id: "fund", label: "8' Base", min: 0, max: 1, def: 0.85, unit: "%", scaleDisplay: 100 },
       { idx: 3, id: "mid", label: "4' Mid", min: 0, max: 1, def: 0.55, unit: "%", scaleDisplay: 100 },
@@ -1418,8 +1418,8 @@ export const MODULE_SPECS = {
   drum606: {
     kind: 46,
     type: "drum606",
-    code: "A1-606",
-    name: "606 Acid Analog Drums",
+    code: "A1-666",
+    name: "666 Acid Analog Drums",
     category: "Drums",
     hp: 14,
     accent: "#FB7185",
@@ -1451,8 +1451,8 @@ export const MODULE_SPECS = {
   drum707: {
     kind: 47,
     type: "drum707",
-    code: "A1-707",
-    name: "707 / 727 House Drums",
+    code: "A1-777",
+    name: "777 House Drums",
     category: "Drums",
     hp: 14,
     accent: "#F97316",
@@ -1462,7 +1462,7 @@ export const MODULE_SPECS = {
       { idx: 1, id: "kdec", label: "K Decay", min: 0.08, max: 0.7, def: 0.28, unit: "s" },
       { idx: 2, id: "stone", label: "S Tone", min: 160, max: 320, def: 215, unit: "Hz" },
       { idx: 3, id: "hdec", label: "Hat Dec", min: 0.03, max: 0.65, def: 0.18, unit: "s" },
-      { idx: 4, id: "latin", label: "Bank", min: 0, max: 1, def: 0, step: 1, choices: ["707", "727"] },
+      { idx: 4, id: "latin", label: "Bank", min: 0, max: 1, def: 0, step: 1, choices: ["777", "787"] },
       { idx: 5, id: "clock", label: "DAC Hz", min: 6000, max: 48000, def: 25000, log: true, unit: "Hz" },
       { idx: 6, id: "drive", label: "Punch", min: 0, max: 1, def: 0.3, unit: "%", scaleDisplay: 100 },
     ],
@@ -1484,8 +1484,8 @@ export const MODULE_SPECS = {
   drumcr78: {
     kind: 48,
     type: "drumcr78",
-    code: "A1-CR78",
-    name: "CR-78 Vintage Rhythm",
+    code: "A1-RITMO78",
+    name: "Ritmo Vintage Rhythm Box",
     category: "Drums",
     hp: 14,
     accent: "#B45309",
@@ -1516,7 +1516,7 @@ export const MODULE_SPECS = {
   drumlinn: {
     kind: 49,
     type: "drumlinn",
-    code: "A1-LINN",
+    code: "A1-LYNN",
     name: "82 Boogie Companded Kit",
     category: "Drums",
     hp: 14,
@@ -1549,7 +1549,7 @@ export const MODULE_SPECS = {
   mini: {
     kind: 50,
     type: "mini",
-    code: "A1-MINI",
+    code: "A1-MAXI",
     name: "3-Osc Fat Ladder Mono",
     category: "Iconic Synths",
     hp: 16,
@@ -1576,7 +1576,7 @@ export const MODULE_SPECS = {
   prophet5: {
     kind: 51,
     type: "prophet5",
-    code: "A1-P5",
+    code: "A1-PROFIT5",
     name: "Poly-Mod Dual Analog",
     category: "Iconic Synths",
     hp: 16,
@@ -1602,7 +1602,7 @@ export const MODULE_SPECS = {
   obx: {
     kind: 52,
     type: "obx",
-    code: "A1-OBX",
+    code: "A1-OBY",
     name: "Stereo Analog Brass",
     category: "Iconic Synths",
     hp: 16,
@@ -1631,8 +1631,8 @@ export const MODULE_SPECS = {
   mono101: {
     kind: 53,
     type: "mono101",
-    code: "A1-101",
-    name: "Liquid 101 Mono Synth",
+    code: "A1-111",
+    name: "Liquid 111 Mono Synth",
     category: "Iconic Synths",
     hp: 16,
     accent: "#DC2626",
@@ -1658,7 +1658,7 @@ export const MODULE_SPECS = {
   ms20: {
     kind: 54,
     type: "ms20",
-    code: "A1-MS20",
+    code: "A1-MS22",
     name: "Dual-Filter Screamer",
     category: "Iconic Synths",
     hp: 16,
@@ -1684,7 +1684,7 @@ export const MODULE_SPECS = {
   jup8: {
     kind: 55,
     type: "jup8",
-    code: "A1-JUP8",
+    code: "A1-SAT8",
     name: "Dual-Layer Cross-Mod",
     category: "Iconic Synths",
     hp: 16,
@@ -1713,7 +1713,7 @@ export const MODULE_SPECS = {
   czpd: {
     kind: 56,
     type: "czpd",
-    code: "A1-CZ",
+    code: "A1-KZ",
     name: "Phase Distortion Synth",
     category: "Iconic Synths",
     hp: 14,
@@ -1737,7 +1737,7 @@ export const MODULE_SPECS = {
   ppg: {
     kind: 57,
     type: "ppg",
-    code: "A1-PPG",
+    code: "A1-PGG",
     name: "8-Bit Wave + Analog LP",
     category: "Iconic Synths",
     hp: 14,
@@ -1771,7 +1771,7 @@ export const MODULE_SPECS = {
     vcvSlugs: ["StringEnsemble"],
     params: [
       { idx: 0, id: "tune", label: "Coarse", min: -24, max: 24, def: 0, step: 1, unit: "st" },
-      { idx: 1, id: "model", label: "Model", min: 0, max: 3, def: 0, step: 1, choices: ["SOLINA", "CHOIR", "FLUTE", "BRASS"] },
+      { idx: 1, id: "model", label: "Model", min: 0, max: 3, def: 0, step: 1, choices: ["STRINGS", "CHOIR", "FLUTE", "BRASS"] },
       { idx: 2, id: "ens", label: "Ensemble", min: 0, max: 1, def: 0.72, unit: "%", scaleDisplay: 100 },
       { idx: 3, id: "bright", label: "Bright", min: 0, max: 1, def: 0.55, unit: "%", scaleDisplay: 100 },
       { idx: 4, id: "wow", label: "TapeWow", min: 0, max: 1, def: 0.25, unit: "%", scaleDisplay: 100 },
@@ -1836,8 +1836,8 @@ export const MODULE_SPECS = {
   re201: {
     kind: 61,
     type: "re201",
-    code: "A1-RE201",
-    name: "Space Tape Echo + Spring",
+    code: "A1-RE222",
+    name: "Tape Echo + Spring",
     category: "Effects",
     hp: 14,
     accent: "#16A34A",

@@ -10,7 +10,7 @@ use crate::dsp::{
 use crate::modules::{ModuleKind, MAX_INPUTS, MAX_OUTPUTS, MAX_PARAMS};
 
 pub enum SynthVoiceState {
-    /// Module 21: A1-303 Acid Bassline Synth (18 dB diode ladder + accent + slide + overdrive)
+    /// Module 21: A1-333 Acid Bassline Synth (18 dB diode ladder + accent + slide + overdrive)
     Acid303 {
         phase: f32,
         smooth_voct: f32,
@@ -21,7 +21,7 @@ pub enum SynthVoiceState {
         acc_trig: SchmittTrigger,
         s: [f32; 3],
     },
-    /// Module 22: A1-808 Analog Sub & Electro Drum Machine
+    /// Module 22: A1-888 Analog Sub & Electro Drum Machine
     Drum808 {
         t_kick: SchmittTrigger,
         t_snare: SchmittTrigger,
@@ -41,7 +41,7 @@ pub enum SynthVoiceState {
         c_ph2: f32,
         rng: Rng,
     },
-    /// Module 23: A1-909 Club House/Techno Drum Machine
+    /// Module 23: A1-999 Club House/Techno Drum Machine
     Drum909 {
         t_kick: SchmittTrigger,
         t_snare: SchmittTrigger,
@@ -76,7 +76,7 @@ pub enum SynthVoiceState {
         hp_l: OnePoleLp,
         hp_r: OnePoleLp,
     },
-    /// Module 26: A1-JUNO Warm Vintage DCO Poly/Mono + Sub + Stereo BBD Chorus
+    /// Module 26: A1-JUNE Warm Vintage DCO Poly/Mono + Sub + Stereo BBD Chorus
     JunoPoly {
         phase: f32,
         sub_ph: f32,

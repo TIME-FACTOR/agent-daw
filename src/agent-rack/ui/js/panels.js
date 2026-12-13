@@ -42,21 +42,144 @@ const LAYOUTS = {
   scope: { display: "scope-canvas", rows: [[["timebase", 36], ["gain", 36], ["mode", 36]]] },
   midi: { rows: ["piano", [["oct", 34], ["glide", 34], ["mod", 34], ["bend", 34]]] },
   output: { display: "meters", rows: [[["volume", 62]], [["mute", "toggle"], ["limiter", "toggle"]]] },
+
+  // Chip Vault and the 45 studio modules (AO-DEC-1238..1241): same rules as above. [impl->req~ao-dec-1241~1]
+  eprom: { display: "waveform", rows: [[["clock", 48], ["slice", 40], ["bend", 40]], [["decay", 30], ["dac", 30], ["drive", 30], ["start", 30], ["track", 30]]] },
+  romwt: { display: "wavetable", rows: [[["coarse", 38], ["page", 48], ["fine", 38]], [["bend", 30], ["grit", 30], ["fold", 30], ["fm", 30]]] },
+  acid303: { display: "filter", rows: [[["cutoff", 52], ["res", 52], ["envmod", 40]], [["tune", 28], ["wave", 28], ["decay", 28], ["accent", 28], ["drive", 28], ["slide", 28]]] },
+  drum808: { rows: [[["ktune", 46], ["kdec", 46], ["kdrv", 46]], [["stone", 32], ["ssnap", 32], ["hdec", 32]], [["pdec", 32], ["pmode", 32]]] },
+  drum909: { rows: [[["ktune", 46], ["kdec", 46], ["kpunch", 46]], [["stone", 32], ["ssnap", 32], ["cdec", 32]], [["hdec", 32], ["drive", 32]]] },
+  fmdx6: { display: "waveform", rows: [[["algo", 40], ["index", 52], ["fb", 40]], [["coarse", 28], ["ratioa", 28], ["ratiob", 28], ["mdec", 28], ["adec", 28]]] },
+  super7: { display: "waveform", rows: [[["detune", 52], ["mix", 52]], [["coarse", 28], ["fine", 28], ["spread", 28], ["sub", 28], ["sheen", 28]]] },
+  juno: { display: "filter", rows: [[["cutoff", 50], ["res", 44], ["chorus", 40]], [["coarse", 28], ["saw", 28], ["pulse", 28], ["sub", 28], ["pwm", 28]]] },
+  macro: { rows: [[["engine", 52]], [["harm", 42], ["timbre", 42], ["morph", 42]], [["coarse", 32], ["decay", 32]]] },
+  chord: { rows: [[["quality", 50], ["root", 40], ["inv", 40]], [["detune", 32], ["wave", 32], ["warmth", 32], ["strum", 32]]] },
+  pluck: { display: "waveform", rows: [[["decay", 50], ["bright", 50]], [["coarse", 32], ["stiff", 32], ["body", 32], ["bow", 32]]] },
+  organ: { rows: [[["mode", 44], ["rotary", 44], ["drive", 40]], [["fund", 32], ["mid", 32], ["high", 32], ["perc", 32], ["coarse", 28]]] },
+  svf: { display: "filter", rows: [[["cutoff", 50], ["res", 50]], [["drive", 34], ["cvamt", 34]]] },
+  formant: { display: "filter", rows: [[["vowel", 54]], [["shift", 36], ["res", 36], ["mix", 36]]] },
+  comb: { display: "filter", rows: [[["tune", 46], ["fb", 46]], [["damp", 30], ["depth", 30], ["rate", 30], ["mix", 30]]] },
+  cloud: { rows: [[["pos", 46], ["size", 46], ["pitch", 38]], [["spread", 32], ["freeze", 32], ["mix", 32]]] },
+  chorus: { rows: [[["rate", 46], ["depth", 46]], [["width", 34], ["mix", 34]]] },
+  phaser: { rows: [[["rate", 44], ["depth", 44]], [["fb", 32], ["center", 32], ["mix", 32]]] },
+  dist: { rows: [[["drive", 54]], [["mode", 38], ["tone", 38]], [["mix", 32]]] },
+  comp: { rows: [[["thresh", 44], ["ratio", 44], ["mix", 32]], [["attack", 32], ["release", 32], ["makeup", 32]]] },
+  eq3: { rows: [[["low", 42], ["mid", 42], ["high", 42]], [["xlo", 32], ["xhi", 32]]] },
+  looper: { rows: [[["len", 46], ["speed", 46]], [["stutter", 32], ["rev", 32], ["mix", 32]]] },
+  space: { rows: [[["decay", 52], ["mode", 40]], [["damp", 32], ["mod", 32], ["mix", 32]]] },
+  arp: { rows: [[["mode", 42], ["chord", 42]], [["oct", 32], ["gate", 32], ["root", 32]]] },
+  slope: { display: "envelope", rows: [[["rise_a", 38], ["fall_a", 38], ["cyc_a", 30]], [["rise_b", 38], ["fall_b", 38], ["cyc_b", 30]]] },
+  clkdiv: { rows: [[["div_a", 44], ["div_b", 44]], [["div_c", 44], ["div_d", 44]]] },
+  matrix: { rows: [[["a1", 34], ["a2", 34], ["a3", 34], ["a4", 34]], [["off_a", 34], ["off_b", 34]]] },
+  drum606: { rows: [[["ktune", 42], ["kdec", 42], ["drive", 42]], [["stone", 32], ["ssnap", 32], ["hdec", 32], ["ttune", 32]]] },
+  drum707: { rows: [[["ktune", 42], ["kdec", 42], ["clock", 42]], [["stone", 32], ["hdec", 32], ["latin", 32], ["drive", 32]]] },
+  drumcr78: { rows: [[["ktune", 42], ["kdec", 42], ["warmth", 42]], [["sdec", 34], ["mdec", 34], ["btune", 34]]] },
+  drumlinn: { rows: [[["ktune", 42], ["stune", 42], ["clock", 42]], [["scrack", 32], ["cdec", 32], ["ttune", 32], ["drive", 32]]] },
+  mini: { display: "filter", rows: [[["cutoff", 52], ["res", 46], ["contour", 40]], [["tune", 28], ["osc2", 28], ["osc3", 28], ["drive", 28], ["decay", 28]]] },
+  prophet5: { display: "filter", rows: [[["cutoff", 50], ["res", 44], ["polymod", 44]], [["tune", 28], ["oscb", 28], ["sync", 28], ["envamt", 28], ["decay", 28]]] },
+  obx: { display: "filter", rows: [[["cutoff", 50], ["res", 44], ["swell", 44]], [["tune", 28], ["detune", 28], ["atk", 28], ["dec", 28], ["spread", 28]]] },
+  mono101: { display: "filter", rows: [[["cutoff", 50], ["res", 44], ["decay", 40]], [["tune", 28], ["saw", 28], ["pulse", 28], ["pw", 28], ["sub", 28], ["subm", 28]]] },
+  ms20: { display: "filter", rows: [[["hpf", 42], ["hp_pk", 34], ["lpf", 42], ["lp_pk", 34]], [["tune", 32], ["osc2", 32], ["ring", 32], ["esp", 32]]] },
+  jup8: { display: "filter", rows: [[["lpf", 50], ["res", 44], ["xmod", 44]], [["tune", 28], ["detune", 28], ["hpf", 28], ["envamt", 28], ["decay", 28]]] },
+  czpd: { display: "waveform", rows: [[["wave", 44], ["dcw", 52]], [["tune", 32], ["detune", 32], ["dcwdec", 32], ["ampdec", 32]]] },
+  ppg: { display: "wavetable", rows: [[["wave", 50], ["cutoff", 44], ["res", 38]], [["tune", 30], ["step", 30], ["envamt", 30], ["decay", 30]]] },
+  string: { rows: [[["ens", 52], ["model", 42]], [["tune", 34], ["bright", 34], ["wow", 34]]] },
+  reese: { display: "waveform", rows: [[["detune", 52], ["notch", 44]], [["tune", 32], ["sub", 32], ["rate", 32], ["drive", 32]]] },
+  vocoder: { rows: [[["shift", 50], ["res", 42]], [["rel", 36], ["mix", 36]]] },
+  re201: { rows: [[["rate", 46], ["fb", 46], ["heads", 40]], [["spring", 34], ["age", 34], ["mix", 34]]] },
+  spring: { rows: [[["decay", 52]], [["drip", 36], ["tone", 36]], [["mix", 32]]] },
+  tape: { rows: [[["sat", 52], ["wow", 42]], [["bump", 32], ["age", 32], ["hiss", 32]]] },
+};
+
+// What each new module's display draws, from its own settings (P(id) reads a parameter).
+const lp = (cutHz, res) => {
+  const cut = Math.log(Math.max(25, cutHz) / 25) / Math.log(640);
+  return (x) => -0.92 + 1.16 / (1 + Math.exp((x - cut) * 24)) + res * 1.15 * Math.exp(-((x - cut + 0.05) ** 2) * 210);
+};
+const filterView = (cut, res) => (P) => series(lp(P(cut), P(res)));
+const saw = (ph) => 2 * (ph - Math.floor(ph)) - 1;
+const VIEWS = {
+  acid303: filterView("cutoff", "res"),
+  juno: filterView("cutoff", "res"),
+  svf: filterView("cutoff", "res"),
+  mini: filterView("cutoff", "res"),
+  prophet5: filterView("cutoff", "res"),
+  obx: filterView("cutoff", "res"),
+  mono101: filterView("cutoff", "res"),
+  jup8: filterView("lpf", "res"),
+  ms20: (P) => {
+    const low = lp(P("lpf"), P("lp_pk"));
+    const hc = Math.log(Math.max(25, P("hpf")) / 25) / Math.log(640);
+    return series((x) => Math.min(low(x), -0.92 + 1.16 / (1 + Math.exp((hc - x) * 24)) + P("hp_pk") * 1.15 * Math.exp(-((x - hc - 0.05) ** 2) * 210)));
+  },
+  formant: (P) => {
+    // A E I O U first and second formants (Hz), blended by the vowel knob and moved by shift.
+    const F = [[800, 1150], [400, 1600], [280, 2250], [450, 800], [325, 700]];
+    const v = Math.max(0, Math.min(3.999, P("vowel"))), i = Math.floor(v), t = v - i;
+    const shift = 2 ** (P("shift") || 0);
+    const pos = (hz) => Math.log(Math.max(25, hz * shift) / 25) / Math.log(640);
+    const [a, b] = [0, 1].map((k) => pos(F[i][k] * (1 - t) + F[i + 1][k] * t));
+    const w = 60 + 400 * P("res");
+    return series((x) => -0.9 + 1.5 * Math.exp(-((x - a) ** 2) * w) + 1.25 * Math.exp(-((x - b) ** 2) * w));
+  },
+  comb: (P) => {
+    const teeth = 4 + 10 * Math.min(1, Math.max(0, (P("tune") + 24) / 48 || 0.4));
+    const sharp = 1 + 9 * Math.abs(P("fb"));
+    return series((x) => -0.85 + 1.6 * Math.abs(Math.cos(Math.PI * x * teeth)) ** sharp);
+  },
+  super7: (P) => series((x) => {
+    let y = 0;
+    for (let v = -3; v <= 3; v++) y += saw(x * 3 * (1 + v * 0.012 * P("detune")) + v * 0.13);
+    return 0.13 * y * (0.4 + 0.6 * P("mix")) + 0.25 * (1 - P("mix")) * saw(x * 3);
+  }),
+  reese: (P) => series((x) => 0.42 * (saw(x * 4) + saw(x * 4 * (1 + 0.04 * P("detune")) + 0.3)) * (0.75 + 0.25 * Math.cos(Math.PI * 2 * x))),
+  fmdx6: (P) => series((x) => 0.85 * Math.sin(2 * Math.PI * 3 * x + (P("index") || 0) * 0.6 * Math.sin(2 * Math.PI * 3 * x * (P("ratioa") || 1)))),
+  pluck: (P) => series((x) => Math.exp(-x * (1 - P("decay")) * 160) * (0.9 * Math.sin(2 * Math.PI * 9 * x) + 0.3 * P("bright") * Math.sin(2 * Math.PI * 27 * x))),
+  czpd: (P) => series((x) => {
+    // Phase distortion: DCW bends the phase so a cosine sharpens towards a saw.
+    const ph = (x * 3) % 1, k = 0.5 - 0.45 * P("dcw");
+    const warped = ph < k ? (ph / k) * 0.5 : 0.5 + ((ph - k) / (1 - k)) * 0.5;
+    return -0.85 * Math.cos(2 * Math.PI * warped);
+  }),
+  eprom: (P) => {
+    const bits = [8, 12, 8, 6][Math.round(P("dac")) % 4] || 8;
+    const q = 2 ** Math.min(bits, 7) / 2;
+    return series((x) => Math.round(Math.exp(-x / Math.max(0.05, P("decay") / 2)) * Math.sin(2 * Math.PI * 7 * x) * q) / q * 0.9, 120);
+  },
+  romwt: (P) => [1, 2, 3].map((f) => series((x) => Math.sin(x * 7 * f + P("page") * 6 + P("bend") * Math.sin(x * 40)) * (0.72 - f * 0.12) * (1 - 0.4 * P("fold")))),
+  ppg: (P) => [1, 2, 3].map((f) => series((x) => Math.round(Math.sin(x * 7 * f + P("wave") * 9) * 8 * (0.72 - f * 0.12)) / 8)),
+  slope: (P) => {
+    const r = Math.sqrt(P("rise_a") / 4), f = Math.sqrt(P("fall_a") / 5);
+    const peak = 0.08 + 0.42 * r / Math.max(0.01, r + f), end = Math.min(0.95, peak + 0.15 + 0.6 * f);
+    return series((x) => -1 + 1.88 * (x < peak ? x / peak : x < end ? ((end - x) / (end - peak)) ** 2 : 0));
+  },
 };
 
 const MODE_LABELS = ["OFF", "ON", "ACC", "SLD"];
 const MODE_LIGHTS = ["#3a3d42", "#42D99B", "#FFB34D", "#A78BFA"];
 
 // Fewest jack rows wins; wider spacing breaks a tie. Crowded panels drop to 28 or 26 px cells.
+// Neighbouring legends must also clear each other (9.5 px legends measure about 6.3 px a
+// character); when a single row can't give them room, the banks stack.
+const LEGEND_W = (label) => String(label).length * 6.3;
+const legendsFit = (labels, pitch) => labels.every((l, i) => i === 0 || (LEGEND_W(l) + LEGEND_W(labels[i - 1])) / 2 + 1 <= pitch);
 function jackPlan(spec, width) {
   const nin = spec.inputs.length;
   const nout = spec.outputs.length;
+  const ins = spec.inputs.map((p) => p.label);
+  const outs = spec.outputs.map((p) => p.label);
+  const rowsOf = (list, cols) => Array.from({ length: Math.ceil(list.length / cols) }, (_, r) => list.slice(r * cols, r * cols + cols));
   let best = null;
   for (const cell of [JACK_CELL, 28, 26]) {
     const cols = Math.max(3, Math.floor((width - 18) / cell));
-    const plan = nin + nout <= cols
-      ? { stacked: false, rows: nin + nout ? 1 : 0, cols }
-      : { stacked: true, rows: Math.ceil(nin / cols) + Math.ceil(nout / cols), cols };
+    let plan;
+    if (nin + nout <= cols && legendsFit([...ins, ...outs], (width - 18) / (nin + nout))) plan = { stacked: false, rows: nin + nout ? 1 : 0, cols };
+    else {
+      // A stacked bank has its rows to itself: spread its jacks across the full width.
+      let c = Math.min(cols, Math.max(Math.ceil(nin / Math.ceil(nin / cols)) || 0, Math.ceil(nout / Math.ceil(nout / cols)) || 0, 2));
+      while (c > 2 && ![ins, outs].every((list) => rowsOf(list, c).every((row) => legendsFit(row, (width - 18) / c)))) c--;
+      plan = { stacked: true, rows: Math.ceil(nin / c) + Math.ceil(nout / c), cols: c };
+    }
     if (!best || plan.rows < best.rows) best = plan;
   }
   return best;
@@ -136,6 +259,7 @@ export function buildPanel(mod, spec, ctx) {
     clockLed: null,
     wtBankEl: null,
     refresh: () => {},
+    spec,
   };
   const layout = LAYOUTS[mod.type] || buildAutoLayout(spec);
   const face = el("div", "face");
@@ -428,5 +552,10 @@ function refreshDisplay(mod, refs) {
     case "output":
       d.update(0, 0);
       break;
+    default:
+      if (VIEWS[mod.type]) {
+        const spec = refs.spec;
+        d.update(VIEWS[mod.type]((id) => p[spec.params.find((q) => q.id === id)?.idx ?? -1] ?? 0));
+      }
   }
 }
