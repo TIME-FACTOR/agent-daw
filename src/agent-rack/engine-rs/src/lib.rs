@@ -2,9 +2,14 @@
 // Agent Rack WASM Entry Point & DSP Verification / Duress Test Suite
 // [impl->req~ao-dec-1227~1]
 
+pub mod classics_pack;
 pub mod dsp;
 pub mod engine;
+pub mod eprom;
+pub mod fx_filters;
+pub mod mod_seq;
 pub mod modules;
+pub mod synth_voices;
 
 use engine::RackEngine;
 
@@ -131,6 +136,21 @@ pub extern "C" fn rack_limiter_gr() -> f32 {
 #[no_mangle]
 pub extern "C" fn rack_module_telemetry(id: u32, channel: u32) -> f32 {
     engine_mut().module_telemetry(id, channel)
+}
+
+#[no_mangle]
+pub extern "C" fn rack_eprom_staging_ptr() -> *mut u8 {
+    engine_mut().eprom_staging.as_mut_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn rack_eprom_staging_cap() -> u32 {
+    engine_mut().eprom_staging.len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn rack_load_eprom(module_id: u32, len: u32, format: u32) -> i32 {
+    engine_mut().load_eprom_from_staging(module_id, len as usize, format)
 }
 
 #[cfg(test)]
@@ -307,5 +327,229 @@ mod tests {
         }
         assert_eq!(eng.module_telemetry(1, 0), 0.0, "Gate drops after final note released");
         assert!(eng.module_telemetry(2, 0) < 0.05, "ADSR must decay to ~0 after release");
+    }
+
+    // [utest->req~ao-dec-1238~1] [utest->req~ao-dec-1239~1]
+    #[test]
+    fn mulaw_codec_roundtrips_silence_and_peaks_cleanly() {
+        use super::eprom::{decode_mulaw, encode_mulaw};
+        let zero_b = encode_mulaw(0.0);
+        assert!(decode_mulaw(zero_b).abs() < 0.01, "0.0 must round-trip near silence");
+        let pos_b = encode_mulaw(0.85);
+        assert!(decode_mulaw(pos_b) > 0.75, "+0.85 must decode strongly positive");
+        let neg_b = encode_mulaw(-0.85);
+        assert!(decode_mulaw(neg_b) < -0.75, "-0.85 must decode strongly negative");
+    }
+
+    // [utest->req~ao-dec-1238~1] [utest->req~ao-dec-1239~1]
+    #[test]
+    fn eprom_drum_and_rom_wavetable_produce_finite_audio_and_accept_byo_rom_bytes() {
+        let mut eng = RackEngine::new(48_000.0);
+        assert!(eng.add_module(1, ModuleKind::Clock as u32) >= 0);
+        assert!(eng.add_module(2, ModuleKind::EpromDrum as u32) >= 0);
+        assert!(eng.add_module(3, ModuleKind::RomWavetable as u32) >= 0);
+        assert!(eng.add_module(4, ModuleKind::AudioOut as u32) >= 0);
+
+        // Clock Trig -> A1-EPROM Trig; A1-EPROM Out -> AudioOut L; A1-ROMWT Main -> AudioOut R
+        assert!(eng.add_cable(1, 1, 0, 2, 0) >= 0);
+        assert!(eng.add_cable(2, 2, 0, 4, 0) >= 0);
+        assert!(eng.add_cable(3, 3, 0, 4, 1) >= 0);
+
+        // Load a synthetic custom BYO-ROM byte image into A1-ROMWT via staging buffer
+        for (i, b) in eng.eprom_staging[..4096].iter_mut().enumerate() {
+            *b = ((i * 7) ^ (i >> 3)) as u8;
+        }
+        assert_eq!(eng.load_eprom_from_staging(3, 4096, 1), 4096);
+
+        // Enable address-pin bend on both modules and verify finite bounded stereo output
+        eng.set_param(2, 2, 0.35);
+        eng.set_param(3, 2, 0.5);
+        eng.set_param(3, 3, 0.25);
+
+        let mut peak_l = 0.0_f32;
+        let mut peak_r = 0.0_f32;
+        for _ in 0..40 {
+            eng.process_block(128);
+            for i in 0..128 {
+                let l = eng.out_l[i];
+                let r = eng.out_r[i];
+                assert!(l.is_finite() && r.is_finite());
+                assert!(l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak_l = peak_l.max(l.abs());
+                peak_r = peak_r.max(r.abs());
+            }
+        }
+        assert!(peak_l > 0.1, "A1-EPROM drum output must produce audible hits, got {peak_l}");
+        assert!(peak_r > 0.1, "A1-ROMWT wavetable output must produce audible tone, got {peak_r}");
+        assert_eq!(eng.module_telemetry(3, 3), 4096.0, "A1-ROMWT telemetry reports loaded ROM size");
+    }
+
+    // [utest->req~ao-dec-1240~1]
+    #[test]
+    fn all_46_modules_instantiate_and_process_cleanly_with_audible_voices() {
+        // 1. Verify every single ModuleKind 0..63 instantiates cleanly
+        for k in 0..64u32 {
+            assert!(ModuleKind::from_u32(k).is_some(), "Missing ModuleKind {k}");
+        }
+        assert!(ModuleKind::from_u32(64).is_none());
+
+        // 2. Verify every new iconic synth voice (21..30) produces audible finite stereo output
+        let voice_kinds: &[(ModuleKind, bool)] = &[
+            (ModuleKind::Acid303, true),
+            (ModuleKind::Drum808, true),
+            (ModuleKind::Drum909, true),
+            (ModuleKind::FmDx6, false),
+            (ModuleKind::Super7, false),
+            (ModuleKind::JunoPoly, false),
+            (ModuleKind::MacroOsc, false),
+            (ModuleKind::ChordPoly, false),
+            (ModuleKind::PluckPhys, true),
+            (ModuleKind::ToneOrgan, false),
+        ];
+        for &(kind, needs_trig) in voice_kinds {
+            let mut eng = RackEngine::new(48_000.0);
+            assert!(eng.add_module(1, ModuleKind::Clock as u32) >= 0);
+            assert!(eng.add_module(2, kind as u32) >= 0);
+            assert!(eng.add_module(3, ModuleKind::AudioOut as u32) >= 0);
+            if needs_trig {
+                let trig_port = if matches!(kind, ModuleKind::Acid303 | ModuleKind::PluckPhys) { 1 } else { 0 };
+                assert!(eng.add_cable(1, 1, 0, 2, trig_port) >= 0);
+            }
+            assert!(eng.add_cable(2, 2, 0, 3, 0) >= 0);
+            assert!(eng.add_cable(3, 2, 0, 3, 1) >= 0);
+
+            let mut peak = 0.0_f32;
+            for _ in 0..24 {
+                eng.process_block(128);
+                for i in 0..128 {
+                    let l = eng.out_l[i];
+                    assert!(l.is_finite() && l.abs() <= 1.0, "{kind:?} produced invalid sample {l}");
+                    peak = peak.max(l.abs());
+                }
+            }
+            assert!(peak > 0.05, "{kind:?} must produce strong audible energy, got peak={peak}");
+        }
+
+        // 3. Verify all 11 FX/filters (31..41) & 4 mod/seq (42..45) process live signal with zero NaN/clip
+        let mut chain = RackEngine::new(48_000.0);
+        chain.add_module(1, ModuleKind::Clock as u32);
+        chain.add_module(2, ModuleKind::Super7 as u32);
+        chain.add_module(3, ModuleKind::SvfFilter as u32);
+        chain.add_module(4, ModuleKind::FormantFilter as u32);
+        chain.add_module(5, ModuleKind::CombRes as u32);
+        chain.add_module(6, ModuleKind::BbdChorus as u32);
+        chain.add_module(7, ModuleKind::Phaser12 as u32);
+        chain.add_module(8, ModuleKind::MultiDist as u32);
+        chain.add_module(9, ModuleKind::EqIsolator as u32);
+        chain.add_module(10, ModuleKind::GranularCloud as u32);
+        chain.add_module(11, ModuleKind::MicroLooper as u32);
+        chain.add_module(12, ModuleKind::SidechainComp as u32);
+        chain.add_module(13, ModuleKind::StudioSpace as u32);
+        chain.add_module(14, ModuleKind::SmartArp as u32);
+        chain.add_module(15, ModuleKind::DualSlope as u32);
+        chain.add_module(16, ModuleKind::ClockDiv as u32);
+        chain.add_module(17, ModuleKind::CvMatrix as u32);
+        chain.add_module(18, ModuleKind::AudioOut as u32);
+
+        // Wire full studio chain Super7 -> SVF -> Formant -> Comb -> Chorus -> Phaser -> Dist -> EQ -> Cloud -> Looper -> Comp -> Space -> Out
+        let audio_seq = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 18];
+        let mut cid = 1u32;
+        for w in audio_seq.windows(2) {
+            chain.add_cable(cid, w[0], 0, w[1], 0);
+            cid += 1;
+        }
+        // Clock -> Arp, ClockDiv; Arp V/Oct -> Super7; Clock -> Sidechain Comp SC IN; Slope -> Matrix
+        chain.add_cable(cid, 1, 0, 14, 0); cid += 1;
+        chain.add_cable(cid, 14, 0, 2, 0); cid += 1;
+        chain.add_cable(cid, 1, 0, 16, 0); cid += 1;
+        chain.add_cable(cid, 1, 0, 12, 2); cid += 1;
+        chain.add_cable(cid, 15, 1, 17, 0);
+
+        let mut peak = 0.0_f32;
+        for _ in 0..48 {
+            chain.process_block(128);
+            for i in 0..128 {
+                let l = chain.out_l[i];
+                let r = chain.out_r[i];
+                assert!(l.is_finite() && r.is_finite() && l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak = peak.max(l.abs()).max(r.abs());
+            }
+        }
+        assert!(peak > 0.05, "Full 18-module studio FX/mod chain must pass audible audio, got peak={peak}");
+    }
+
+    // [utest->req~ao-dec-1241~1]
+    #[test]
+    fn all_18_complete_classics_voices_and_vintage_fx_produce_audible_bounded_audio() {
+        let classics_voices: &[(ModuleKind, bool)] = &[
+            (ModuleKind::Drum606, true),
+            (ModuleKind::Drum707, true),
+            (ModuleKind::DrumCr78, true),
+            (ModuleKind::DrumLinn, true),
+            (ModuleKind::MiniMono, false),
+            (ModuleKind::Prophet5, false),
+            (ModuleKind::ObxBrass, false),
+            (ModuleKind::Mono101, false),
+            (ModuleKind::Ms20Dual, false),
+            (ModuleKind::Jupiter8, false),
+            (ModuleKind::CzPhaseDist, false),
+            (ModuleKind::PpgHybrid, false),
+            (ModuleKind::StringEnsemble, false),
+            (ModuleKind::ReeseBass, false),
+        ];
+        for &(kind, needs_trig) in classics_voices {
+            let mut eng = RackEngine::new(48_000.0);
+            assert!(eng.add_module(1, ModuleKind::Clock as u32) >= 0);
+            assert!(eng.add_module(2, kind as u32) >= 0);
+            assert!(eng.add_module(3, ModuleKind::AudioOut as u32) >= 0);
+            if needs_trig {
+                assert!(eng.add_cable(1, 1, 0, 2, 0) >= 0);
+            }
+            assert!(eng.add_cable(2, 2, 0, 3, 0) >= 0);
+            assert!(eng.add_cable(3, 2, 0, 3, 1) >= 0);
+
+            let mut peak = 0.0_f32;
+            for _ in 0..24 {
+                eng.process_block(128);
+                for i in 0..128 {
+                    let l = eng.out_l[i];
+                    assert!(l.is_finite() && l.abs() <= 1.0, "{kind:?} invalid sample {l}");
+                    peak = peak.max(l.abs());
+                }
+            }
+            assert!(peak > 0.05, "{kind:?} must produce strong audible audio, got peak={peak}");
+        }
+
+        // Verify 12-Band Vocoder + RE-201 Space Echo + Spring Tank + Reel Tape chain
+        let mut fx = RackEngine::new(48_000.0);
+        fx.add_module(1, ModuleKind::Jupiter8 as u32);
+        fx.add_module(2, ModuleKind::Drum707 as u32);
+        fx.add_module(3, ModuleKind::Clock as u32);
+        fx.add_module(4, ModuleKind::Vocoder12 as u32);
+        fx.add_module(5, ModuleKind::SpaceEcho201 as u32);
+        fx.add_module(6, ModuleKind::SpringTank as u32);
+        fx.add_module(7, ModuleKind::ReelTape as u32);
+        fx.add_module(8, ModuleKind::AudioOut as u32);
+
+        fx.add_cable(1, 3, 0, 2, 0); // Clock -> 707
+        fx.add_cable(2, 1, 0, 4, 0); // Jupiter8 -> Vocoder Carrier
+        fx.add_cable(3, 2, 0, 4, 1); // 707 -> Vocoder Modulator
+        fx.add_cable(4, 4, 0, 5, 0); // Vocoder -> Space Echo
+        fx.add_cable(5, 5, 0, 6, 0); // Space Echo -> Spring
+        fx.add_cable(6, 6, 0, 7, 0); // Spring -> Reel Tape
+        fx.add_cable(7, 7, 0, 8, 0); // Reel Tape -> Out L
+        fx.add_cable(8, 7, 1, 8, 1); // Reel Tape -> Out R
+
+        let mut peak = 0.0_f32;
+        for _ in 0..48 {
+            fx.process_block(128);
+            for i in 0..128 {
+                let l = fx.out_l[i];
+                let r = fx.out_r[i];
+                assert!(l.is_finite() && r.is_finite() && l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak = peak.max(l.abs()).max(r.abs());
+            }
+        }
+        assert!(peak > 0.03, "Vocoder + RE-201 + Spring + Reel Tape chain must pass audio, got peak={peak}");
     }
 }

@@ -285,6 +285,28 @@
           result = { ok: true, state: snapshotState() };
           break;
         }
+        case "list_chips": {
+          const res = await fetch("/v1/chips");
+          result = res.ok ? await res.json() : { ok: false, error: `HTTP ${res.status}` };
+          break;
+        }
+        case "inject_rom_template": {
+          const chipId = String(cmd.chipId || "a1-electro-dmx-cc0");
+          const clock = Number(cmd.clockHz || 22050);
+          const bend = Number(cmd.bendMask || 0);
+          const snippet = [
+            `// Chip Vault live-code sketch · chip: ${chipId} (local BYO-ROM / CC0 starter)`,
+            `// Portable JSON stores chip alias only — raw ROM bytes never leave your computer.`,
+            `const chip = await rom(${JSON.stringify(chipId)});`,
+            `const kit = chip.clock(${clock}).bend(${bend});`,
+            `// Trigger 8-bit u-law slices (0..7) or scan 256-sample wavetable frames:`,
+            `// kit.slice(0) // kick | kit.slice(1) // snare | kit.wave(12) // PPG wave`,
+          ].join("\n");
+          showProducerBanner(`Loading Chip Vault "${chipId}" into SoundScrypt`);
+          const ok = await setCodeLive(snippet, { animate: cmd.animate !== false });
+          result = { ok, chipId, clockHz: clock, bendMask: bend };
+          break;
+        }
         default:
           result = { ok: false, error: `Unknown SoundScrypt command: ${action}` };
       }
@@ -292,6 +314,86 @@
       result = { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
     await pushState(cmd.ackId, result);
+  }
+
+  // [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1]
+  // Clean-room ITU-T G.711 u-law decoder + global rom(chipId) DSL for SoundScrypt live coding.
+  function decodeMuLawByte(b) {
+    const u = (~b) & 0xff;
+    const sign = (u & 0x80) ? -1 : 1;
+    const exp = (u >> 4) & 0x07;
+    const mant = u & 0x0f;
+    const t = ((mant << 3) + 0x84) << exp;
+    return Math.max(-1, Math.min(1, (sign * (t - 0x84)) / 32768));
+  }
+
+  function decodeRomBytes(bytes, formatCode = 0, bendMask = 0) {
+    const out = new Float32Array(bytes.length);
+    const mask = bendMask & 0xff;
+    for (let i = 0; i < bytes.length; i++) {
+      const addr = mask ? ((i ^ (mask << 2)) % bytes.length) : i;
+      const b = bytes[addr];
+      if (formatCode === 0) out[i] = decodeMuLawByte(b);
+      else if (formatCode === 2) out[i] = ((b << 24) >> 24) / 128;
+      else out[i] = (b - 128) / 128;
+    }
+    return out;
+  }
+
+  const chipCache = new Map();
+  async function loadRomHandle(chipId) {
+    const id = String(chipId || "a1-electro-dmx-cc0");
+    if (!chipCache.has(id)) {
+      const [metaRes, rawRes] = await Promise.all([
+        fetch("/v1/chips"),
+        fetch(`/v1/chips/${encodeURIComponent(id)}/raw`),
+      ]);
+      const metaList = metaRes.ok ? (await metaRes.json()).chips || [] : [];
+      const meta = metaList.find((c) => c.id === id) || { id, name: id, formatCode: 0, recommendedClockHz: 26040, slices: 8 };
+      if (!rawRes.ok) throw new Error(`Chip Vault chip "${id}" not found locally.`);
+      const bytes = new Uint8Array(await rawRes.arrayBuffer());
+      chipCache.set(id, { meta, bytes });
+    }
+    const { meta, bytes } = chipCache.get(id);
+    const makeView = (clockHz, bendMask, formatCode) => ({
+      id: meta.id,
+      meta,
+      clockHz,
+      bendMask,
+      clock(hz) { return makeView(Math.max(500, Math.min(50000, Number(hz) || clockHz)), bendMask, formatCode); },
+      bend(mask) { return makeView(clockHz, (Number(mask) || 0) & 0xff, formatCode); },
+      dac(fmtCode) { return makeView(clockHz, bendMask, Number(fmtCode) || 0); },
+      era() { return meta.bandmateHint || null; },
+      slice(index = 0) {
+        const count = meta.slices || 8;
+        const idx = ((Math.floor(index) % count) + count) % count;
+        const chunk = Math.max(1, Math.floor(bytes.length / count));
+        const start = idx * chunk;
+        const sub = bytes.subarray(start, Math.min(bytes.length, start + chunk));
+        return { samples: decodeRomBytes(sub, formatCode, bendMask), clockHz, chipId: meta.id, slice: idx };
+      },
+      wave(frame = 0) {
+        const nFrames = Math.max(1, Math.floor(bytes.length / 256));
+        const f = ((Math.floor(frame) % nFrames) + nFrames) % nFrames;
+        const sub = bytes.subarray(f * 256, Math.min(bytes.length, (f + 1) * 256));
+        return { samples: decodeRomBytes(sub, formatCode, bendMask), frame: f, totalFrames: nFrames, chipId: meta.id };
+      },
+      toAudioBuffer(audioCtx, sliceIndex = 0) {
+        const decoded = this.slice(sliceIndex);
+        const buf = audioCtx.createBuffer(1, decoded.samples.length, Math.max(8000, Math.min(96000, Math.round(clockHz))));
+        buf.getChannelData(0).set(decoded.samples);
+        return buf;
+      },
+    });
+    return makeView(meta.recommendedClockHz || 26040, 0, meta.formatCode ?? 0);
+  }
+
+  window.ChipVault = {
+    list: async () => (await fetch("/v1/chips")).json(),
+    rom: loadRomHandle,
+  };
+  if (typeof window.rom === "undefined") {
+    window.rom = loadRomHandle;
   }
 
   function connect() {

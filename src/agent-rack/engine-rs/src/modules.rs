@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent Rack Eurorack Modules (19 studio-grade DSP processors)
+// Agent Rack Eurorack Modules (64 studio-grade clean-room DSP processors)
 // Modeled on VCV Rack v2 / Fundamental open-source voltage standards.
-// [impl->req~ao-dec-1227~1]
+// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1] [impl->req~ao-dec-1240~1] [impl->req~ao-dec-1241~1]
 
+use crate::classics_pack::ClassicsState;
 use crate::dsp::{
     clamp_rail, euclidean_hit, fast_tanh, poly_blep, quantize_voct, sanitize, voct_to_hz,
     DcBlocker, DelayLine, OnePoleLp, Rng, SchmittTrigger, TWO_PI,
 };
+use crate::eprom::{decode_sample, EpromBuffer, EpromFormat, EPROM_SLICES, WAVETABLE_FRAME_LEN};
+use crate::fx_filters::FxFilterState;
+use crate::mod_seq::ModSeqState;
+use crate::synth_voices::SynthVoiceState;
 
 pub const MAX_PARAMS: usize = 24;
 pub const MAX_INPUTS: usize = 10;
@@ -35,6 +40,55 @@ pub enum ModuleKind {
     Scope = 16,
     MidiCv = 17,
     AudioOut = 18,
+    EpromDrum = 19,
+    RomWavetable = 20,
+    // 10 Iconic Clean-Room Synth & Drum Voices
+    Acid303 = 21,
+    Drum808 = 22,
+    Drum909 = 23,
+    FmDx6 = 24,
+    Super7 = 25,
+    JunoPoly = 26,
+    MacroOsc = 27,
+    ChordPoly = 28,
+    PluckPhys = 29,
+    ToneOrgan = 30,
+    // 11 Pro Filters, Space & Club FX
+    SvfFilter = 31,
+    FormantFilter = 32,
+    CombRes = 33,
+    GranularCloud = 34,
+    BbdChorus = 35,
+    Phaser12 = 36,
+    MultiDist = 37,
+    SidechainComp = 38,
+    EqIsolator = 39,
+    MicroLooper = 40,
+    StudioSpace = 41,
+    // 4 Sequencing, Modulation & Utility Powerhouses
+    SmartArp = 42,
+    DualSlope = 43,
+    ClockDiv = 44,
+    CvMatrix = 45,
+    // 18 Complete Classics Pack (46..63 -> 64 Total Modules!)
+    Drum606 = 46,
+    Drum707 = 47,
+    DrumCr78 = 48,
+    DrumLinn = 49,
+    MiniMono = 50,
+    Prophet5 = 51,
+    ObxBrass = 52,
+    Mono101 = 53,
+    Ms20Dual = 54,
+    Jupiter8 = 55,
+    CzPhaseDist = 56,
+    PpgHybrid = 57,
+    StringEnsemble = 58,
+    ReeseBass = 59,
+    Vocoder12 = 60,
+    SpaceEcho201 = 61,
+    SpringTank = 62,
+    ReelTape = 63,
 }
 
 impl ModuleKind {
@@ -59,6 +113,51 @@ impl ModuleKind {
             16 => Some(Self::Scope),
             17 => Some(Self::MidiCv),
             18 => Some(Self::AudioOut),
+            19 => Some(Self::EpromDrum),
+            20 => Some(Self::RomWavetable),
+            21 => Some(Self::Acid303),
+            22 => Some(Self::Drum808),
+            23 => Some(Self::Drum909),
+            24 => Some(Self::FmDx6),
+            25 => Some(Self::Super7),
+            26 => Some(Self::JunoPoly),
+            27 => Some(Self::MacroOsc),
+            28 => Some(Self::ChordPoly),
+            29 => Some(Self::PluckPhys),
+            30 => Some(Self::ToneOrgan),
+            31 => Some(Self::SvfFilter),
+            32 => Some(Self::FormantFilter),
+            33 => Some(Self::CombRes),
+            34 => Some(Self::GranularCloud),
+            35 => Some(Self::BbdChorus),
+            36 => Some(Self::Phaser12),
+            37 => Some(Self::MultiDist),
+            38 => Some(Self::SidechainComp),
+            39 => Some(Self::EqIsolator),
+            40 => Some(Self::MicroLooper),
+            41 => Some(Self::StudioSpace),
+            42 => Some(Self::SmartArp),
+            43 => Some(Self::DualSlope),
+            44 => Some(Self::ClockDiv),
+            45 => Some(Self::CvMatrix),
+            46 => Some(Self::Drum606),
+            47 => Some(Self::Drum707),
+            48 => Some(Self::DrumCr78),
+            49 => Some(Self::DrumLinn),
+            50 => Some(Self::MiniMono),
+            51 => Some(Self::Prophet5),
+            52 => Some(Self::ObxBrass),
+            53 => Some(Self::Mono101),
+            54 => Some(Self::Ms20Dual),
+            55 => Some(Self::Jupiter8),
+            56 => Some(Self::CzPhaseDist),
+            57 => Some(Self::PpgHybrid),
+            58 => Some(Self::StringEnsemble),
+            59 => Some(Self::ReeseBass),
+            60 => Some(Self::Vocoder12),
+            61 => Some(Self::SpaceEcho201),
+            62 => Some(Self::SpringTank),
+            63 => Some(Self::ReelTape),
             _ => None,
         }
     }
@@ -201,6 +300,29 @@ pub enum ModuleState {
         meter_r: f32,
         gain_reduction: f32,
     },
+    EpromDrum {
+        eprom: EpromBuffer,
+        trig: SchmittTrigger,
+        acc_trig: SchmittTrigger,
+        playing: bool,
+        active_slice: usize,
+        pos_frac: f32,
+        env: f32,
+        held_sample: f32,
+        eoc_samples: u32,
+    },
+    RomWavetable {
+        eprom: EpromBuffer,
+        phase: f32,
+        phase_l: f32,
+        phase_r: f32,
+        hold_count: f32,
+        held_raw: f32,
+    },
+    SynthVoice(Box<SynthVoiceState>),
+    FxFilter(Box<FxFilterState>),
+    ModSeq(Box<ModSeqState>),
+    Classics(Box<ClassicsState>),
 }
 
 pub struct ModuleSlot {
@@ -530,6 +652,57 @@ impl ModuleSlot {
                     meter_l: 0.0,
                     meter_r: 0.0,
                     gain_reduction: 0.0,
+                }
+            }
+            ModuleKind::EpromDrum => {
+                params[0] = 26_040.0; // hardware clock Hz (500..50000)
+                params[1] = 0.0; // slice 0..7
+                params[2] = 0.0; // address-line circuit bend 0..1
+                params[3] = 0.55; // decay s
+                params[4] = 0.0; // dac mode (0=mulaw8, 1=u8, 2=i8, 3=pcm12)
+                params[5] = 0.25; // vintage output drive 0..1
+                params[6] = 0.0; // start offset 0..0.75
+                params[7] = 1.0; // 1V/oct clock tracking amount 0..1
+                ModuleState::EpromDrum {
+                    eprom: EpromBuffer::default_cc0_drum_chip(),
+                    trig: SchmittTrigger::default(),
+                    acc_trig: SchmittTrigger::default(),
+                    playing: false,
+                    active_slice: 0,
+                    pos_frac: 0.0,
+                    env: 0.0,
+                    held_sample: 0.0,
+                    eoc_samples: 0,
+                }
+            }
+            ModuleKind::RomWavetable => {
+                params[0] = 0.0; // coarse st
+                params[1] = 0.0; // fine st
+                params[2] = 0.15; // page scan 0..1
+                params[3] = 0.0; // address-line bend 0..1
+                params[4] = 0.15; // dac grit / clock step 0..1
+                params[5] = 0.2; // harmonic fold 0..1
+                params[6] = 0.0; // fm amt 0..1
+                ModuleState::RomWavetable {
+                    eprom: EpromBuffer::default_cc0_wave_chip(),
+                    phase: 0.0,
+                    phase_l: 0.17,
+                    phase_r: 0.63,
+                    hold_count: 0.0,
+                    held_raw: 0.0,
+                }
+            }
+            other => {
+                if let Some(sv) = SynthVoiceState::new(other, seed, sr, &mut params) {
+                    ModuleState::SynthVoice(Box::new(sv))
+                } else if let Some(fx) = FxFilterState::new(other, seed, sr, &mut params) {
+                    ModuleState::FxFilter(Box::new(fx))
+                } else if let Some(ms) = ModSeqState::new(other, seed, sr, &mut params) {
+                    ModuleState::ModSeq(Box::new(ms))
+                } else if let Some(cl) = ClassicsState::new(other, seed, sr, &mut params) {
+                    ModuleState::Classics(Box::new(cl))
+                } else {
+                    ModuleState::QuadVca
                 }
             }
         };
@@ -1584,6 +1757,205 @@ impl ModuleSlot {
                 tel[1] = *meter_r;
                 tel[2] = *gain_reduction;
             }
+            ModuleState::EpromDrum {
+                eprom,
+                trig,
+                acc_trig,
+                playing,
+                active_slice,
+                pos_frac,
+                env,
+                held_sample,
+                eoc_samples,
+            } => {
+                let base_clock = p[0].clamp(500.0, 50_000.0);
+                let slice_cv = if conn[3] { (inp[3] / 5.0) * (EPROM_SLICES as f32) } else { 0.0 };
+                let slice_idx = ((p[1] + slice_cv).round() as isize).rem_euclid(EPROM_SLICES as isize) as usize;
+                let bend_amt = (p[2] + if conn[4] { inp[4] * 0.2 } else { 0.0 }).clamp(0.0, 1.0);
+                let decay_s = p[3].clamp(0.03, 2.5);
+                let dac_fmt = EpromFormat::from_u32(p[4].round().clamp(0.0, 3.0) as u32);
+                let drive = 1.0 + p[5].clamp(0.0, 1.0) * 2.5;
+                let start_off = p[6].clamp(0.0, 0.75);
+                let pitch_amt = p[7].clamp(0.0, 1.0);
+
+                let hit_main = trig.process(inp[0]);
+                let hit_acc = acc_trig.process(inp[1]);
+                if hit_main || hit_acc {
+                    *active_slice = if hit_acc && !hit_main {
+                        (slice_idx + 1) % EPROM_SLICES
+                    } else {
+                        slice_idx
+                    };
+                    let slen = eprom.slice_lens[*active_slice].max(1);
+                    *pos_frac = start_off * (slen as f32);
+                    *playing = true;
+                    *env = if hit_acc { 1.15 } else { 1.0 };
+                }
+
+                let mut clean_v = 0.0_f32;
+                let mut grit_v = 0.0_f32;
+                if *playing {
+                    let voct = if conn[2] { inp[2] * pitch_amt } else { 0.0 };
+                    let clock_hz = (base_clock * 2.0_f32.powf(voct.clamp(-3.0, 3.0))).clamp(250.0, 96_000.0);
+                    let step = clock_hz / sr;
+                    let prev_i = *pos_frac as usize;
+                    *pos_frac += step;
+                    let cur_i = *pos_frac as usize;
+                    let s_start = eprom.slice_starts[*active_slice];
+                    let s_len = eprom.slice_lens[*active_slice].max(1);
+
+                    if cur_i >= s_len {
+                        *playing = false;
+                        *eoc_samples = (sr * 0.006) as u32;
+                    } else {
+                        if cur_i != prev_i || prev_i == 0 {
+                            // Address-line circuit bending: XOR/mask address bits A0..A12
+                            let bend_mask = (bend_amt * 255.0).round() as usize;
+                            let bent_rel = if bend_mask > 0 {
+                                ((cur_i ^ (bend_mask << 2)) & !(bend_mask & 0x03)) % s_len
+                            } else {
+                                cur_i
+                            };
+                            *held_sample = decode_sample(&eprom.bytes, s_start + bent_rel, dac_fmt);
+                        }
+                        let decay_coeff = (-dt / decay_s).exp();
+                        *env *= decay_coeff;
+                        let shaped = *held_sample * (*env).min(1.15);
+                        clean_v = fast_tanh(shaped * drive) * 5.0;
+                        // Extra staircase grit quantization on secondary output
+                        let quant = (shaped * 16.0).round() / 16.0;
+                        grit_v = fast_tanh(quant * (drive + 1.2)) * 5.0;
+                    }
+                }
+
+                let eoc_v = if *eoc_samples > 0 {
+                    *eoc_samples -= 1;
+                    10.0
+                } else {
+                    0.0
+                };
+
+                out[0] = clamp_rail(sanitize(clean_v));
+                out[1] = clamp_rail(sanitize(grit_v));
+                out[2] = eoc_v;
+                tel[0] = *active_slice as f32;
+                tel[1] = if *playing { (*env).clamp(0.0, 1.0) } else { 0.0 };
+                tel[2] = bend_amt;
+                tel[3] = eprom.bytes.len() as f32;
+            }
+            ModuleState::RomWavetable {
+                eprom,
+                phase,
+                phase_l,
+                phase_r,
+                hold_count,
+                held_raw,
+            } => {
+                let coarse = p[0].clamp(-24.0, 24.0);
+                let fine = p[1].clamp(-1.0, 1.0);
+                let page_norm = (p[2] + if conn[1] { inp[1] * 0.1 } else { 0.0 }).clamp(0.0, 1.0);
+                let bend_amt = (p[3] + if conn[2] { inp[2] * 0.1 } else { 0.0 }).clamp(0.0, 1.0);
+                let grit = p[4].clamp(0.0, 1.0);
+                let fold = p[5].clamp(0.0, 1.0);
+                let fm_amt = p[6].clamp(0.0, 1.0);
+
+                let voct = (if conn[0] { inp[0] } else { 0.0 }) + (coarse + fine) / 12.0;
+                let base_hz = voct_to_hz(voct.clamp(-5.0, 6.0));
+                let fm = if conn[3] { inp[3] * fm_amt * base_hz * 0.6 } else { 0.0 };
+                let freq = (base_hz + fm).clamp(8.0, sr * 0.44);
+
+                let n_bytes = eprom.bytes.len().max(WAVETABLE_FRAME_LEN);
+                let n_frames = (n_bytes / WAVETABLE_FRAME_LEN).max(1);
+                let frame_f = page_norm * ((n_frames - 1) as f32);
+                let f0 = (frame_f.floor() as usize).min(n_frames - 1);
+                let f1 = (f0 + 1).min(n_frames - 1);
+                let frac = frame_f - (f0 as f32);
+                let bend_mask = (bend_amt * 255.0).round() as usize;
+                let fmt = eprom.format;
+
+                let sample_rom = |ph: f32| -> f32 {
+                    let pos = ((ph.fract() + 1.0).fract()) * (WAVETABLE_FRAME_LEN as f32);
+                    let idx0 = (pos as usize) & 0xFF;
+                    let idx1 = (idx0 + 1) & 0xFF;
+                    let sub = pos - (idx0 as f32);
+                    let b_idx0 = if bend_mask > 0 { (idx0 ^ bend_mask) & 0xFF } else { idx0 };
+                    let b_idx1 = if bend_mask > 0 { (idx1 ^ bend_mask) & 0xFF } else { idx1 };
+
+                    let a0 = decode_sample(&eprom.bytes, f0 * WAVETABLE_FRAME_LEN + b_idx0, fmt);
+                    let a1 = decode_sample(&eprom.bytes, f0 * WAVETABLE_FRAME_LEN + b_idx1, fmt);
+                    let b0 = decode_sample(&eprom.bytes, f1 * WAVETABLE_FRAME_LEN + b_idx0, fmt);
+                    let b1 = decode_sample(&eprom.bytes, f1 * WAVETABLE_FRAME_LEN + b_idx1, fmt);
+                    let s0 = a0 + (a1 - a0) * sub;
+                    let s1 = b0 + (b1 - b0) * sub;
+                    s0 + (s1 - s0) * frac
+                };
+
+                *phase = (*phase + freq * dt).fract();
+                *phase_l = (*phase_l + freq * 0.996 * dt).fract();
+                *phase_r = (*phase_r + freq * 1.004 * dt).fract();
+
+                let raw = sample_rom(*phase);
+                let raw_l = sample_rom(*phase_l);
+                let raw_r = sample_rom(*phase_r);
+
+                // Vintage DAC clock staircase hold controlled by grit
+                let hold_period = 1.0 + grit * 14.0;
+                *hold_count += 1.0;
+                if *hold_count >= hold_period {
+                    *hold_count -= hold_period;
+                    *held_raw = raw;
+                }
+                let mixed = raw * (1.0 - grit * 0.75) + *held_raw * (grit * 0.75);
+                let folded = if fold > 0.001 {
+                    let g = 1.0 + fold * 3.8;
+                    (mixed * g).sin()
+                } else {
+                    mixed
+                };
+
+                out[0] = clamp_rail(sanitize(folded * 5.0));
+                out[1] = clamp_rail(sanitize(fast_tanh(raw_l * (1.0 + fold * 1.5)) * 5.0));
+                out[2] = clamp_rail(sanitize(fast_tanh(raw_r * (1.0 + fold * 1.5)) * 5.0));
+                out[3] = clamp_rail(sanitize(*held_raw * 5.0));
+                tel[0] = page_norm;
+                tel[1] = bend_amt;
+                tel[2] = n_frames as f32;
+                tel[3] = eprom.bytes.len() as f32;
+            }
+            ModuleState::SynthVoice(sv) => {
+                sv.step(p, inp, conn, out, tel, sr, dt);
+            }
+            ModuleState::FxFilter(fx) => {
+                fx.step(p, inp, conn, out, tel, sr, dt);
+            }
+            ModuleState::ModSeq(ms) => {
+                ms.step(p, inp, conn, out, tel, sr, dt);
+            }
+            ModuleState::Classics(cl) => {
+                cl.step(p, inp, conn, out, tel, sr, dt);
+            }
+        }
+    }
+
+    pub fn load_eprom_bytes(&mut self, raw: &[u8], format: EpromFormat) -> bool {
+        match &mut self.state {
+            ModuleState::EpromDrum {
+                eprom,
+                playing,
+                pos_frac,
+                ..
+            } => {
+                *eprom = EpromBuffer::from_bytes(raw, format);
+                *playing = false;
+                *pos_frac = 0.0;
+                self.params[4] = format as u32 as f32;
+                true
+            }
+            ModuleState::RomWavetable { eprom, .. } => {
+                *eprom = EpromBuffer::from_bytes(raw, format);
+                true
+            }
+            _ => false,
         }
     }
 
