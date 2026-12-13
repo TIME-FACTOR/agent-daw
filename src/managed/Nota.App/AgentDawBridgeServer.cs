@@ -77,6 +77,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         [".txt"] = "text/plain; charset=utf-8",
         [".woff2"] = "font/woff2",
         [".wav"] = "audio/wav",
+        [".flac"] = "audio/flac",
         [".mp3"] = "audio/mpeg",
         [".ogg"] = "audio/ogg",
     };
