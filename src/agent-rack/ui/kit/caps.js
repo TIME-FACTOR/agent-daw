@@ -50,10 +50,17 @@ const profiles={
   'phenolic-brass':{body:[30,25,21],rim:[249,197,112],bakelite:true,flutes:26},
   'phenolic-chrome':{body:[23,25,25],rim:[231,237,241],bakelite:true,flutes:22},
   'burnished-copper':{body:[33,53,49],rim:[244,147,96],metal:true,flutes:54},
-  titanium:        {body:[107,120,133],rim:[196,212,225],metal:true,flutes:70},
+  titanium:        {body:[140,152,166],rim:[196,212,225],metal:true,flutes:70},
   'smoked-glass':  {body:[50,61,90],rim:[174,207,240],glass:true,flutes:38},
   'sand-clay':     {body:[226,196,149],rim:[178,111,65],clay:true,flutes:29},
-  'lume-black':    {body:[23,28,29],rim:[91,107,104],flutes:36}
+  'lume-black':    {body:[23,28,29],rim:[91,107,104],flutes:36},
+  // Contrast caps: every knob stands at least 3:1 off its plate (WCAG non-text contrast).
+  'satin-aluminium':{body:[196,200,205],rim:[238,241,244],metal:true,flutes:60},
+  'polished-brass': {body:[205,160,86],rim:[252,220,150],metal:true,flutes:48},
+  'polished-copper':{body:[232,150,104],rim:[252,196,150],metal:true,flutes:54},
+  'frost-acrylic':  {body:[212,220,238],rim:[248,250,255],glass:true,flutes:38},
+  'glazed-stoneware':{body:[52,36,30],rim:[226,196,149],clay:true,flutes:29},
+  'lume-ivory':     {body:[214,219,198],rim:[143,170,160],bakelite:true,flutes:30}
 }
 
 export function renderCap(material){
@@ -166,3 +173,6 @@ export function renderCap(material){
   g.putImageData(im,0,0)
   return g
 }
+
+// Base tone of each cap material (RGB), so hosts and tests can check a knob against its plate.
+export const capTones={'black-aluminium':[30,31,34],...Object.fromEntries(Object.entries(profiles).map(([id,p])=>[id,p.body]))}
