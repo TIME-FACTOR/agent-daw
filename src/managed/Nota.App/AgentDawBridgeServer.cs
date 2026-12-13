@@ -41,6 +41,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     public Func<int>? McpPortProvider { get; set; }
     public Action? OnOpenAgentRack { get; set; }
     public Action? OnOpenSoundScrypt { get; set; }
+    public Action? OnFocusDaw { get; set; }
 
     public int Port => _port;
     public bool IsRunning => _listener?.IsListening == true;
@@ -228,8 +229,10 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     {
         var origin = req.Headers["Origin"];
         if (string.IsNullOrEmpty(origin)) return true;
-        return origin.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase)
-            || origin.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase);
+        // Compare the host exactly: a prefix test would also admit http://127.0.0.1.example.com.
+        return Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttp
+            && (uri.Host == "127.0.0.1" || string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase));
     }
 
     private async Task ServeLoopAsync(HttpListener listener, CancellationToken ct)
@@ -342,6 +345,44 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
                 var autoOpen = !string.Equals(ctx.Request.QueryString["autoOpen"], "false", StringComparison.OrdinalIgnoreCase);
                 var result = await SendSoundScryptCommandAsync(raw, autoOpen, ct).ConfigureAwait(false);
                 await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", result).ConfigureAwait(false);
+                return;
+            }
+
+            // The studio windows' switcher: bring AGENT DAW, SoundScrypt or Agent Rack forward.
+            // A JSON body is required so a page on another origin cannot send it without a preflight.
+            if (path == "/v1/open" && method == "POST")
+            {
+                var contentType = ctx.Request.ContentType ?? string.Empty;
+                if (!contentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
+                {
+                    await WriteTextAsync(ctx.Response, 415, "application/json; charset=utf-8", "{\"error\":\"json_required\"}").ConfigureAwait(false);
+                    return;
+                }
+                var raw = await ReadBodyTextAsync(ctx.Request, 4 * 1024, ct).ConfigureAwait(false);
+                string? target = null;
+                try
+                {
+                    using var doc = JsonDocument.Parse(raw);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object
+                        && doc.RootElement.TryGetProperty("target", out var t)
+                        && t.ValueKind == JsonValueKind.String)
+                        target = t.GetString();
+                }
+                catch (JsonException) { }
+                Action? open = target switch
+                {
+                    "daw" => OnFocusDaw,
+                    "soundscrypt" => OnOpenSoundScrypt,
+                    "agent-rack" => OnOpenAgentRack,
+                    _ => null,
+                };
+                if (open is null)
+                {
+                    await WriteTextAsync(ctx.Response, 400, "application/json; charset=utf-8", "{\"error\":\"unknown_target\"}").ConfigureAwait(false);
+                    return;
+                }
+                open();
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", "{\"ok\":true}").ConfigureAwait(false);
                 return;
             }
 
