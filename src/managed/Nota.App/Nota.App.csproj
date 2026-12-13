@@ -74,6 +74,7 @@
 
   <ItemGroup>
     <Content Include="Assets\SoundScrypt\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="Assets\SoundScrypt" />
+    <Content Include="Assets\AgentRack\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="Assets\AgentRack" />
   </ItemGroup>
 
   <ItemGroup>

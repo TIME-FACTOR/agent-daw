@@ -177,3 +177,23 @@ SOFTWARE.
 
 
 Additional source notice: Copyright (c) 2020 Hayati Ayguen.
+
+---
+
+## Walzer (SoundScrypt live-coding studio inside Agent DAW)
+Copyright © Dominik Scholz and contributors.
+Licensed under the **MIT License**. Bundled as SoundScrypt inside Agent DAW with its
+Rust/WASM audio engine and CC0 sample notices preserved in
+`src/managed/Nota.App/Assets/SoundScrypt/THIRD_PARTY_NOTICES.txt`.
+<https://github.com/DominikScholz/walzer>
+
+## VCV Rack & VCV Fundamental (Agent Rack voltage & patch interoperability)
+Copyright © Andrew Belt and VCV contributors.
+Source code licensed under the **GNU GPLv3 or later** (compatible with Agent DAW's
+**GNU AGPL-3.0-only** combined distribution; see [`AGPL-3.0-only.txt`](AGPL-3.0-only.txt)
+and [`GPL-3.0-only.txt`](GPL-3.0-only.txt)). Agent Rack implements the open-source
+1 V/oct, ±5 V audio, 0–10 V gate/trigger, 1-sample-delay cable propagation, and VCV v2
+JSON patch interchange conventions with 100% original Agent One UI graphics and zero VCV
+trademarks, logos, or CC-BY-NC / CC-BY-NC-ND artwork. Complete corresponding source for
+Agent Rack's Rust/WASM engine and UI ships under `src/agent-rack/`.
+<https://github.com/VCVRack/Rack> · <https://github.com/VCVRack/Fundamental>

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Agent Rack DSP Engine — Rust -> WebAssembly (wasm32-unknown-unknown)
+# [impl->req~ao-dec-1227~1]
+
+[package]
+name = "agent-rack-engine"
+version = "1.0.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "Ultra-light, sample-accurate Eurorack modular DSP engine for Agent Rack inside AGENT DAW."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
