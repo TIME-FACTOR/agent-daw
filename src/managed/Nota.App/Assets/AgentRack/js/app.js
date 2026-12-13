@@ -19,7 +19,7 @@ import {
 import { clonePreset, FACTORY_PRESETS } from "./presets.js";
 import { exportToVcvJson, importFromPatchJson } from "./vcv-compat.js";
 import { AgentRackAudioHost } from "./audio-host.js";
-import { buildPanel, PANEL_HP_PX } from "./panels.js";
+import { buildPanel, FINISHES, PANEL_HP_PX } from "./panels.js";
 import { CableLayer } from "../kit/cables.js";
 
 const SCALE_MASKS = [
@@ -399,6 +399,21 @@ function renderAll(spawnedModId = null) {
       removeModule(mod.id);
     });
     refs.head.append(remove);
+    // Each module can wear its own finish; the dot shows it and opens the finish menu.
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "ar-mod-finish finish-swatch";
+    paintFinishDot(dot, mod);
+    dot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openFinishMenu(mod, dot);
+    });
+    refs.head.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openFinishMenu(mod, dot);
+    });
+    // Next to the module code, clear of the corner screws.
+    (refs.head.querySelector("b") || refs.head.firstChild).after(dot);
     attachModuleDrag(refs.head, mod, el);
 
     const targetRow = mod.row === 1 ? dom.row1 : dom.row0;
@@ -493,7 +508,7 @@ function updateQuantizerStrip(mod, refs) {
 // ==================== MODULE DRAG-TO-REORDER ====================
 function attachModuleDrag(head, mod, el) {
   head.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest(".ar-mod-remove")) return;
+    if (e.button !== 0 || e.target.closest(".ar-mod-remove, .ar-mod-finish")) return;
     e.stopPropagation();
     head.setPointerCapture(e.pointerId);
     el.classList.add("dragging");
@@ -1328,6 +1343,7 @@ function buildStateSnapshot() {
     audioRunning: audio.running,
     sampleRate: audio.sampleRate,
     theme: state.theme,
+    faceplate: state.faceplate,
     dspLoad: Number((state.telemetry.dspLoad * 100).toFixed(2)),
     meterL: Number(state.telemetry.meterL.toFixed(3)),
     meterR: Number(state.telemetry.meterR.toFixed(3)),
@@ -1340,6 +1356,7 @@ function buildStateSnapshot() {
       return {
         id: m.id,
         type: m.type,
+        finish: m.finish || state.faceplate,
         code: spec.code,
         name: spec.name,
         row: m.row,
@@ -1434,6 +1451,92 @@ function applyAgentOneTheme(th) {
   if (!state.faceplateChosen) setFaceplate(kind === "light" ? "silver" : "obsidian");
 }
 
+const finishName = (id) => FINISHES.find((f) => f.id === id)?.name || id;
+
+function paintFinishDot(dot, mod) {
+  const own = !!mod.finish;
+  dot.dataset.finish = mod.finish || state.faceplate;
+  dot.classList.toggle("own", own);
+  const label = own ? `Finish: ${finishName(mod.finish)}` : `Finish: follows the rack (${finishName(state.faceplate)})`;
+  dot.title = label;
+  dot.setAttribute("aria-label", `${label}. Change finish`);
+}
+
+function setModuleFinish(mod, finish) {
+  pushUndo();
+  if (finish) mod.finish = finish;
+  else delete mod.finish;
+  const ref = moduleDom.get(mod.id);
+  if (ref) {
+    ref.el.dataset.theme = mod.finish || state.faceplate;
+    const dot = ref.el.querySelector(".ar-mod-finish");
+    if (dot) paintFinishDot(dot, mod);
+  }
+  scheduleStateSync();
+  requestAnimationFrame(() => renderCables());
+}
+
+let finishMenu = null;
+function closeFinishMenu() {
+  finishMenu?.remove();
+  finishMenu = null;
+}
+function openFinishMenu(mod, anchor) {
+  closeFinishMenu();
+  const spec = MODULE_SPECS[mod.type];
+  const menu = document.createElement("div");
+  menu.className = "ar-finish-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", `${spec.code} finish`);
+  const item = (label, finish, checked, onPick, cls = "") => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "menuitemradio");
+    b.setAttribute("aria-checked", String(checked));
+    b.className = cls;
+    b.innerHTML = `<span class="finish-swatch" data-finish="${finish}"></span><span></span>`;
+    b.lastChild.textContent = label;
+    b.addEventListener("click", () => {
+      onPick();
+      closeFinishMenu();
+    });
+    menu.append(b);
+    return b;
+  };
+  const head = document.createElement("div");
+  head.className = "ar-finish-menu-title";
+  head.textContent = `${spec.code} · Finish`;
+  menu.append(head);
+  item(`Follow the rack (${finishName(state.faceplate)})`, state.faceplate, !mod.finish, () => setModuleFinish(mod, null), "follow");
+  for (const f of FINISHES) item(f.name, f.id, mod.finish === f.id, () => setModuleFinish(mod, f.id));
+  const all = document.createElement("button");
+  all.type = "button";
+  all.className = "ar-finish-menu-all";
+  all.textContent = `Use ${finishName(mod.finish || state.faceplate)} on every module`;
+  all.addEventListener("click", () => {
+    pushUndo();
+    const chosen = mod.finish || state.faceplate;
+    for (const m of state.modules) delete m.finish;
+    setFaceplate(chosen, { remember: true });
+    scheduleStateSync();
+    closeFinishMenu();
+  });
+  menu.append(all);
+  document.body.append(menu);
+  const r = anchor.getBoundingClientRect();
+  const w = menu.offsetWidth;
+  menu.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  menu.style.top = `${Math.min(window.innerHeight - menu.offsetHeight - 8, r.bottom + 8)}px`;
+  finishMenu = menu;
+  (menu.querySelector('[aria-checked="true"]') || menu.querySelector("button"))?.focus();
+}
+document.addEventListener("pointerdown", (e) => {
+  if (finishMenu && !finishMenu.contains(e.target) && !e.target.closest(".ar-mod-finish")) closeFinishMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && finishMenu) closeFinishMenu();
+});
+
 function readStoredFinish() {
   try {
     const v = localStorage.getItem("agentRack.faceplate");
@@ -1453,7 +1556,15 @@ function setFaceplate(finish, { remember = false } = {}) {
       /* private mode: the choice lasts for this session */
     }
   }
-  document.querySelectorAll(".ar-module").forEach((p) => (p.dataset.theme = finish));
+  // Modules with their own finish keep it; the rest follow the rack.
+  document.querySelectorAll(".ar-module").forEach((p) => {
+    const m = state.modules.find((x) => x.id === Number(p.dataset.modId));
+    p.dataset.theme = m?.finish || finish;
+  });
+  document.querySelectorAll(".ar-mod-finish").forEach((d) => {
+    const m = state.modules.find((x) => x.id === Number(d.closest(".ar-module")?.dataset.modId));
+    if (m) paintFinishDot(d, m);
+  });
   if (dom.moduleCatalogList?.childElementCount) populateCatalog(dom.moduleSearch?.value || "");
   dom.finishSwatches
     ?.querySelectorAll("button")

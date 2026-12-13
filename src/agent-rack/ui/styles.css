@@ -1374,7 +1374,7 @@ body {
 }
 
 /* ==================== Agent One hardware kit (kit/rack.css) ==================== */
-/* [impl->req~ao-dec-1229~1] The kit draws plates, knobs, jacks, leads and displays; these rules fit
+/* [impl->req~ao-dec-1237~1] The kit draws plates, knobs, jacks, leads and displays; these rules fit
    them to the rack's rows, header and live parts, and win over the older .ar-module styles above. */
 
 .ar-logo {
@@ -1750,4 +1750,100 @@ body {
 }
 .ar-catalog-text .ar-catalog-name {
   font-weight: 650;
+}
+
+/* Per-module finishes: the nameplate dot and its menu. */
+.finish-swatch {
+  display: inline-block;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -1px 2px #0008, 0 0 0 1px #000a;
+}
+.finish-swatch[data-finish="obsidian"] { background: linear-gradient(135deg, #4a4c50, #232528); }
+.finish-swatch[data-finish="silver"] { background: linear-gradient(135deg, #f1efeb, #b9b7b3); }
+.finish-swatch[data-finish="signal"] { background: conic-gradient(#2f63ed 0 25%, #42d99b 0 50%, #ffb34d 0 75%, #a78bfa 0); }
+.ar-module .ar-mod-finish {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-left: 7px;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+.ar-module .ar-mod-finish.own,
+.ar-module:hover .ar-mod-finish,
+.ar-module .ar-mod-finish:focus-visible {
+  opacity: 1;
+}
+.ar-module .ar-mod-finish:hover {
+  transform: scale(1.25);
+}
+.ar-module .ar-mod-finish.own {
+  box-shadow: 0 0 0 1.5px var(--ui-accent, #2f63ed), inset 0 1px 1px #fff5;
+}
+.ar-finish-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 230px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--ar-surface-raised);
+  border: 1px solid var(--ar-panel-border);
+  box-shadow: 0 14px 34px #0009;
+  color: var(--ar-text-primary);
+  font: 500 13px "Geist", sans-serif;
+}
+.ar-finish-menu-title {
+  padding: 6px 10px 8px;
+  color: var(--ar-text-secondary);
+  font: 650 11px "Exo 2", sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ar-finish-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
+  text-align: left;
+}
+.ar-finish-menu button:hover,
+.ar-finish-menu button:focus-visible {
+  background: var(--ar-surface-hover);
+}
+.ar-finish-menu button .finish-swatch {
+  width: 16px;
+  height: 16px;
+}
+.ar-finish-menu button[aria-checked="true"]::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--ui-accent, #2f63ed);
+}
+.ar-finish-menu .follow {
+  border-bottom: 1px solid var(--ar-panel-border);
+  border-radius: 7px 7px 0 0;
+  margin-bottom: 4px;
+}
+.ar-finish-menu .ar-finish-menu-all {
+  margin-top: 4px;
+  border-top: 1px solid var(--ar-panel-border);
+  border-radius: 0 0 7px 7px;
+  color: var(--ar-text-secondary);
+}
+
+/* Nameplate buttons sit above the corner screws so they can always be clicked. */
+.ar-module.plate .ar-mod-remove,
+.ar-module.plate .ar-mod-finish {
+  position: relative;
+  z-index: 3;
+}
+.ar-module.plate .ar-mod-remove {
+  position: absolute;
+}
+.ar-module .ar-mod-finish {
+  margin-left: 2px;
+  margin-right: 4px;
 }

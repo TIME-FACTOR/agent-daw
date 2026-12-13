@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Studio window switcher: inside AGENT DAW, ask the host to bring AGENT DAW, SoundScrypt or
 // Agent Rack forward (POST /v1/open). Hidden when the rack runs outside AGENT DAW.
-// [impl->req~ao-dec-1229~1]
+// [impl->req~ao-dec-1237~1]
 const rooms = document.getElementById("arRooms");
 const status = document.getElementById("arRoomStatus");
 if (rooms && location.pathname.startsWith("/agent-rack/")) {

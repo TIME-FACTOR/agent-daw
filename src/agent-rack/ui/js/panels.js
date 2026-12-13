@@ -3,7 +3,7 @@
 // module at PANEL_HP_PX per HP, following kit PANEL-GUIDE: displays on top, knob size by
 // importance, switches on the line they modify, inputs on the plate and outputs on the dark inlay.
 // Every builder returns the refs app.js already drives (knobs, switches, jacks, displays, lights).
-// [impl->req~ao-dec-1229~1]
+// [impl->req~ao-dec-1237~1]
 import { createPanel, el } from "../kit/panel.js";
 import { createKnob as kitKnob } from "../kit/knob.js";
 import { createToggle, createButton, createLED } from "../kit/controls.js";
@@ -11,6 +11,12 @@ import { createJack } from "../kit/jack.js";
 import { createDisplay } from "../kit/displays.js";
 
 export const PANEL_HP_PX = 20;
+// Faceplate finishes a module or the whole rack can wear (the kit's themes.css draws each).
+export const FINISHES = [
+  { id: "obsidian", name: "Obsidian" },
+  { id: "silver", name: "Raw Silver" },
+  { id: "signal", name: "Signal" },
+];
 const JACK_ROW = 46;
 const JACK_CELL = 32;
 
@@ -94,7 +100,7 @@ export function buildPanel(mod, spec, ctx) {
   const width = spec.hp * PANEL_HP_PX;
   const panel = createPanel(
     { key: mod.type, code: spec.code, name: spec.name, accent: spec.accent, hp: spec.hp, widthPx: width },
-    ctx.theme,
+    mod.finish || ctx.theme,
   );
   const refs = {
     el: panel,
