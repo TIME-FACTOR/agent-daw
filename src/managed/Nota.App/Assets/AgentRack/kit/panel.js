@@ -1,44 +1,52 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent One hardware kit: original faceplate, control, cable and display artwork for Agent Rack.
-// Generate one pair of tiling material maps for the entire instrument.
-export function seedRandom(seed) {
-  return () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296
-}
-export function surface(width, height=width) {
-  const canvas=document.createElement('canvas')
-  canvas.width=width; canvas.height=height
-  return canvas.getContext('2d')
-}
+// Agent One hardware kit: original faceplate, material, control, cable and display artwork for Agent Rack.
+import {getFinish} from './finishes.js'
+import {seedRandom} from './surface.js'
+import {prepareFinish} from './materials.js'
+export {seedRandom,surface} from './surface.js'
+export {prepareFinish} from './materials.js'
 const rand=seedRandom(4815)
-// Without a 2D canvas (some test and embedded browsers) the plates simply go untextured.
-for (const brushed of [false,true]) {
-  const g=surface(768)
-  if(!g)break
-  const map=g.createImageData(768,768)
-  for(let y=0;y<768;y++){
-    const row=(rand()-.5)*26
-    let line=0
-    for(let x=0;x<768;x++){
-      line=line*.955+(rand()-.5)*8
-      const shade=127+(rand()+rand()-1)*(brushed?45:79)+(brushed?row+line:0)
-      const i=(y*768+x)*4
-      map.data.set([shade,shade,shade,255],i)
-    }
-  }
-  g.putImageData(map,0,0)
-  document.documentElement.style.setProperty(brushed?'--brushed':'--grain','url('+g.canvas.toDataURL()+')')
-}
+
 export function el(tag,cls,content) {
   const e=document.createElement(tag)
   e.className=cls
   if(content!=null)e.textContent=content
   return e
 }
+
+// The shipped hosts change dataset.theme directly. Observe just that
+// attribute on a plate, including Bandmate's fasten(section) plates.
+const watched=new WeakSet()
+export function watchPlate(node){
+  if(watched.has(node))return node
+  watched.add(node)
+  let previous
+  function paint(){
+    const id=node.dataset.theme||'obsidian'
+    if(previous===id)return
+    previous=id
+    prepareFinish(id)
+    for(const [signal,color] of Object.entries(getFinish(id).signalColors)){
+      node.style.setProperty('--wire-'+signal,color)
+    }
+    node.dispatchEvent(new CustomEvent('finishchange',{bubbles:true,detail:{id}}))
+  }
+  if(typeof MutationObserver!=='undefined'){
+    new MutationObserver(paint).observe(node,{attributes:true,attributeFilter:['data-theme']})
+  }
+  // Coalesce creation and the host's initial theme assignment in the same task.
+  queueMicrotask(paint)
+  return node
+}
 export function fasten(node){
   for(let i=0;i<4;i++){
     const s=el('i','screw s'+i)
     s.style.setProperty('--angle',Math.round(rand()*170)+'deg')
     node.append(s)
+  }
+  if(node.classList.contains('plate')){
+    node.style.setProperty('--offset',Math.floor(rand()*305)+'px '+Math.floor(rand()*305)+'px')
+    watchPlate(node)
   }
   return node
 }
@@ -48,10 +56,12 @@ export function createPanel(spec,theme='obsidian'){
   p.style.setProperty('--accent',spec.accent)
   p.style.setProperty('--hp',spec.hp)
   p.style.width=spec.widthPx+'px'
-  p.style.backgroundPosition=Math.floor(rand()*300)+'px '+Math.floor(rand()*300)+'px, center, center'
   p.setAttribute('aria-label',spec.name)
   const h=el('header','module-name')
-  h.append(el('i','stripe'),el('b','',spec.code),el('span','',spec.name))
+  const stripe=el('i','stripe')
+  stripe.setAttribute('aria-hidden','true')
+  stripe.dataset.seal=String(spec.code??'').replace('-', '\n')
+  h.append(stripe,el('b','',spec.code),el('span','',spec.name))
   p.append(h,el('div','engraving','AGENT ONE MODULAR'))
   return fasten(p)
 }

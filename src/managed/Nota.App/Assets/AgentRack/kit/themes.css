@@ -1,17 +1,319 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+/* Agent One hardware kit: original faceplate, material, control, cable and display artwork for Agent Rack. */
+/* Inks from finishes.js · regenerate with tools/build.mjs */
+.plate[data-theme=obsidian]{
+ --base:#323438;--legend:#E5E5E3;--sub:#CDD1D3;--etch:#B1B4B6;--edge:#FFFFFF5E;--relief:#000000AA;
+ --cap:var(--cap-black-aluminium,var(--plain-cap));--indicator:#FFFEF5;--alloy:var(--nickel);
+ --texture:var(--map-obsidian,none);--glass:#070A0C;--phosphor:#9AFF82;--ui-accent:#2F63ED;
+}
+.plate[data-theme=silver]{
+ --base:#D4D2CF;--legend:#191B1C;--sub:#26282B;--etch:#242422;--edge:#FFFFFF;--relief:#FFFFFFCC;
+ --cap:var(--cap-black-aluminium,var(--plain-cap));--indicator:#FFFEF5;--alloy:var(--chrome);
+ --texture:var(--map-silver,none);--glass:#070A0C;--phosphor:#8FF5BD;--ui-accent:#2554CA;
+}
+.plate[data-theme=signal]{
+ --base:#27365B;--legend:#F8F9FF;--sub:#E9F0FA;--etch:#E2E7F1;--edge:#FFFFFF7D;--relief:#000000AA;
+ --cap:var(--cap-black-aluminium,var(--plain-cap));--indicator:#FFFEF5;--alloy:var(--nickel);
+ --texture:var(--map-obsidian,none);--glass:#070B11;--phosphor:#7DDFFF;--ui-accent:#77AEFF;
+}
+.plate[data-theme=walnut]{
+ --base:#58311F;--legend:#FFE0A0;--sub:#FFEAC5;--etch:#F0CD90;--edge:#FFD79091;--relief:#1C0903EF;
+ --cap:var(--cap-turned-walnut,var(--plain-cap));--indicator:#FFD277;--alloy:var(--brass);
+ --texture:var(--map-walnut,none);--glass:#140E08;--phosphor:#FFCD7F;--ui-accent:#F1BC73;
+}
+.plate[data-theme=ash]{
+ --base:#E7D3AA;--legend:#FFFCED;--sub:#372E23;--etch:#3A3022;--edge:#FFFFEAF5;--relief:#FFF9E1B3;
+ --cap:var(--cap-turned-oak,var(--plain-cap));--indicator:#382916;--alloy:var(--champagne);
+ --texture:var(--map-ash,none);--glass:#101815;--phosphor:#E2F7CB;--ui-accent:#256452;--underprint:#514539;
+}
+.plate[data-theme=brass]{
+ --base:#C69E5E;--legend:#130E07;--sub:#201408;--etch:#211408;--edge:#FFEDBA;--relief:#FFEDB699;
+ --cap:var(--cap-phenolic-brass,var(--plain-cap));--indicator:#FFF1C0;--alloy:var(--brass);
+ --texture:var(--map-brass,none);--glass:#110F08;--phosphor:#FFCF65;--ui-accent:#E7BF60;
+}
+.plate[data-theme=verdigris]{
+ --base:#1F504D;--legend:#FFFAE0;--sub:#F5F2D8;--etch:#EFF1D8;--edge:#FFD3AF;--relief:#061813D9;
+ --cap:var(--cap-burnished-copper,var(--plain-cap));--indicator:#FFD4AE;--alloy:var(--copper);
+ --texture:var(--map-verdigris,none);--glass:#061613;--phosphor:#83FFD6;--ui-accent:#FFAB7C;
+}
+.plate[data-theme=enamel]{
+ --base:#F3E8CA;--legend:#17170F;--sub:#32332B;--etch:#454539;--edge:#FFFFF4;--relief:#FFFFF7C9;
+ --cap:var(--cap-phenolic-chrome,var(--plain-cap));--indicator:#FFF8DA;--alloy:var(--chrome);
+ --texture:var(--map-enamel,none);--glass:#17170F;--phosphor:#FFE9AE;--ui-accent:#97441F;
+}
+.plate[data-theme=carbon]{
+ --base:#24272E;--legend:#F4F8FF;--sub:#D2DFEA;--etch:#C9D4E0;--edge:#BFCDE48C;--relief:#05080ADE;
+ --cap:var(--cap-titanium,var(--plain-cap));--indicator:#E0FAFF;--alloy:var(--titanium);
+ --texture:var(--map-carbon,none);--glass:#050D14;--phosphor:#8ADFFF;--ui-accent:#76CEFF;
+}
+.plate[data-theme=aurora]{
+ --base:#20243D;--legend:#F2F5FF;--sub:#DCE4FF;--etch:#CFD8FF;--edge:#D8F7FFAA;--relief:#060D24CC;
+ --cap:var(--cap-smoked-glass,var(--plain-cap));--indicator:#F5F9FF;--alloy:var(--iridium);
+ --texture:var(--map-aurora,none);--glass:#090D1B;--phosphor:#93F7FF;--ui-accent:#B7A6FF;
+}
+.plate[data-theme=washi]{
+ --base:#EFEBDD;--legend:#1D201D;--sub:#323734;--etch:#3D423E;--edge:#FFFFFF;--relief:#FFFFFCB3;
+ --cap:var(--cap-inkwood,var(--plain-cap));--indicator:#FFF6DB;--alloy:var(--pewter);
+ --texture:var(--map-washi,none);--glass:#121919;--phosphor:#E7EFDC;--ui-accent:#AF3224;
+}
+.plate[data-theme=terracotta]{
+ --base:#D18762;--legend:#0E0301;--sub:#180804;--etch:#200F06;--edge:#FFD9A8;--relief:#FFDAA7C9;
+ --cap:var(--cap-sand-clay,var(--plain-cap));--indicator:#592A14;--alloy:var(--bronze);
+ --texture:var(--map-terracotta,none);--glass:#1C0F09;--phosphor:#FFD19D;--ui-accent:#89321D;
+}
+.plate[data-theme=lume]{
+ --base:#161B1B;--legend:#9DE9CC;--sub:#A1D9C9;--etch:#80B9A6;--edge:#B3D3CF52;--relief:#010604E6;
+ --cap:var(--cap-lume-black,var(--plain-cap));--indicator:#9BFFDC;--alloy:var(--gunmetal);
+ --texture:var(--map-lume,none);--glass:#030A08;--phosphor:#73CFB0;--ui-accent:#7BD3B0;
+}
+
+/* Surface treatments */
+
+:root{
+ --nickel:var(--steel);
+ --chrome:conic-gradient(from 18deg,#384048,#fff 9%,#e4e6e7 13%,#636466 19%,#121418 25%,#959596 31%,#fff 42%,#77797a 51%,#343639 61%,#fff 76%,#f6faf8 83%,#384048);
+ --brass:conic-gradient(from 18deg,#5f3515,#ffe7ac 10%,#c28c42 19%,#532e13 26%,#d0a467 38%,#fff2c3 44%,#97612f 53%,#39230e 64%,#ebc773 77%,#fff4ce 82%,#5f3515);
+ --champagne:conic-gradient(from 18deg,#514335,#fff7dd 10%,#bea88c 18%,#524432 26%,#bba681 34%,#fffce5 44%,#bfaa89 53%,#4f4539 64%,#ebdfbd 76%,#fffaec 82%,#514335);
+ --copper:conic-gradient(from 18deg,#813d2d,#ffd4aa 10%,#c77a51 19%,#532518 26%,#df895e 38%,#ffdfc2 44%,#ac5c3f 53%,#472116 64%,#e08352 75%,#ffdfbc 82%,#813d2d);
+ --bronze:conic-gradient(from 18deg,#603e28,#f9d4aa 10%,#b77d4a 19%,#502f16 26%,#cf985e 38%,#ffe9c2 44%,#ac6a3f 53%,#472d16 64%,#e0a552 75%,#ffdfbc 82%,#603e28);
+ --titanium:conic-gradient(from 18deg,#2b323a,#dde4ef 9%,#838f9c 16%,#222934 26%,#8a96a8 36%,#f3faff 44%,#555e6b 54%,#252c35 66%,#8191a6 75%,#e7f3ff 81%,#2b323a);
+ --iridium:conic-gradient(from 23deg,#373657,#fcfaff 9%,#a79ddd 17%,#292e45 25%,#52849e 36%,#d0f8ff 45%,#6d6b8f 54%,#2b2941 68%,#c5baff 78%,#e7f3ff 83%,#373657);
+ --pewter:conic-gradient(from 32deg,#42443e,#e7e5d9 12%,#87867e 19%,#3a3b35 27%,#92948b 36%,#e9e6d9 44%,#807b73 52%,#44443f 68%,#f7f6eb 80%,#42443e);
+ --gunmetal:conic-gradient(from 25deg,#242829,#899392 10%,#505858 19%,#242a2d 25%,#5b6061 38%,#abb7b4 44%,#4b5454 54%,#2f3132 67%,#8f9c9c 81%,#242829)
+}
+
 .plate{
- --legend:#e5e5e3;--sub:#abb0b3;--etch:#999b9c;--edge:#ffffff5e;
+ --base:#323438;--legend:#e5e5e3;--sub:#cdd1d3;--etch:#b1b4b6;--edge:#ffffff5e;--relief:#000a;
+ --texture:var(--grain,none);--map-size:340px;
  --metal:linear-gradient(117deg,#424448,#2d3034 55%,#232528);
- --texture:var(--grain);--relief:#000a;
- background-image:var(--texture),linear-gradient(#fff1,transparent 23%,#0002),var(--metal);
- background-size:340px,100% 100%,100% 100%;background-blend-mode:soft-light,normal,normal;
+ --lighting:linear-gradient(#fff1,transparent 23%,#0002);
+ background-color:var(--base);
+ background-image:var(--lighting),var(--texture),var(--backing,var(--metal));
+ background-position:center,var(--offset,center),center;
+ background-size:100% 100%,var(--map-size),100% 100%;
+ background-blend-mode:normal,soft-light,normal;
  color:var(--legend);text-shadow:0 1px var(--relief)
 }
 .plate[data-theme=silver]{
- --texture:var(--brushed);--legend:#191b1c;--sub:#33373a;--etch:#666562;--edge:white;--relief:#fffc;
  --metal:linear-gradient(116deg,#d0ceca,#f1efeb 22%,#bcbab8 70%,#dfddda);
- background-blend-mode:overlay,normal,normal
+ background-blend-mode:normal,overlay,normal
 }
 .plate[data-theme=signal]{
- --metal:linear-gradient(120deg,color-mix(in srgb,var(--accent),#191b1c 49%),color-mix(in srgb,var(--accent),#0d0c10 76%))
+ --metal:linear-gradient(120deg,color-mix(in srgb,var(--accent,#2f63ed),#191b1c 62%),color-mix(in srgb,var(--accent,#2f63ed),#0d0c10 76%))
+}
+.plate:is([data-theme=walnut],[data-theme=ash],[data-theme=brass],[data-theme=verdigris],[data-theme=enamel],[data-theme=carbon],[data-theme=aurora],[data-theme=washi],[data-theme=terracotta],[data-theme=lume]){
+ --backing:none;background-blend-mode:normal;
+}
+.plate[data-theme=walnut]{
+ --map-size:462px;
+ --lighting:linear-gradient(112deg,#ffcd8720,transparent 26%,#26060013 57%,#f3b6730c 78%,#1b040226);
+ --face-shade:#180903;--key-top:#4f3b30;--key-bottom:#261913;
+ --pointer:linear-gradient(90deg,#b27428,#ffeab2 30%,#ffcd6e 66%,#a26620)
+}
+.plate:is([data-theme=walnut],[data-theme=ash],[data-theme=terracotta],[data-theme=enamel]):after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ box-shadow:inset 2px 2px 1px #ffddb331,inset -2px -3px 2px #1c090454,inset 0 0 8px #17070036
+}
+.plate[data-theme=ash]{
+ --map-size:447px;
+ --lighting:linear-gradient(122deg,#fffff641,#fff6cf0a 31%,#74441115 77%,#fef9cb17);
+ --key-top:#60574c;--key-bottom:#302c26;--face-shade:#362d24;color:var(--sub)
+}
+/* A close opaque underprint carries the white ink on pale ash. */
+.plate[data-theme=ash] :is(.module-name b,.knob>.legend,.bat-switch>.legend,.inputs .legend,.section-title){
+ color:var(--legend);background:var(--underprint);text-shadow:0 1px #241e17;
+ border-radius:2px;box-shadow:0 1px #fff8, inset 0 1px 1px #210e0166;
+ padding-inline:.35em
+}
+.plate[data-theme=ash] .module-name b{line-height:21px}
+.plate[data-theme=ash] .inputs .legend{padding-inline:2px;box-shadow:0 1px #fff9}
+.plate[data-theme=ash] .marks{background:var(--sub)}
+.plate[data-theme=ash] .hand:before,.plate[data-theme=terracotta] .hand:before{box-shadow:0 1px #fff7,inset 0 1px 1px #240900aa}
+
+.plate[data-theme=brass]{
+ --map-size:353px;
+ --lighting:linear-gradient(113deg,#6f351923,#fff0b545 21%,transparent 39%,#65360818 65%,#f8d78630 84%,#592e091c);
+ --key-top:#51473b;--key-bottom:#241c15;--face-shade:#201508
+}
+.plate[data-theme=brass]:after{
+ content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;
+ box-shadow:inset 1px 1px #ffefbc,inset -1px -2px 1px #3b1e0dbb,inset 0 0 9px 1px #41250252,inset 0 0 23px #6f41171e
+}
+.plate[data-theme=brass] .screw{
+ box-shadow:0 0 0 1px #2e1c0e,0 1px 1px 1.4px #ffe19aab,inset 0 0 3px #000,1px 2px 3px #1b0b01,
+ 0 0 3px 3px #46250999,0 0 10px 6px #63341669
+}
+.plate[data-theme=brass] :is(.bank,.well){outline:1px solid #5730088f;outline-offset:1px}
+.plate[data-theme=brass] .dial:before{box-shadow:0 1px 1px #ffe9a6,1px 3px 6px #201105c9,0 0 6px 4px #542e0b8f}
+.plate[data-theme=brass] .inputs .nut:not(.patched){filter:drop-shadow(0 0 3px #4a240c)}
+.plate[data-theme=verdigris]{
+ --map-size:357px;
+ --lighting:linear-gradient(116deg,#cefdd910,transparent 28%,#03181921 65%,#b8f1dd05);
+ --key-top:#425753;--key-bottom:#152728;--face-shade:#101b19;
+ --pointer:linear-gradient(90deg,#a4553b,#ffe7d0 32%,#fcb78c 67%,#aa6540)
+}
+.plate[data-theme=verdigris]:after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ border:2px solid transparent;
+ background:linear-gradient(151deg,#ffcea5,#ae6345 4%,#e49a70 9%,#79574977 14%,#6445343a 26%,#d68856 42%,#ffc598 49%,#8c5940 62%,#4b4d3370 79%,#eea073 97%) border-box;
+ mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude
+}
+.plate[data-theme=verdigris] .dial:before{
+ inset:-7% -7% -8%;
+ background:radial-gradient(circle,#070909 58%,#b26847 62%,transparent 64%),
+ conic-gradient(from -20deg,#53ac8f33,#f8c8a4 12%,#b26439 18%,#24251f1a 25%,#342820aa 40%,#ae5637 51%,#ecc29b 58%,#ab5d43 73%,#2c55494d 80%,#efba8c 93%,#47927925);
+ box-shadow:0 0 1px #fdb880,0 1px 3px #49260ea1,2px 3px 5px #0b1d16b8
+}
+.plate[data-theme=verdigris] .screw{outline:1px solid #df956b;box-shadow:inset 0 0 0 2px #0006,0 0 5px 3px #381e1699}
+.plate[data-theme=verdigris] .bank.inputs{border-top-color:#c78457}
+.plate[data-theme=enamel]{
+ --map-size:266px;
+ --lighting:linear-gradient(123deg,#fffff743,#fffced23 18%,#fffefa75 18.6%,#fffef21a 26%,transparent 42%,#8e6e400f 71%,#fffdf024);
+ --key-top:#464745;--key-bottom:#1c1c1b;--face-shade:#2a2820
+}
+.plate[data-theme=enamel]:after{
+ box-shadow:inset 1px 2px 1px #fffff8,inset -1px -2px 2px #76583388,inset 0 0 0 3px #64390d14,inset 0 0 11px 3px #fff8df5c
+}
+.plate[data-theme=carbon]{
+ --map-size:345px;
+ --lighting:linear-gradient(129deg,#d6e3ff14,transparent 30%,#080e170a 54%,#a6b8d30d 67%,#05090e1c);
+ --key-top:#424c5a;--key-bottom:#1b222a;--face-shade:#09101a
+}
+.plate[data-theme=aurora]{
+ --map-size:390px;
+ --lit:var(--accent,#82d7ff);
+ --bloom:color-mix(in srgb,var(--lit),transparent 82%);
+ --lighting:linear-gradient(125deg,#ddf9ff20,transparent 27%,#090c2727 58%,#a29ffc0c 69%,#6fa1c511);
+ --key-top:#414865;--key-bottom:#1a1d35;--face-shade:#10152c;
+ box-shadow:inset 0 0 0 1px var(--lit),inset 0 0 4px var(--lit),inset 0 0 18px 3px var(--bloom),
+ inset 0 0 55px 8px var(--bloom),inset 0 1px 1px #fff,0 0 6px var(--bloom),0 5px 8px #04062287
+}
+.plate[data-theme=aurora]:after{
+ content:"";position:absolute;inset:1px;pointer-events:none;border-radius:3px;
+ box-shadow:inset 1px 1px #f1ffffb0,inset -1px -1px #fff5,inset 0 0 35px 10px var(--bloom)
+}
+.plate[data-theme=aurora] .dial:before{
+ box-shadow:0 0 0 1px var(--lit),0 0 6px var(--lit),0 0 18px 3px var(--bloom),inset 0 1px 2px #fff
+}
+.plate[data-theme=aurora] .stripe{box-shadow:0 0 6px var(--lit),inset 1px 1px 1px #fff8}
+
+.plate[data-theme=washi]{
+ --map-size:378px;
+ --lighting:linear-gradient(115deg,#fffcdf1d,transparent 25%,#826a4711 82%,#e3dec919);
+ --key-top:#52534c;--key-bottom:#252622;--face-shade:#252721
+}
+.plate[data-theme=washi] .module-name b{
+ font-weight:820;letter-spacing:.4px;transform:skew(-6deg) rotate(-1.2deg);
+ color:#1b201e;paint-order:stroke fill;-webkit-text-stroke:.35px;
+ text-shadow:-.65px .3px #231e1a5e,1px 0 #29190820
+}
+.plate[data-theme=washi] .stripe{
+ width:6px;background:#b43723;box-shadow:none
+}
+.plate[data-theme=washi] .stripe[data-seal]{
+ width:29px;height:24px;flex:none;background:#ac3221;transform:rotate(-3deg);
+ box-shadow:inset 0 0 0 1px #c64229,inset 0 0 0 2px #f9e9ce;outline:1px solid #ac3221;
+ border-radius:3px 1px 4px 2px;display:grid;place-items:center
+}
+.plate[data-theme=washi] .stripe[data-seal]:after{
+ content:attr(data-seal);text-align:center;white-space:pre;color:#fff7e5;font:800 9px/9px Exo;
+ letter-spacing:.15px;text-shadow:none
+}
+.plate[data-theme=terracotta]{
+ --map-size:352px;
+ --lighting:linear-gradient(129deg,#ffdda823,transparent 27%,#481c090a 65%,#f7dec80f);
+ --key-top:#684330;--key-bottom:#382316;--face-shade:#3c1f15;
+ text-shadow:0 1px .25px #ffe0aece,0 -.45px #864121
+}
+.plate[data-theme=terracotta] .marks{filter:drop-shadow(.4px .6px #ffe6b3)}
+.plate[data-theme=lume]{
+ --map-size:309px;
+ --lighting:linear-gradient(125deg,#e4fff509,#01080310 48%,#0304063d);
+ --key-top:#303937;--key-bottom:#111818;--face-shade:#07100f;
+ text-shadow:0 0 4px #5ffdc548,0 1px #050906
+}
+.plate[data-theme=lume] :is(.plunger,.bank.outputs){color:#9ee9cc;text-shadow:0 0 5px #80ffce47}
+.plate[data-theme=lume] .marks{filter:drop-shadow(0 0 2px #7affc889)}
+.plate[data-theme=lume] .hand:before{
+ box-shadow:0 0 2px #62ffc8,0 0 6px #72ffcdaa,0 0 10px #72ffcd66;background:#aaffd9
+}
+.plate[data-theme=lume] .well:after{opacity:.5}
+.plate[data-theme=lume] .well{border-color:#101917;box-shadow:0 -1px 1px #000,0 1px 1px #8feaca45,inset 0 2px 5px #000}
+.plate[data-theme=lume] .stripe{filter:brightness(.72) saturate(.68)}
+
+/* Shared hardware. The case, button travel and control hit areas do not change. */
+.plate[data-theme] :is(.thread,.screw){background:var(--alloy,var(--steel))}
+.plate[data-theme] .socket{background:radial-gradient(#070707 44%,transparent 47%),var(--alloy,var(--steel))}
+.plate[data-theme] .nut:before{
+ background:conic-gradient(from 30deg,#fffd 60deg,#0007 60deg 120deg,#fff2 120deg 180deg,#0006 180deg 240deg,#fff5 240deg 300deg,#fff8 300deg),var(--alloy,var(--steel))
+}
+.plate:is([data-theme=brass],[data-theme=walnut]) .screw:before{background:linear-gradient(135deg,#f4cb82,#71522a)}
+.plate[data-theme=verdigris] .screw:before{background:linear-gradient(135deg,#ffd9bc,#ae6446 50%,#77442f)}
+.plate[data-theme=lume] .screw:before{background:linear-gradient(135deg,#687673,#313939)}
+.plate[data-theme] .well{
+ background:linear-gradient(143deg,#ffffff0d,transparent 54%,#ffffff07),var(--glass,#070a0c);
+ color:var(--phosphor,#deeeed)
+}
+.plate .bank.outputs{
+ background:linear-gradient(#0a0a0ac9,#16171878),var(--face-shade,#1b1d2094)
+}
+.plate .plunger{background:linear-gradient(var(--key-top,#67696a),var(--key-bottom,#28292c) 58%,color-mix(in srgb,var(--key-bottom,#28292c),black 17%))}
+.plate .plunger:active,.plate .plunger.active{background:linear-gradient(var(--key-bottom,#28292c),var(--key-top,#67696a))}
+.plate .knob .hand:before{background:var(--pointer,var(--indicator,#fffef5))}
+.plate .knob .dial:is(:hover,:focus-visible) .hand:before{background:var(--ink);box-shadow:0 0 4px var(--ink)}
+.knob .cap{background-image:var(--cap,var(--cap-black-aluminium,var(--plain-cap)))}
+:root,.plate{--plain-cap:radial-gradient(ellipse 50% 44% at 50% 44%,#393a3b,#242628 84%,#6c7074 92%,#151619 96%,transparent 100%)}
+.plate:is([data-theme=walnut],[data-theme=ash],[data-theme=washi]) .cap{
+ background-size:var(--atlas,100% 100%);background-position:var(--cut,0 0)
+}
+.plate[data-theme=walnut]{--plain-cap:radial-gradient(ellipse 50% 44% at 50% 44%,#a86b3e,#60351d 90%,#c99b5a 93%,transparent 100%)}
+.plate:is([data-theme=ash],[data-theme=terracotta]){--plain-cap:radial-gradient(ellipse 50% 44% at 50% 44%,#ffdda3,#d0a678 89%,#6c553b 94%,transparent 100%)}
+.plate .screen[hidden]{display:none}
+.screen-text{display:grid;place-items:center;text-align:center;height:100%;font:11px/1.4 Mono,monospace;overflow-wrap:anywhere}
+.tempo-display .screen-text{font-size:18px}
+.plate .module-name{container-type:inline-size}
+@container (width < 210px){
+ .module-name span{letter-spacing:.75px;font-size:9px}
+}
+@container (width < 190px){
+ .module-name span{display:none}
+ .module-name b{font-size:14px;letter-spacing:.6px}
+}
+@container (width < 117px){
+ .module-name b{font-size:12px;letter-spacing:.15px}
+}
+@media(prefers-reduced-motion:reduce){.plate .bat{transition:none}}
+:root{--grain:var(--map-obsidian,none);--brushed:var(--map-silver,none)}
+
+/* Keep cast shadows short where dark ink sits just below a control. */
+.plate:is([data-theme=silver],[data-theme=brass],[data-theme=terracotta],[data-theme=ash],[data-theme=enamel],[data-theme=washi]) .cap{
+ filter:drop-shadow(.04em .1em .065em #000b) drop-shadow(calc(var(--d)*.085) calc(var(--d)*.117) calc(var(--d)*.084) #100906a8)
+}
+.plate:is([data-theme=brass],[data-theme=terracotta],[data-theme=silver]) .bat-switch{gap:12px}
+.plate:is([data-theme=brass],[data-theme=terracotta],[data-theme=silver]) .bat{filter:drop-shadow(1px 2px 1.5px #0009)}
+
+.plate[data-theme=walnut]{--atlas:var(--atlas-turned-walnut,100% 100%)}
+.plate[data-theme=ash]{--atlas:var(--atlas-turned-oak,100% 100%)}
+.plate[data-theme=washi]{--atlas:var(--atlas-inkwood,100% 100%)}
+
+/* CSS and vector readouts share the glass and phosphor when 2D is absent. */
+.knob .plain-scale{
+ border-radius:50%;
+ mask-image:repeating-conic-gradient(from -135.8deg,#000 0deg 1.6deg,transparent 1.6deg var(--spacing)),
+   radial-gradient(closest-side,transparent 91%,black 92% 99%,transparent 100%),
+   conic-gradient(from -136deg,#000 272deg,transparent 272deg);
+ mask-composite:intersect
+}
+.screen-text svg{
+ width:92%;height:78%;background:
+ linear-gradient(90deg,#ffffff16 1px,transparent 1px) 0 0 / 10% 100%,
+ linear-gradient(#ffffff16 1px,transparent 1px) 0 0 / 100% 16.6667%
+}
+.screen-text polyline{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.screen-text polyline:nth-child(even){stroke:var(--wire-pitch,#9aff82)}
+.meters-display .screen-text{display:flex;justify-content:space-evenly;font-size:10px}
+.screen-text .channel{height:92%;display:flex;flex-direction:column;gap:7px;align-items:center}
+.screen-text .bar-fill{
+ width:20px;flex:1;background:linear-gradient(to top,currentColor var(--level),#ffffff15 var(--level));
+ mask-image:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px)
 }

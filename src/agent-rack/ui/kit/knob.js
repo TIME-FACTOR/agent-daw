@@ -1,46 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent One hardware kit: original faceplate, control, cable and display artwork for Agent Rack.
-import {el, surface, seedRandom} from './panel.js'
+// Agent One hardware kit: original faceplate, material, control, cable and display artwork for Agent Rack.
+import {el, surface, watchPlate} from './panel.js'
+import {prepareCap} from './materials.js'
 
-// Orthographic view of the turned cap. The grooves are indexed by radius,
-// the diamond cut by cylindrical coordinates on the skirt.
-const cap=surface(384,416), random=seedRandom(681)
-let capURL=''
-if(cap){
-const image=cap.createImageData(384,416)
-const rings=Array.from({length:385},()=>random()-.5)
-const beam=(t,power=6)=>Math.pow(Math.abs(Math.cos(t+.98)),power)
-for(let py=0;py<416;py++){
-  for(let px=0;px<384;px++){
-    const x=(px-192)/191,y=(py-178)/176
-    const r=Math.hypot(x,y), a=Math.atan2(y,x)
-    const h=y-Math.sqrt(Math.max(0,1-x*x))
-    if(r>1 && (h<0||h>.325||Math.abs(x)>1))continue
-    const noise=(random()+random()-1)
-    let s
-    if(r<.925){
-      s=32+beam(a,3)*24+beam(a,35)*36 + beam(a+1.42,10)*11
-        -12*y-6*x+noise*19+rings[Math.floor(r*335)]*13+Math.sin(r*405)*3
-      if(r>.902)s+=10
-    }else if(r<.957){
-      s=83-47*Math.sin(a+.6)+beam(a+.1,10)*103+noise*32
-    }else if(r<.97){
-      s=18+beam(a,5)*48
-    }else{
-      const angle=r<=1?a-Math.PI/2:-Math.asin(x)
-      const u=angle*34,v=(r<=1?(r-1):h)*96
-      const f=Math.cos(u+v),g=Math.cos(u-v)
-      const bevel=Math.max(0,Math.min(1,(.32-h)*14))
-      s=8+bevel*(.48-.28*x+.3*Math.cos(angle*6+1))*(50+f*29+g*24+Math.max(0,f+g-1)*140+noise*30)
-      if(h>.29)s=6+9*beam(angle)
-    }
-    image.data.set([s*.986,s,s*1.032,255],(py*384+px)*4)
-  }
-}
-cap.putImageData(image,0,0)
-capURL=cap.canvas.toDataURL()
-}
 const masks=new Map()
+let cut=0
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
 export function createKnob({size='m',value=0,min=0,max=1,label='',accent='#2f63ed',kind='knob',choices,step,detent=false,format,log=false}={}){
   const diameter=({s:30,m:44,l:62})[size]||Number(size)||44
@@ -58,7 +22,7 @@ export function createKnob({size='m',value=0,min=0,max=1,label='',accent='#2f63e
   const key=ticks+'-'+kind
   const scale=masks.has(key)?null:surface(400)
   if(!masks.has(key)&&!scale)masks.set(key,'none')
-  if(scale){
+  if(scale&&ticks>0){
     scale.translate(200,200)
     for(let i=0;i<=ticks;i++){
       const main=i%5===0||kind==='selector'
@@ -68,11 +32,20 @@ export function createKnob({size='m',value=0,min=0,max=1,label='',accent='#2f63e
       scale.fillRect(main?-3:-2,-199,main?6:4,main?26:12)
       scale.restore()
     }
-    masks.set(key,'url('+scale.canvas.toDataURL()+')')
+    try{masks.set(key,'url('+scale.canvas.toDataURL()+')')}catch{masks.set(key,'none')}
   }
   const marks=el('i','marks'), top=el('i','cap')
-  marks.style.maskImage=masks.get(key)
-  if(capURL)top.style.backgroundImage='url('+capURL+')'
+  top.style.setProperty('--cut',['0 0','100% 0','0 100%','100% 100%'][cut++%4])
+  if(ticks<=0)marks.hidden=true
+  else if(masks.get(key)==='none'){
+    marks.classList.add('plain-scale')
+    marks.style.setProperty('--spacing',(270/ticks)+'deg')
+  }else marks.style.maskImage=masks.get(key)
+  queueMicrotask(()=>{
+    const plate=wrap.closest('.plate')
+    if(plate)watchPlate(plate)
+    else prepareCap()
+  })
   dial.append(marks,top,hand)
   wrap.append(dial,el('span','legend',label),readout)
   let current

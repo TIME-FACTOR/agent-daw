@@ -9,14 +9,12 @@ import { createKnob as kitKnob } from "../kit/knob.js";
 import { createToggle, createButton, createLED } from "../kit/controls.js";
 import { createJack } from "../kit/jack.js";
 import { createDisplay } from "../kit/displays.js";
+import { FINISHES as KIT_FINISHES } from "../kit/finishes.js";
 
 export const PANEL_HP_PX = 20;
-// Faceplate finishes a module or the whole rack can wear (the kit's themes.css draws each).
-export const FINISHES = [
-  { id: "obsidian", name: "Obsidian" },
-  { id: "silver", name: "Raw Silver" },
-  { id: "signal", name: "Signal" },
-];
+// Faceplate finishes a module or the whole rack can wear: the kit's 13 material systems
+// (kit/finishes.js; themes.css and the lazy material maps draw each).
+export const FINISHES = KIT_FINISHES.map(({ id, name, kind, base, legend, edge }) => ({ id, name, kind, base, legend, edge }));
 const JACK_ROW = 46;
 const JACK_CELL = 32;
 
