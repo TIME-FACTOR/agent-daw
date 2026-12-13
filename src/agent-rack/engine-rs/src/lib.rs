@@ -4,6 +4,7 @@
 
 pub mod dsp;
 pub mod engine;
+pub mod eprom;
 pub mod modules;
 
 use engine::RackEngine;
@@ -131,6 +132,21 @@ pub extern "C" fn rack_limiter_gr() -> f32 {
 #[no_mangle]
 pub extern "C" fn rack_module_telemetry(id: u32, channel: u32) -> f32 {
     engine_mut().module_telemetry(id, channel)
+}
+
+#[no_mangle]
+pub extern "C" fn rack_eprom_staging_ptr() -> *mut u8 {
+    engine_mut().eprom_staging.as_mut_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn rack_eprom_staging_cap() -> u32 {
+    engine_mut().eprom_staging.len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn rack_load_eprom(module_id: u32, len: u32, format: u32) -> i32 {
+    engine_mut().load_eprom_from_staging(module_id, len as usize, format)
 }
 
 #[cfg(test)]
@@ -307,5 +323,60 @@ mod tests {
         }
         assert_eq!(eng.module_telemetry(1, 0), 0.0, "Gate drops after final note released");
         assert!(eng.module_telemetry(2, 0) < 0.05, "ADSR must decay to ~0 after release");
+    }
+
+    // [utest->req~ao-dec-1237~1] [utest->req~ao-dec-1238~1]
+    #[test]
+    fn mulaw_codec_roundtrips_silence_and_peaks_cleanly() {
+        use super::eprom::{decode_mulaw, encode_mulaw};
+        let zero_b = encode_mulaw(0.0);
+        assert!(decode_mulaw(zero_b).abs() < 0.01, "0.0 must round-trip near silence");
+        let pos_b = encode_mulaw(0.85);
+        assert!(decode_mulaw(pos_b) > 0.75, "+0.85 must decode strongly positive");
+        let neg_b = encode_mulaw(-0.85);
+        assert!(decode_mulaw(neg_b) < -0.75, "-0.85 must decode strongly negative");
+    }
+
+    // [utest->req~ao-dec-1237~1] [utest->req~ao-dec-1238~1]
+    #[test]
+    fn eprom_drum_and_rom_wavetable_produce_finite_audio_and_accept_byo_rom_bytes() {
+        let mut eng = RackEngine::new(48_000.0);
+        assert!(eng.add_module(1, ModuleKind::Clock as u32) >= 0);
+        assert!(eng.add_module(2, ModuleKind::EpromDrum as u32) >= 0);
+        assert!(eng.add_module(3, ModuleKind::RomWavetable as u32) >= 0);
+        assert!(eng.add_module(4, ModuleKind::AudioOut as u32) >= 0);
+
+        // Clock Trig -> A1-EPROM Trig; A1-EPROM Out -> AudioOut L; A1-ROMWT Main -> AudioOut R
+        assert!(eng.add_cable(1, 1, 0, 2, 0) >= 0);
+        assert!(eng.add_cable(2, 2, 0, 4, 0) >= 0);
+        assert!(eng.add_cable(3, 3, 0, 4, 1) >= 0);
+
+        // Load a synthetic custom BYO-ROM byte image into A1-ROMWT via staging buffer
+        for (i, b) in eng.eprom_staging[..4096].iter_mut().enumerate() {
+            *b = ((i * 7) ^ (i >> 3)) as u8;
+        }
+        assert_eq!(eng.load_eprom_from_staging(3, 4096, 1), 4096);
+
+        // Enable address-pin bend on both modules and verify finite bounded stereo output
+        eng.set_param(2, 2, 0.35);
+        eng.set_param(3, 2, 0.5);
+        eng.set_param(3, 3, 0.25);
+
+        let mut peak_l = 0.0_f32;
+        let mut peak_r = 0.0_f32;
+        for _ in 0..40 {
+            eng.process_block(128);
+            for i in 0..128 {
+                let l = eng.out_l[i];
+                let r = eng.out_r[i];
+                assert!(l.is_finite() && r.is_finite());
+                assert!(l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak_l = peak_l.max(l.abs());
+                peak_r = peak_r.max(r.abs());
+            }
+        }
+        assert!(peak_l > 0.1, "A1-EPROM drum output must produce audible hits, got {peak_l}");
+        assert!(peak_r > 0.1, "A1-ROMWT wavetable output must produce audible tone, got {peak_r}");
+        assert_eq!(eng.module_telemetry(3, 3), 4096.0, "A1-ROMWT telemetry reports loaded ROM size");
     }
 }

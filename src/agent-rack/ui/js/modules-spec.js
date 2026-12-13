@@ -617,6 +617,71 @@ export const MODULE_SPECS = {
     ],
     outputs: [],
   },
+
+  eprom: {
+    kind: 19,
+    type: "eprom",
+    code: "A1-EPROM",
+    name: "EPROM Drum Chip",
+    category: "Drums",
+    hp: 14,
+    accent: "#FF9F43",
+    vcvSlugs: ["EpromDrum", "A1Eprom"],
+    params: [
+      { idx: 0, id: "clock", label: "Clock", min: 500, max: 50000, def: 26040, log: true, unit: "Hz" },
+      { idx: 1, id: "slice", label: "Slice", min: 0, max: 7, def: 0, step: 1, choices: ["KICK", "SNARE", "RIM", "CLAP", "CH", "OH", "TOM", "BELL"] },
+      { idx: 2, id: "bend", label: "Bend", min: 0, max: 1, def: 0, unit: "%", scaleDisplay: 100 },
+      { idx: 3, id: "decay", label: "Decay", min: 0.04, max: 2.0, def: 0.55, unit: "s" },
+      { idx: 4, id: "dac", label: "DAC", min: 0, max: 3, def: 0, step: 1, choices: ["µ-LAW", "U8", "S8", "12-BIT"] },
+      { idx: 5, id: "drive", label: "Drive", min: 0, max: 1, def: 0.25, unit: "%", scaleDisplay: 100 },
+      { idx: 6, id: "start", label: "Start", min: 0, max: 0.75, def: 0, unit: "%", scaleDisplay: 100 },
+      { idx: 7, id: "track", label: "1V/Oct", min: 0, max: 1, def: 1.0, unit: "%", scaleDisplay: 100 },
+    ],
+    inputs: [
+      { idx: 0, id: "trig", label: "TRIG", signal: "gate" },
+      { idx: 1, id: "acc", label: "ACC", signal: "accent" },
+      { idx: 2, id: "voct", label: "CLK CV", signal: "pitch" },
+      { idx: 3, id: "slice_cv", label: "SLICE", signal: "cv" },
+      { idx: 4, id: "bend_cv", label: "BEND", signal: "cv" },
+    ],
+    outputs: [
+      { idx: 0, id: "out", label: "OUT", signal: "audio" },
+      { idx: 1, id: "grit", label: "GRIT", signal: "aux" },
+      { idx: 2, id: "eoc", label: "EOC", signal: "gate" },
+    ],
+  },
+
+  romwt: {
+    kind: 20,
+    type: "romwt",
+    code: "A1-ROMWT",
+    name: "EPROM Wave Osc",
+    category: "Oscillators",
+    hp: 14,
+    accent: "#42D99B",
+    vcvSlugs: ["RomWavetable", "A1RomWt"],
+    params: [
+      { idx: 0, id: "coarse", label: "Coarse", min: -24, max: 24, def: 0, step: 1, unit: "st" },
+      { idx: 1, id: "fine", label: "Fine", min: -1, max: 1, def: 0, unit: "st" },
+      { idx: 2, id: "page", label: "Page", min: 0, max: 1, def: 0.15, unit: "%", scaleDisplay: 100 },
+      { idx: 3, id: "bend", label: "Bend", min: 0, max: 1, def: 0, unit: "%", scaleDisplay: 100 },
+      { idx: 4, id: "grit", label: "DAC", min: 0, max: 1, def: 0.15, unit: "%", scaleDisplay: 100 },
+      { idx: 5, id: "fold", label: "Fold", min: 0, max: 1, def: 0.2, unit: "%", scaleDisplay: 100 },
+      { idx: 6, id: "fm", label: "FM", min: 0, max: 1, def: 0, unit: "%", scaleDisplay: 100 },
+    ],
+    inputs: [
+      { idx: 0, id: "voct", label: "V/OCT", signal: "pitch" },
+      { idx: 1, id: "page_cv", label: "PAGE", signal: "cv" },
+      { idx: 2, id: "bend_cv", label: "BEND", signal: "cv" },
+      { idx: 3, id: "fm_in", label: "FM", signal: "audio" },
+    ],
+    outputs: [
+      { idx: 0, id: "main", label: "MAIN", signal: "audio" },
+      { idx: 1, id: "left", label: "OUT L", signal: "audio" },
+      { idx: 2, id: "right", label: "OUT R", signal: "aux" },
+      { idx: 3, id: "raw", label: "RAW 8B", signal: "cv" },
+    ],
+  },
 };
 
 export const MODULE_LIST = Object.values(MODULE_SPECS);

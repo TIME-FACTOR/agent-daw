@@ -122,6 +122,17 @@ class AgentRackWorkletProcessor extends AudioWorkletProcessor {
         this.wasm.rack_midi_note_off(msg.note | 0);
         break;
       }
+      case "load_eprom": {
+        if (msg.bytes && this.wasm.rack_eprom_staging_ptr && this.wasm.rack_load_eprom) {
+          const src = msg.bytes instanceof Uint8Array ? msg.bytes : new Uint8Array(msg.bytes);
+          const cap = this.wasm.rack_eprom_staging_cap ? this.wasm.rack_eprom_staging_cap() : 65536;
+          const len = Math.min(src.length, cap);
+          const ptr = this.wasm.rack_eprom_staging_ptr();
+          new Uint8Array(this.memory.buffer, ptr, len).set(src.subarray(0, len));
+          this.wasm.rack_load_eprom(msg.id >>> 0, len >>> 0, (msg.format ?? 0) >>> 0);
+        }
+        break;
+      }
       case "start_record": {
         this.recChunksL = [];
         this.recChunksR = [];

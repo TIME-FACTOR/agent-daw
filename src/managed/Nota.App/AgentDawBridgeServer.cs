@@ -31,6 +31,9 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
 
     private readonly ConcurrentDictionary<Guid, SseClient> _sseClients = new();
     private readonly ConcurrentDictionary<string, TaskCompletionSource<string>> _pendingAcks = new();
+    private readonly ChipVaultService _chipVault = new();
+
+    public ChipVaultService ChipVault => _chipVault;
 
     private string _rackStateJson = "{\"connected\":false,\"modules\":[],\"cables\":[]}";
     private string _soundScryptStateJson = "{\"connected\":false,\"code\":\"\"}";
@@ -273,7 +276,8 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
                     dawVersion = "1.0.0",
                     bridgeUrl = BridgeUrl,
                     mcpPort = McpPortProvider?.Invoke() ?? 3900,
-                    features = new[] { "soundscrypt", "agent-rack", "daw-mcp", "producer-live-control" },
+                    features = new[] { "soundscrypt", "agent-rack", "daw-mcp", "producer-live-control", "chip-vault" },
+                    chipVaultCount = _chipVault.ListAll().Count,
                     rackConnected = RackWindowConnected,
                     soundScryptConnected = SoundScryptWindowConnected,
                     theme = ThemeSnapshotProvider?.Invoke(),
@@ -349,6 +353,57 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
             {
                 await HandleBounceUploadAsync(ctx, ct).ConfigureAwait(false);
                 return;
+            }
+
+            if (path == "/v1/chips" && method == "GET")
+            {
+                var chips = _chipVault.ListAll();
+                var payload = JsonSerializer.Serialize(new
+                {
+                    ok = true,
+                    byoRomPolicy = "strict-local-only",
+                    vaultDir = _chipVault.VaultDirectory,
+                    count = chips.Count,
+                    chips,
+                }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", payload).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/v1/chips/import" && method == "POST")
+            {
+                await HandleChipImportAsync(ctx, ct).ConfigureAwait(false);
+                return;
+            }
+
+            if (path.StartsWith("/v1/chips/", StringComparison.Ordinal))
+            {
+                var tail = path["/v1/chips/".Length..];
+                if (method == "GET" && tail.EndsWith("/raw", StringComparison.Ordinal))
+                {
+                    var chipId = Uri.UnescapeDataString(tail[..^"/raw".Length]);
+                    var bytes = _chipVault.ReadRawBytes(chipId);
+                    if (bytes is null)
+                    {
+                        await WriteTextAsync(ctx.Response, 404, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"chip_not_found\"}").ConfigureAwait(false);
+                        return;
+                    }
+                    ctx.Response.StatusCode = 200;
+                    ctx.Response.ContentType = "application/octet-stream";
+                    ctx.Response.Headers["Cache-Control"] = "no-store";
+                    ctx.Response.ContentLength64 = bytes.Length;
+                    await ctx.Response.OutputStream.WriteAsync(bytes, ct).ConfigureAwait(false);
+                    ctx.Response.Close();
+                    return;
+                }
+                if (method == "DELETE" && !tail.Contains('/'))
+                {
+                    var chipId = Uri.UnescapeDataString(tail);
+                    var deleted = _chipVault.DeleteUserChip(chipId);
+                    await WriteTextAsync(ctx.Response, deleted ? 200 : 404, "application/json; charset=utf-8",
+                        deleted ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"cannot_delete_or_not_found\"}").ConfigureAwait(false);
+                    return;
+                }
             }
 
             if (path == "/soundscrypt")
@@ -497,6 +552,66 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
 
         var resp = JsonSerializer.Serialize(new { ok = true, file = safeName, path = fullPath, bytes = total });
         await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", resp).ConfigureAwait(false);
+    }
+
+    private async Task HandleChipImportAsync(HttpListenerContext ctx, CancellationToken ct)
+    {
+        var contentType = ctx.Request.ContentType ?? "";
+        string fileName = ctx.Request.QueryString["name"] ?? "user-chip.bin";
+        byte[] rawBytes;
+
+        if (contentType.Contains("application/json", StringComparison.OrdinalIgnoreCase))
+        {
+            var body = await ReadBodyTextAsync(ctx.Request, ChipVaultService.MaxImportBytes * 2, ct).ConfigureAwait(false);
+            try
+            {
+                using var doc = JsonDocument.Parse(body);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("filename", out var fnEl) && fnEl.ValueKind == JsonValueKind.String)
+                    fileName = fnEl.GetString() ?? fileName;
+                if (root.TryGetProperty("base64", out var b64El) && b64El.ValueKind == JsonValueKind.String)
+                    rawBytes = Convert.FromBase64String(b64El.GetString() ?? "");
+                else
+                {
+                    await WriteTextAsync(ctx.Response, 400, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"missing_base64\"}").ConfigureAwait(false);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                var errJson = JsonSerializer.Serialize(new { ok = false, error = ex.Message });
+                await WriteTextAsync(ctx.Response, 400, "application/json; charset=utf-8", errJson).ConfigureAwait(false);
+                return;
+            }
+        }
+        else
+        {
+            using var ms = new MemoryStream();
+            var buf = new byte[65536];
+            int n;
+            long total = 0;
+            while ((n = await ctx.Request.InputStream.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+            {
+                total += n;
+                if (total > ChipVaultService.MaxImportBytes)
+                {
+                    await WriteTextAsync(ctx.Response, 413, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"chip_too_large\"}").ConfigureAwait(false);
+                    return;
+                }
+                ms.Write(buf, 0, n);
+            }
+            rawBytes = ms.ToArray();
+        }
+
+        var (ok, error, imported) = _chipVault.ImportPayload(fileName, rawBytes);
+        var respJson = JsonSerializer.Serialize(new { ok, error, imported },
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        if (ok && imported.Count > 0)
+        {
+            _ = BroadcastSseAsync("chip_vault_updated", JsonSerializer.Serialize(new { count = _chipVault.ListAll().Count, imported },
+                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+        }
+        await WriteTextAsync(ctx.Response, ok ? 200 : 400, "application/json; charset=utf-8", respJson).ConfigureAwait(false);
     }
 
     private static async Task ServeStaticFileAsync(HttpListenerResponse res, string rootDir, string rawRelative, CancellationToken ct)

@@ -4,6 +4,7 @@
 // [impl->req~ao-dec-1225~1]
 
 use crate::dsp::{clamp_rail, fast_tanh, sanitize};
+use crate::eprom::{EpromFormat, MAX_EPROM_BYTES};
 use crate::modules::{
     ModuleKind, ModuleSlot, ModuleState, MAX_INPUTS, MAX_OUTPUTS, MAX_PARAMS, SCOPE_SAMPLES,
 };
@@ -35,6 +36,8 @@ pub struct RackEngine {
     pub master_meter_l: f32,
     pub master_meter_r: f32,
     pub master_limiter_gr: f32,
+    /// Fixed staging buffer for WASM EPROM byte transfers from the JS AudioWorklet host.
+    pub eprom_staging: Vec<u8>,
 }
 
 impl RackEngine {
@@ -54,6 +57,24 @@ impl RackEngine {
             master_meter_l: 0.0,
             master_meter_r: 0.0,
             master_limiter_gr: 0.0,
+            eprom_staging: vec![0u8; MAX_EPROM_BYTES],
+        }
+    }
+
+    pub fn load_eprom_from_staging(&mut self, module_id: u32, len: usize, format_u32: u32) -> i32 {
+        let clamped = len.min(self.eprom_staging.len());
+        if clamped == 0 {
+            return -1;
+        }
+        let Some(slot) = self.find_slot(module_id) else {
+            return -2;
+        };
+        let fmt = EpromFormat::from_u32(format_u32);
+        let copy = self.eprom_staging[..clamped].to_vec();
+        if self.modules[slot].load_eprom_bytes(&copy, fmt) {
+            clamped as i32
+        } else {
+            -3
         }
     }
 

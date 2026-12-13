@@ -68,6 +68,10 @@
             <span>+ Module</span>
           </button>
 
+          <button id="chipVaultBtn" class="ar-btn ar-btn-ghost" title="Import Local BYO-ROM EPROM (.bin / .rom / .zip) into Chip Vault & Load into A1-EPROM / A1-ROMWT">
+            <span>Chip Vault</span>
+          </button>
+
           <label class="ar-slider-pill" title="Patch Cable Opacity">
             <span class="ar-micro-label">CABLES</span>
             <input id="cableOpacity" type="range" min="0.2" max="1" step="0.05" value="0.88" />
@@ -98,7 +102,7 @@
           <div class="ar-drawer-head">
             <div>
               <div class="ar-drawer-title">Module Library</div>
-              <div class="ar-drawer-sub">19 Agent One Eurorack DSP modules · 1V/oct</div>
+              <div class="ar-drawer-sub">21 Agent One Eurorack DSP modules · 1V/oct · EPROM</div>
             </div>
             <button id="closeDrawerBtn" class="ar-icon-btn" title="Close (Esc)">✕</button>
           </div>
@@ -192,6 +196,7 @@
       </footer>
 
       <input id="fileImportInput" type="file" accept=".vcv,.json,.arack,application/json" hidden />
+      <input id="chipImportInput" type="file" accept=".bin,.rom,.zip,.epm,.syx,.raw,application/octet-stream,application/zip" hidden />
     </div>
 
     <script type="module" src="./js/app.js"></script>

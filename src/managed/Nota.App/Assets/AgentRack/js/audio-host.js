@@ -165,6 +165,11 @@ export class AgentRackAudioHost {
     this.post({ type: "midi_note_off", note });
   }
 
+  loadEprom(id, bytes, format = 0) {
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    this.post({ type: "load_eprom", id, bytes: arr, format });
+  }
+
   startRecording() {
     this.post({ type: "start_record" });
   }

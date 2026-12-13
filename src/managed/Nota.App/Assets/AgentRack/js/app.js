@@ -78,6 +78,8 @@ const dom = {
   topMeterR: document.getElementById("topMeterR"),
   dspReadout: document.getElementById("dspReadout"),
   addModuleBtn: document.getElementById("addModuleBtn"),
+  chipVaultBtn: document.getElementById("chipVaultBtn"),
+  chipImportInput: document.getElementById("chipImportInput"),
   closeDrawerBtn: document.getElementById("closeDrawerBtn"),
   moduleDrawer: document.getElementById("moduleDrawer"),
   moduleSearch: document.getElementById("moduleSearch"),
@@ -1841,6 +1843,51 @@ async function executeProducerCommand(cmd) {
         result = { ok: true, results };
         break;
       }
+      case "list_chips": {
+        const res = await fetch("/v1/chips");
+        result = res.ok ? await res.json() : { ok: false, error: `HTTP ${res.status}` };
+        break;
+      }
+      case "load_chip": {
+        const chipId = String(cmd.chipId || cmd.id || "");
+        if (!chipId) {
+          result = { ok: false, error: "chipId is required" };
+          break;
+        }
+        const listRes = await fetch("/v1/chips");
+        const listData = listRes.ok ? await listRes.json() : { chips: [] };
+        const chip = (listData.chips || []).find((c) => c.id === chipId);
+        if (!chip) {
+          result = { ok: false, error: `Chip "${chipId}" not found in Chip Vault` };
+          break;
+        }
+        const rawRes = await fetch(`/v1/chips/${encodeURIComponent(chipId)}/raw`);
+        if (!rawRes.ok) {
+          result = { ok: false, error: `Failed to read raw bytes for "${chipId}"` };
+          break;
+        }
+        const bytes = new Uint8Array(await rawRes.arrayBuffer());
+        let targetMod = cmd.moduleId !== undefined
+          ? state.modules.find((m) => m.id === Number(cmd.moduleId))
+          : state.modules.find((m) =>
+              chip.category === "drum-eprom" ? m.type === "eprom" : m.type === "romwt" || m.type === "eprom"
+            );
+        if (!targetMod) {
+          const wantType = chip.category === "drum-eprom" ? "eprom" : "romwt";
+          targetMod = addModule(wantType, { fromBot: true, saveUndo: false });
+        }
+        const fmt = typeof cmd.format === "number" ? cmd.format : (chip.formatCode ?? 0);
+        audio.loadEprom(targetMod.id, bytes, fmt);
+        targetMod.loadedChipId = chip.id;
+        targetMod.loadedChipName = chip.name;
+        if (targetMod.type === "eprom" && chip.recommendedClockHz) {
+          setParam(targetMod.id, 0, chip.recommendedClockHz, { fromBot: true });
+        }
+        logProducerAction(`Loaded Chip Vault "${chip.name}" (${bytes.length} B) into ${MODULE_SPECS[targetMod.type].code} (#${targetMod.id})`);
+        showToast(`Loaded "${chip.name}" → ${MODULE_SPECS[targetMod.type].code}`);
+        result = { ok: true, moduleId: targetMod.id, moduleType: targetMod.type, chip };
+        break;
+      }
       default:
         result = { ok: false, error: `Unknown Agent Rack command: ${action}` };
     }
@@ -2109,6 +2156,43 @@ function init() {
   dom.addModuleBtn.addEventListener("click", () => {
     dom.moduleDrawer.classList.toggle("open");
     if (dom.moduleDrawer.classList.contains("open")) dom.moduleSearch.focus();
+  });
+  dom.chipVaultBtn?.addEventListener("click", () => dom.chipImportInput?.click());
+  dom.chipImportInput?.addEventListener("change", async () => {
+    const file = dom.chipImportInput.files?.[0];
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const res = await fetch(`/v1/chips/import?name=${encodeURIComponent(file.name)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: buf,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.imported?.length) {
+        showToast(`Chip import failed: ${data.error || res.status}`);
+      } else {
+        const first = data.imported[0];
+        const rawRes = await fetch(`/v1/chips/${encodeURIComponent(first.id)}/raw`);
+        if (rawRes.ok) {
+          const bytes = new Uint8Array(await rawRes.arrayBuffer());
+          let targetMod = state.modules.find((m) =>
+            first.category === "drum-eprom" ? m.type === "eprom" : m.type === "romwt" || m.type === "eprom"
+          );
+          if (!targetMod) {
+            targetMod = addModule(first.category === "drum-eprom" ? "eprom" : "romwt", { saveUndo: true });
+          }
+          audio.loadEprom(targetMod.id, bytes, first.formatCode ?? 0);
+          targetMod.loadedChipId = first.id;
+          targetMod.loadedChipName = first.name;
+          showToast(`Chip Vault: loaded "${first.name}" (${first.category}) → ${MODULE_SPECS[targetMod.type].code}`);
+          scheduleStateSync();
+        }
+      }
+    } catch (err) {
+      showToast(`Chip import failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    dom.chipImportInput.value = "";
   });
   dom.closeDrawerBtn.addEventListener("click", () => dom.moduleDrawer.classList.remove("open"));
   dom.moduleSearch.addEventListener("input", () => populateCatalog(dom.moduleSearch.value));
