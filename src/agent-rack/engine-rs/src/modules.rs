@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent Rack Eurorack Modules (21 studio-grade DSP processors, incl. A1-EPROM & A1-ROMWT)
+// Agent Rack Eurorack Modules (46 studio-grade clean-room DSP processors)
 // Modeled on VCV Rack v2 / Fundamental open-source voltage standards.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1]
+// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1]
 
 use crate::dsp::{
     clamp_rail, euclidean_hit, fast_tanh, poly_blep, quantize_voct, sanitize, voct_to_hz,
     DcBlocker, DelayLine, OnePoleLp, Rng, SchmittTrigger, TWO_PI,
 };
 use crate::eprom::{decode_sample, EpromBuffer, EpromFormat, EPROM_SLICES, WAVETABLE_FRAME_LEN};
+use crate::fx_filters::FxFilterState;
+use crate::mod_seq::ModSeqState;
+use crate::synth_voices::SynthVoiceState;
 
 pub const MAX_PARAMS: usize = 24;
 pub const MAX_INPUTS: usize = 10;
@@ -38,6 +41,34 @@ pub enum ModuleKind {
     AudioOut = 18,
     EpromDrum = 19,
     RomWavetable = 20,
+    // 10 Iconic Clean-Room Synth & Drum Voices
+    Acid303 = 21,
+    Drum808 = 22,
+    Drum909 = 23,
+    FmDx6 = 24,
+    Super7 = 25,
+    JunoPoly = 26,
+    MacroOsc = 27,
+    ChordPoly = 28,
+    PluckPhys = 29,
+    ToneOrgan = 30,
+    // 11 Pro Filters, Space & Club FX
+    SvfFilter = 31,
+    FormantFilter = 32,
+    CombRes = 33,
+    GranularCloud = 34,
+    BbdChorus = 35,
+    Phaser12 = 36,
+    MultiDist = 37,
+    SidechainComp = 38,
+    EqIsolator = 39,
+    MicroLooper = 40,
+    StudioSpace = 41,
+    // 4 Sequencing, Modulation & Utility Powerhouses
+    SmartArp = 42,
+    DualSlope = 43,
+    ClockDiv = 44,
+    CvMatrix = 45,
 }
 
 impl ModuleKind {
@@ -64,6 +95,31 @@ impl ModuleKind {
             18 => Some(Self::AudioOut),
             19 => Some(Self::EpromDrum),
             20 => Some(Self::RomWavetable),
+            21 => Some(Self::Acid303),
+            22 => Some(Self::Drum808),
+            23 => Some(Self::Drum909),
+            24 => Some(Self::FmDx6),
+            25 => Some(Self::Super7),
+            26 => Some(Self::JunoPoly),
+            27 => Some(Self::MacroOsc),
+            28 => Some(Self::ChordPoly),
+            29 => Some(Self::PluckPhys),
+            30 => Some(Self::ToneOrgan),
+            31 => Some(Self::SvfFilter),
+            32 => Some(Self::FormantFilter),
+            33 => Some(Self::CombRes),
+            34 => Some(Self::GranularCloud),
+            35 => Some(Self::BbdChorus),
+            36 => Some(Self::Phaser12),
+            37 => Some(Self::MultiDist),
+            38 => Some(Self::SidechainComp),
+            39 => Some(Self::EqIsolator),
+            40 => Some(Self::MicroLooper),
+            41 => Some(Self::StudioSpace),
+            42 => Some(Self::SmartArp),
+            43 => Some(Self::DualSlope),
+            44 => Some(Self::ClockDiv),
+            45 => Some(Self::CvMatrix),
             _ => None,
         }
     }
@@ -225,6 +281,9 @@ pub enum ModuleState {
         hold_count: f32,
         held_raw: f32,
     },
+    SynthVoice(Box<SynthVoiceState>),
+    FxFilter(Box<FxFilterState>),
+    ModSeq(Box<ModSeqState>),
 }
 
 pub struct ModuleSlot {
@@ -592,6 +651,17 @@ impl ModuleSlot {
                     phase_r: 0.63,
                     hold_count: 0.0,
                     held_raw: 0.0,
+                }
+            }
+            other => {
+                if let Some(sv) = SynthVoiceState::new(other, seed, sr, &mut params) {
+                    ModuleState::SynthVoice(Box::new(sv))
+                } else if let Some(fx) = FxFilterState::new(other, seed, sr, &mut params) {
+                    ModuleState::FxFilter(Box::new(fx))
+                } else if let Some(ms) = ModSeqState::new(other, seed, sr, &mut params) {
+                    ModuleState::ModSeq(Box::new(ms))
+                } else {
+                    ModuleState::QuadVca
                 }
             }
         };
@@ -1810,6 +1880,15 @@ impl ModuleSlot {
                 tel[1] = bend_amt;
                 tel[2] = n_frames as f32;
                 tel[3] = eprom.bytes.len() as f32;
+            }
+            ModuleState::SynthVoice(sv) => {
+                sv.step(p, inp, conn, out, tel, sr, dt);
+            }
+            ModuleState::FxFilter(fx) => {
+                fx.step(p, inp, conn, out, tel, sr, dt);
+            }
+            ModuleState::ModSeq(ms) => {
+                ms.step(p, inp, conn, out, tel, sr, dt);
             }
         }
     }

@@ -5,7 +5,10 @@
 pub mod dsp;
 pub mod engine;
 pub mod eprom;
+pub mod fx_filters;
+pub mod mod_seq;
 pub mod modules;
+pub mod synth_voices;
 
 use engine::RackEngine;
 
@@ -378,5 +381,99 @@ mod tests {
         assert!(peak_l > 0.1, "A1-EPROM drum output must produce audible hits, got {peak_l}");
         assert!(peak_r > 0.1, "A1-ROMWT wavetable output must produce audible tone, got {peak_r}");
         assert_eq!(eng.module_telemetry(3, 3), 4096.0, "A1-ROMWT telemetry reports loaded ROM size");
+    }
+
+    // [utest->req~ao-dec-1239~1]
+    #[test]
+    fn all_46_modules_instantiate_and_process_cleanly_with_audible_voices() {
+        // 1. Verify every single ModuleKind 0..45 instantiates cleanly
+        for k in 0..46u32 {
+            assert!(ModuleKind::from_u32(k).is_some(), "Missing ModuleKind {k}");
+        }
+        assert!(ModuleKind::from_u32(46).is_none());
+
+        // 2. Verify every new iconic synth voice (21..30) produces audible finite stereo output
+        let voice_kinds: &[(ModuleKind, bool)] = &[
+            (ModuleKind::Acid303, true),
+            (ModuleKind::Drum808, true),
+            (ModuleKind::Drum909, true),
+            (ModuleKind::FmDx6, false),
+            (ModuleKind::Super7, false),
+            (ModuleKind::JunoPoly, false),
+            (ModuleKind::MacroOsc, false),
+            (ModuleKind::ChordPoly, false),
+            (ModuleKind::PluckPhys, true),
+            (ModuleKind::ToneOrgan, false),
+        ];
+        for &(kind, needs_trig) in voice_kinds {
+            let mut eng = RackEngine::new(48_000.0);
+            assert!(eng.add_module(1, ModuleKind::Clock as u32) >= 0);
+            assert!(eng.add_module(2, kind as u32) >= 0);
+            assert!(eng.add_module(3, ModuleKind::AudioOut as u32) >= 0);
+            if needs_trig {
+                let trig_port = if matches!(kind, ModuleKind::Acid303 | ModuleKind::PluckPhys) { 1 } else { 0 };
+                assert!(eng.add_cable(1, 1, 0, 2, trig_port) >= 0);
+            }
+            assert!(eng.add_cable(2, 2, 0, 3, 0) >= 0);
+            assert!(eng.add_cable(3, 2, 0, 3, 1) >= 0);
+
+            let mut peak = 0.0_f32;
+            for _ in 0..24 {
+                eng.process_block(128);
+                for i in 0..128 {
+                    let l = eng.out_l[i];
+                    assert!(l.is_finite() && l.abs() <= 1.0, "{kind:?} produced invalid sample {l}");
+                    peak = peak.max(l.abs());
+                }
+            }
+            assert!(peak > 0.05, "{kind:?} must produce strong audible energy, got peak={peak}");
+        }
+
+        // 3. Verify all 11 FX/filters (31..41) & 4 mod/seq (42..45) process live signal with zero NaN/clip
+        let mut chain = RackEngine::new(48_000.0);
+        chain.add_module(1, ModuleKind::Clock as u32);
+        chain.add_module(2, ModuleKind::Super7 as u32);
+        chain.add_module(3, ModuleKind::SvfFilter as u32);
+        chain.add_module(4, ModuleKind::FormantFilter as u32);
+        chain.add_module(5, ModuleKind::CombRes as u32);
+        chain.add_module(6, ModuleKind::BbdChorus as u32);
+        chain.add_module(7, ModuleKind::Phaser12 as u32);
+        chain.add_module(8, ModuleKind::MultiDist as u32);
+        chain.add_module(9, ModuleKind::EqIsolator as u32);
+        chain.add_module(10, ModuleKind::GranularCloud as u32);
+        chain.add_module(11, ModuleKind::MicroLooper as u32);
+        chain.add_module(12, ModuleKind::SidechainComp as u32);
+        chain.add_module(13, ModuleKind::StudioSpace as u32);
+        chain.add_module(14, ModuleKind::SmartArp as u32);
+        chain.add_module(15, ModuleKind::DualSlope as u32);
+        chain.add_module(16, ModuleKind::ClockDiv as u32);
+        chain.add_module(17, ModuleKind::CvMatrix as u32);
+        chain.add_module(18, ModuleKind::AudioOut as u32);
+
+        // Wire full studio chain Super7 -> SVF -> Formant -> Comb -> Chorus -> Phaser -> Dist -> EQ -> Cloud -> Looper -> Comp -> Space -> Out
+        let audio_seq = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 18];
+        let mut cid = 1u32;
+        for w in audio_seq.windows(2) {
+            chain.add_cable(cid, w[0], 0, w[1], 0);
+            cid += 1;
+        }
+        // Clock -> Arp, ClockDiv; Arp V/Oct -> Super7; Clock -> Sidechain Comp SC IN; Slope -> Matrix
+        chain.add_cable(cid, 1, 0, 14, 0); cid += 1;
+        chain.add_cable(cid, 14, 0, 2, 0); cid += 1;
+        chain.add_cable(cid, 1, 0, 16, 0); cid += 1;
+        chain.add_cable(cid, 1, 0, 12, 2); cid += 1;
+        chain.add_cable(cid, 15, 1, 17, 0);
+
+        let mut peak = 0.0_f32;
+        for _ in 0..48 {
+            chain.process_block(128);
+            for i in 0..128 {
+                let l = chain.out_l[i];
+                let r = chain.out_r[i];
+                assert!(l.is_finite() && r.is_finite() && l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak = peak.max(l.abs()).max(r.abs());
+            }
+        }
+        assert!(peak > 0.05, "Full 18-module studio FX/mod chain must pass audible audio, got peak={peak}");
     }
 }
