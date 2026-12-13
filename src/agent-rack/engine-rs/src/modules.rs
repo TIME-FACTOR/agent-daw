@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent Rack Eurorack Modules (46 studio-grade clean-room DSP processors)
+// Agent Rack Eurorack Modules (64 studio-grade clean-room DSP processors)
 // Modeled on VCV Rack v2 / Fundamental open-source voltage standards.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1]
+// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1] [impl->req~ao-dec-1240~1]
 
+use crate::classics_pack::ClassicsState;
 use crate::dsp::{
     clamp_rail, euclidean_hit, fast_tanh, poly_blep, quantize_voct, sanitize, voct_to_hz,
     DcBlocker, DelayLine, OnePoleLp, Rng, SchmittTrigger, TWO_PI,
@@ -69,6 +70,25 @@ pub enum ModuleKind {
     DualSlope = 43,
     ClockDiv = 44,
     CvMatrix = 45,
+    // 18 Complete Classics Pack (46..63 -> 64 Total Modules!)
+    Drum606 = 46,
+    Drum707 = 47,
+    DrumCr78 = 48,
+    DrumLinn = 49,
+    MiniMono = 50,
+    Prophet5 = 51,
+    ObxBrass = 52,
+    Mono101 = 53,
+    Ms20Dual = 54,
+    Jupiter8 = 55,
+    CzPhaseDist = 56,
+    PpgHybrid = 57,
+    StringEnsemble = 58,
+    ReeseBass = 59,
+    Vocoder12 = 60,
+    SpaceEcho201 = 61,
+    SpringTank = 62,
+    ReelTape = 63,
 }
 
 impl ModuleKind {
@@ -120,6 +140,24 @@ impl ModuleKind {
             43 => Some(Self::DualSlope),
             44 => Some(Self::ClockDiv),
             45 => Some(Self::CvMatrix),
+            46 => Some(Self::Drum606),
+            47 => Some(Self::Drum707),
+            48 => Some(Self::DrumCr78),
+            49 => Some(Self::DrumLinn),
+            50 => Some(Self::MiniMono),
+            51 => Some(Self::Prophet5),
+            52 => Some(Self::ObxBrass),
+            53 => Some(Self::Mono101),
+            54 => Some(Self::Ms20Dual),
+            55 => Some(Self::Jupiter8),
+            56 => Some(Self::CzPhaseDist),
+            57 => Some(Self::PpgHybrid),
+            58 => Some(Self::StringEnsemble),
+            59 => Some(Self::ReeseBass),
+            60 => Some(Self::Vocoder12),
+            61 => Some(Self::SpaceEcho201),
+            62 => Some(Self::SpringTank),
+            63 => Some(Self::ReelTape),
             _ => None,
         }
     }
@@ -284,6 +322,7 @@ pub enum ModuleState {
     SynthVoice(Box<SynthVoiceState>),
     FxFilter(Box<FxFilterState>),
     ModSeq(Box<ModSeqState>),
+    Classics(Box<ClassicsState>),
 }
 
 pub struct ModuleSlot {
@@ -660,6 +699,8 @@ impl ModuleSlot {
                     ModuleState::FxFilter(Box::new(fx))
                 } else if let Some(ms) = ModSeqState::new(other, seed, sr, &mut params) {
                     ModuleState::ModSeq(Box::new(ms))
+                } else if let Some(cl) = ClassicsState::new(other, seed, sr, &mut params) {
+                    ModuleState::Classics(Box::new(cl))
                 } else {
                     ModuleState::QuadVca
                 }
@@ -1889,6 +1930,9 @@ impl ModuleSlot {
             }
             ModuleState::ModSeq(ms) => {
                 ms.step(p, inp, conn, out, tel, sr, dt);
+            }
+            ModuleState::Classics(cl) => {
+                cl.step(p, inp, conn, out, tel, sr, dt);
             }
         }
     }

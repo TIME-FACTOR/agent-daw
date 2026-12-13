@@ -2,6 +2,7 @@
 // Agent Rack WASM Entry Point & DSP Verification / Duress Test Suite
 // [impl->req~ao-dec-1225~1]
 
+pub mod classics_pack;
 pub mod dsp;
 pub mod engine;
 pub mod eprom;
@@ -386,11 +387,11 @@ mod tests {
     // [utest->req~ao-dec-1239~1]
     #[test]
     fn all_46_modules_instantiate_and_process_cleanly_with_audible_voices() {
-        // 1. Verify every single ModuleKind 0..45 instantiates cleanly
-        for k in 0..46u32 {
+        // 1. Verify every single ModuleKind 0..63 instantiates cleanly
+        for k in 0..64u32 {
             assert!(ModuleKind::from_u32(k).is_some(), "Missing ModuleKind {k}");
         }
-        assert!(ModuleKind::from_u32(46).is_none());
+        assert!(ModuleKind::from_u32(64).is_none());
 
         // 2. Verify every new iconic synth voice (21..30) produces audible finite stereo output
         let voice_kinds: &[(ModuleKind, bool)] = &[
@@ -475,5 +476,80 @@ mod tests {
             }
         }
         assert!(peak > 0.05, "Full 18-module studio FX/mod chain must pass audible audio, got peak={peak}");
+    }
+
+    // [utest->req~ao-dec-1240~1]
+    #[test]
+    fn all_18_complete_classics_voices_and_vintage_fx_produce_audible_bounded_audio() {
+        let classics_voices: &[(ModuleKind, bool)] = &[
+            (ModuleKind::Drum606, true),
+            (ModuleKind::Drum707, true),
+            (ModuleKind::DrumCr78, true),
+            (ModuleKind::DrumLinn, true),
+            (ModuleKind::MiniMono, false),
+            (ModuleKind::Prophet5, false),
+            (ModuleKind::ObxBrass, false),
+            (ModuleKind::Mono101, false),
+            (ModuleKind::Ms20Dual, false),
+            (ModuleKind::Jupiter8, false),
+            (ModuleKind::CzPhaseDist, false),
+            (ModuleKind::PpgHybrid, false),
+            (ModuleKind::StringEnsemble, false),
+            (ModuleKind::ReeseBass, false),
+        ];
+        for &(kind, needs_trig) in classics_voices {
+            let mut eng = RackEngine::new(48_000.0);
+            assert!(eng.add_module(1, ModuleKind::Clock as u32) >= 0);
+            assert!(eng.add_module(2, kind as u32) >= 0);
+            assert!(eng.add_module(3, ModuleKind::AudioOut as u32) >= 0);
+            if needs_trig {
+                assert!(eng.add_cable(1, 1, 0, 2, 0) >= 0);
+            }
+            assert!(eng.add_cable(2, 2, 0, 3, 0) >= 0);
+            assert!(eng.add_cable(3, 2, 0, 3, 1) >= 0);
+
+            let mut peak = 0.0_f32;
+            for _ in 0..24 {
+                eng.process_block(128);
+                for i in 0..128 {
+                    let l = eng.out_l[i];
+                    assert!(l.is_finite() && l.abs() <= 1.0, "{kind:?} invalid sample {l}");
+                    peak = peak.max(l.abs());
+                }
+            }
+            assert!(peak > 0.05, "{kind:?} must produce strong audible audio, got peak={peak}");
+        }
+
+        // Verify 12-Band Vocoder + RE-201 Space Echo + Spring Tank + Reel Tape chain
+        let mut fx = RackEngine::new(48_000.0);
+        fx.add_module(1, ModuleKind::Jupiter8 as u32);
+        fx.add_module(2, ModuleKind::Drum707 as u32);
+        fx.add_module(3, ModuleKind::Clock as u32);
+        fx.add_module(4, ModuleKind::Vocoder12 as u32);
+        fx.add_module(5, ModuleKind::SpaceEcho201 as u32);
+        fx.add_module(6, ModuleKind::SpringTank as u32);
+        fx.add_module(7, ModuleKind::ReelTape as u32);
+        fx.add_module(8, ModuleKind::AudioOut as u32);
+
+        fx.add_cable(1, 3, 0, 2, 0); // Clock -> 707
+        fx.add_cable(2, 1, 0, 4, 0); // Jupiter8 -> Vocoder Carrier
+        fx.add_cable(3, 2, 0, 4, 1); // 707 -> Vocoder Modulator
+        fx.add_cable(4, 4, 0, 5, 0); // Vocoder -> Space Echo
+        fx.add_cable(5, 5, 0, 6, 0); // Space Echo -> Spring
+        fx.add_cable(6, 6, 0, 7, 0); // Spring -> Reel Tape
+        fx.add_cable(7, 7, 0, 8, 0); // Reel Tape -> Out L
+        fx.add_cable(8, 7, 1, 8, 1); // Reel Tape -> Out R
+
+        let mut peak = 0.0_f32;
+        for _ in 0..48 {
+            fx.process_block(128);
+            for i in 0..128 {
+                let l = fx.out_l[i];
+                let r = fx.out_r[i];
+                assert!(l.is_finite() && r.is_finite() && l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak = peak.max(l.abs()).max(r.abs());
+            }
+        }
+        assert!(peak > 0.03, "Vocoder + RE-201 + Spring + Reel Tape chain must pass audio, got peak={peak}");
     }
 }
