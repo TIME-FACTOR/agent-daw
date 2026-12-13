@@ -439,6 +439,20 @@ function renderAll(spawnedModId = null) {
   updateJackConnectedStates();
   requestAnimationFrame(() => renderCables());
   updateStatusCounts();
+  fitModuleNames();
+  document.fonts?.ready.then(fitModuleNames);
+}
+
+// A module's long name shows only when it fits whole between the code and the corner screw;
+// otherwise the code stands alone and the name is the header's tooltip. No half words.
+function fitModuleNames() {
+  for (const head of document.querySelectorAll(".ar-module .module-name")) {
+    const name = head.querySelector("span");
+    if (!name) continue;
+    name.hidden = false;
+    head.title = name.textContent;
+    name.hidden = name.scrollWidth > name.clientWidth + 1;
+  }
 }
 
 function bindPianoKey(el, note) {

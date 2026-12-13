@@ -1847,3 +1847,16 @@ body {
   margin-left: 2px;
   margin-right: 4px;
 }
+
+/* [impl->req~ao-dec-1237~1] Agent One lockup: the official symbol and wordmark, then the tool. The same
+   anatomy heads AGENT DAW's studio tools (SoundScrypt, Agent Rack, Bandmate); white on dark, black on light. */
+.ao-lockup { display: flex; align-items: center; gap: 10px; color: var(--ar-text-primary); flex: none; }
+.ao-lockup-symbol, .ao-lockup-wordmark { display: block; background: currentColor; }
+.ao-lockup-symbol { width: 26px; height: 26px; -webkit-mask: url(./kit/brand/agent-one-symbol.svg) center / contain no-repeat; mask: url(./kit/brand/agent-one-symbol.svg) center / contain no-repeat; }
+.ao-lockup-wordmark { width: 94px; height: 11px; -webkit-mask: url(./kit/brand/agent-one-wordmark.svg) center / contain no-repeat; mask: url(./kit/brand/agent-one-wordmark.svg) center / contain no-repeat; }
+.ao-lockup-rule { width: 1px; height: 18px; background: currentColor; opacity: 0.28; }
+.ao-lockup-tool { font: 400 13px/1 Michroma, "Exo 2", sans-serif; letter-spacing: 0.16em; white-space: nowrap; }
+/* The finish dot sits in the name row: the module's long name gives way (ellipsis) instead of
+   running under the corner screw. */
+.ar-module.plate .module-name { min-width: 0; }
+.ar-module.plate .module-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
