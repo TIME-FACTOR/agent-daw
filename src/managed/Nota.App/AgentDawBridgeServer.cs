@@ -9,6 +9,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -48,15 +49,17 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     public string SoundScryptUrl => $"http://127.0.0.1:{_port}/soundscrypt/";
     public string AgentRackUrl => $"http://127.0.0.1:{_port}/agent-rack/";
 
-    public bool RackWindowConnected =>
-        !_sseClients.IsEmpty && (DateTime.UtcNow.Ticks - Interlocked.Read(ref _rackLastSeenTicks)) < TimeSpan.FromMinutes(15).Ticks;
+    public bool RackWindowConnected => HasClient("rack");
 
-    public bool SoundScryptWindowConnected =>
-        !_sseClients.IsEmpty && (DateTime.UtcNow.Ticks - Interlocked.Read(ref _soundScryptLastSeenTicks)) < TimeSpan.FromMinutes(15).Ticks;
+    public bool SoundScryptWindowConnected => HasClient("soundscrypt");
 
-    private sealed class SseClient(HttpListenerResponse response)
+    private bool HasClient(string kind) =>
+        _sseClients.Values.Any(c => string.Equals(c.ClientKind, kind, StringComparison.OrdinalIgnoreCase));
+
+    private sealed class SseClient(HttpListenerResponse response, string clientKind)
     {
         public HttpListenerResponse Response { get; } = response;
+        public string ClientKind { get; } = clientKind;
         public SemaphoreSlim WriteLock { get; } = new(1, 1);
     }
 
@@ -136,9 +139,10 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
             else OpenSoundScrypt();
         }
 
-        // Wait briefly for a freshly opened WebView window to connect to /v1/events
-        var deadline = DateTime.UtcNow.AddSeconds(4);
-        while (_sseClients.IsEmpty && DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
+        // Wait briefly for the target studio WebView window to connect to /v1/events
+        var targetKind = isRack ? "rack" : "soundscrypt";
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!HasClient(targetKind) && DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
         {
             await Task.Delay(120, ct).ConfigureAwait(false);
         }
@@ -168,14 +172,15 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         }
         catch (OperationCanceledException)
         {
+            var connected = HasClient(targetKind);
             return JsonSerializer.Serialize(new
             {
-                ok = !_sseClients.IsEmpty,
+                ok = connected,
                 dispatched = true,
-                windowConnected = !_sseClients.IsEmpty,
-                note = _sseClients.IsEmpty
-                    ? "queued_window_closed"
-                    : "dispatched_animating",
+                windowConnected = connected,
+                note = connected
+                    ? "dispatched_animating"
+                    : "queued_window_closed",
             });
         }
         finally
@@ -397,7 +402,8 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         res.Headers["Connection"] = "keep-alive";
         res.SendChunked = true;
 
-        var client = new SseClient(res);
+        var clientKind = ctx.Request.QueryString["client"] ?? string.Empty;
+        var client = new SseClient(res, clientKind);
         _sseClients[id] = client;
         try
         {

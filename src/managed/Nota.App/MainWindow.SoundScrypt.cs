@@ -73,17 +73,21 @@ public partial class MainWindow
 
     internal void ShowSoundScrypt()
     {
+        var log = App.Services.GetService<ILogSink>();
         var bridge = AgentDawBridge;
         if (!bridge.IsRunning)
             bridge.Start();
+        log?.Info($"Opening SoundScrypt ({bridge.SoundScryptUrl})");
         SoundScryptWebView.Show(bridge.SoundScryptUrl);
     }
 
     internal void ShowAgentRack()
     {
+        var log = App.Services.GetService<ILogSink>();
         var bridge = AgentDawBridge;
         if (!bridge.IsRunning)
             bridge.Start();
+        log?.Info($"Opening Agent Rack ({bridge.AgentRackUrl})");
         AgentRackWebView.Show(bridge.AgentRackUrl);
     }
 }

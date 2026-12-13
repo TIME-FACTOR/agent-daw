@@ -296,12 +296,17 @@
 
   function connect() {
     if (typeof EventSource === "undefined") return;
-    const es = new EventSource("/v1/events");
+    const es = new EventSource("/v1/events?client=soundscrypt");
     es.onopen = () => pushState();
     es.addEventListener("soundscrypt_command", (ev) => {
       try { handleCommand(JSON.parse(ev.data)); } catch { /* ignore */ }
     });
     setInterval(() => pushState(), 4000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) return;
+      const stopBtn = document.querySelector('button[aria-label="Pause"], button[aria-label="Stop"], button[title*="Pause"], button[title*="Stop"]');
+      if (stopBtn) stopBtn.click();
+    });
   }
 
   if (document.readyState === "loading") {

@@ -1841,6 +1841,11 @@ async function executeProducerCommand(cmd) {
         result = { ok: true, results };
         break;
       }
+      case "get_state":
+      case "status": {
+        result = { ok: true, state: buildStateSnapshot() };
+        break;
+      }
       default:
         result = { ok: false, error: `Unknown Agent Rack command: ${action}` };
     }
@@ -1927,7 +1932,7 @@ async function pushStateNow(ackId = null, ackResult = null) {
 function connectBridgeEvents() {
   if (typeof EventSource === "undefined") return;
   try {
-    const es = new EventSource("/v1/events");
+    const es = new EventSource("/v1/events?client=rack");
     es.onopen = () => {
       state.bridgeConnected = true;
       setProducerWorking(false, "Producer Live");
@@ -1988,6 +1993,13 @@ async function toggleAudio(forceOn = null) {
   }
   scheduleStateSync();
 }
+
+// Suspend real-time AudioWorklet cleanly when the macOS NSWindow is closed or minimized
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && audio.running) {
+    void toggleAudio(false);
+  }
+});
 
 function setZoom(z) {
   state.zoom = Math.max(0.55, Math.min(1.5, z));
