@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SoundScrypt & Agent Rack window lifecycles + unified AgentDawBridgeServer inside AGENT DAW.
 // Bandmate is a separate standalone product and is intentionally not inside AGENT DAW.
-// [impl->req~ao-dec-1217~1] [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
+// [impl->req~ao-dec-1217~1] [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1] [impl->req~ao-dec-1229~1]
 
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -25,6 +26,7 @@ public partial class MainWindow
         bridge.McpPortProvider = () => settings.Current.McpPort;
         bridge.OnOpenAgentRack = () => Dispatcher.UIThread.Post(ShowAgentRack);
         bridge.OnOpenSoundScrypt = () => Dispatcher.UIThread.Post(ShowSoundScrypt);
+        bridge.OnFocusDaw = () => Dispatcher.UIThread.Post(FocusDaw);
         bridge.Start();
         NotaThemeService.Changed += OnStudioThemeChanged;
     }
@@ -64,6 +66,15 @@ public partial class MainWindow
         if (!bridge.IsRunning)
             bridge.Start();
         SoundScryptWebView.Show(bridge.SoundScryptUrl);
+    }
+
+    // Bring the main AGENT DAW window forward (the studio windows' switcher asks for it).
+    internal void FocusDaw()
+    {
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Show();
+        Activate();
     }
 
     internal void ShowAgentRack()
