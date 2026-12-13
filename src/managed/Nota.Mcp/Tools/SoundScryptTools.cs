@@ -2,7 +2,7 @@
 // SoundScrypt MCP Tool Suite — gives Producer Bot full live control of SoundScrypt
 // inside AGENT DAW (read/write live code, playback transport, intensity, compositions,
 // stem mute/solo, and WAV/JSON export) with real-time visual feedback.
-// [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1228~1]
 
 using System.ComponentModel;
 using System.Text.Json;

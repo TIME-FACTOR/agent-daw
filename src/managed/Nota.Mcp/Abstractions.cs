@@ -190,7 +190,7 @@ public interface ISupportAccess
 
 /// <summary>Unified live bridge to Agent Rack and SoundScrypt inside AGENT DAW so the Producer Bot
 /// can inspect state, open/focus windows, and animate every knob, cable, module, and code edit live.
-/// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]</summary>
+/// [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]</summary>
 public interface IAgentStudioAccess
 {
     string BridgeUrl { get; }

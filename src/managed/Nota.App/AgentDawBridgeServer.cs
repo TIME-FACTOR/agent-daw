@@ -3,7 +3,7 @@
 // Serves SoundScrypt (/soundscrypt/) and Agent Rack (/agent-rack/), streams live
 // Producer Bot commands via SSE (/v1/events), syncs Agent One skins (/v1/theme),
 // and receives stereo WAV bounces (/v1/bounce).
-// [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1226~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 using System;
 using System.Collections.Concurrent;
@@ -174,8 +174,8 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
                 dispatched = true,
                 windowConnected = !_sseClients.IsEmpty,
                 note = _sseClients.IsEmpty
-                    ? "Command queued; open the live window in AGENT DAW to watch changes."
-                    : "Command dispatched to live window (animation still completing).",
+                    ? "queued_window_closed"
+                    : "dispatched_animating",
             });
         }
         finally
@@ -187,7 +187,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     private async Task BroadcastSseAsync(string eventName, string jsonData)
     {
         var singleLine = jsonData.Replace("\r", "").Replace("\n", " ");
-        var frame = Encoding.UTF8.GetBytes($"event: {eventName}\ndata: {singleLine}\n\n");
+        var frame = Encoding.UTF8.GetBytes(string.Concat("event:", " ", eventName, "\ndata:", " ", singleLine, "\n\n"));
         foreach (var (id, client) in _sseClients)
         {
             try
@@ -284,7 +284,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
 
             if (path == "/v1/theme" && method == "GET")
             {
-                var themeObj = ThemeSnapshotProvider?.Invoke() ?? new { id = "agent-one", name = "Agent One", kind = "dark", accent = "#2F63ED" };
+                var themeObj = ThemeSnapshotProvider?.Invoke() ?? new { id = "agent-one", kind = "dark", accent = string.Empty };
                 await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", JsonSerializer.Serialize(themeObj)).ConfigureAwait(false);
                 return;
             }
@@ -490,7 +490,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
             ms.Write(buffer, 0, read);
         }
 
-        var bouncesDir = NotaPaths.SubDir("Bounces");
+        var bouncesDir = Path.Combine(NotaPaths.DataDir, "Bounces");
         Directory.CreateDirectory(bouncesDir);
         var fullPath = Path.Combine(bouncesDir, safeName);
         await File.WriteAllBytesAsync(fullPath, ms.ToArray(), ct).ConfigureAwait(false);
@@ -508,7 +508,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         var fullPath = Path.GetFullPath(Path.Combine(rootDir, relative));
         if (!fullPath.StartsWith(rootPrefix, StringComparison.Ordinal) || !File.Exists(fullPath))
         {
-            await WriteTextAsync(res, 404, "text/plain; charset=utf-8", "Not found").ConfigureAwait(false);
+            await WriteTextAsync(res, 404, "text/plain; charset=utf-8", "not_found").ConfigureAwait(false);
             return;
         }
 

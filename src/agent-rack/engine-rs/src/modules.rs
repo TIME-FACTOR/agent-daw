@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack Eurorack Modules (19 studio-grade DSP processors)
 // Modeled on VCV Rack v2 / Fundamental open-source voltage standards.
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 use crate::dsp::{
     clamp_rail, euclidean_hit, fast_tanh, poly_blep, quantize_voct, sanitize, voct_to_hz,

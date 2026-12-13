@@ -2,11 +2,12 @@
 // Native Agent Rack host inside AGENT DAW. Opens the Agent Rack Eurorack modular studio
 // (served from AgentDawBridgeServer) inside a native macOS NSWindow + WKWebView with
 // zero Chromium bloat, falling back to the system browser on Windows/Linux.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Nota.Application.Localization;
 
 namespace Nota.App;
 
@@ -109,7 +110,7 @@ internal static class AgentRackWebView
                 if (_window == IntPtr.Zero) return false;
 
                 SendBool(_window, sel_registerName("setReleasedWhenClosed:"), false);
-                Send(_window, sel_registerName("setTitle:"), NSStringFrom("Agent Rack — AGENT DAW"));
+                Send(_window, sel_registerName("setTitle:"), NSStringFrom(Loc.T("main.agent_rack_window_title")));
                 Send(_window, sel_registerName("center"));
 
                 var darkAppearance = Send(

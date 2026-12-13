@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack WebAudio + AudioWorklet + WebMIDI Host
 // Hosts agent-rack-engine.wasm on the real-time audio thread with zero GC overhead.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 import { MODULE_SPECS } from "./modules-spec.js";
 import { encodeStereoWav } from "./vcv-compat.js";

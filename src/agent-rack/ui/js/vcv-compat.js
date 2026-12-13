@@ -2,7 +2,7 @@
 // VCV Rack v2 JSON (.vcv / patch.json) bidirectional compatibility & 16-bit Stereo WAV Encoder
 // Preserves full open-source interoperability with VCV Rack Fundamental/Core patches
 // without using any VCV trademarks or restricted CC-BY-NC/ND graphics.
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 import {
   CABLE_PALETTE,

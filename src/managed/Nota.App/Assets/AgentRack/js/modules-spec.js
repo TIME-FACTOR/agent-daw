@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Authoritative Agent Rack Module Catalog (19 Eurorack modules)
 // Shared by the Agent Rack UI, AudioWorklet bridge, VCV .vcv JSON mapper, and Producer Bot telemetry.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 export const HP_PX = 16; // 1 HP = 16 px (3U height = 380 px)
 export const RACK_U_HEIGHT = 380;

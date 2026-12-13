@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SoundScrypt & Agent Rack window lifecycles + unified AgentDawBridgeServer inside AGENT DAW.
 // Bandmate is a separate standalone product and is intentionally not inside AGENT DAW.
-// [impl->req~ao-dec-1217~1] [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1217~1] [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 using System;
 using Avalonia;

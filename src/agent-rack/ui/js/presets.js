@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Curated Factory Studio Patches for Agent Rack (Agent One)
 // Every patch is musically gain-staged, synced, and ready to play immediately.
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 import { defaultParamsFor, SIGNAL_COLORS } from "./modules-spec.js";
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
 # Build Agent Rack Rust/WASM DSP engine and sync assets into Nota.App/Assets/AgentRack.
-# [impl->req~ao-dec-1225~1]
+# [impl->req~ao-dec-1227~1]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
