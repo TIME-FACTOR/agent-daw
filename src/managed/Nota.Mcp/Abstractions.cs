@@ -187,3 +187,19 @@ public interface ISupportAccess
     /// <summary>"opened", "no-agent-one" or "failed".</summary>
     Task<string> ReportProblemAsync(string summary);
 }
+
+/// <summary>Unified live bridge to Agent Rack and SoundScrypt inside AGENT DAW so the Producer Bot
+/// can inspect state, open/focus windows, and animate every knob, cable, module, and code edit live.
+/// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]</summary>
+public interface IAgentStudioAccess
+{
+    string BridgeUrl { get; }
+    bool RackWindowConnected { get; }
+    bool SoundScryptWindowConnected { get; }
+    void OpenAgentRack();
+    void OpenSoundScrypt();
+    string GetAgentRackStateJson();
+    string GetSoundScryptStateJson();
+    Task<string> SendAgentRackCommandAsync(string commandJson, bool autoOpen = true, CancellationToken ct = default);
+    Task<string> SendSoundScryptCommandAsync(string commandJson, bool autoOpen = true, CancellationToken ct = default);
+}

@@ -82,6 +82,7 @@
             <NativeMenuItem Header="{app:T 'main.mixer_in_its_own_window'}" app:Commands.Id="view.mixerFloat" ToggleType="CheckBox"/>
             <NativeMenuItem Header="{app:T 'main.connect_phone'}" app:Commands.Id="view.connectPhone"/>
             <NativeMenuItem Header="SoundScrypt" app:Commands.Id="view.soundScrypt"/>
+            <NativeMenuItem Header="Agent Rack" app:Commands.Id="view.agentRack"/>
             <NativeMenuItem Header="{app:T 'main.articulation_maps'}" app:Commands.Id="view.articulationMaps"/>
             <NativeMenuItemSeparator/>
             <NativeMenuItem Header="{app:T 'main.toggle_browser'}" app:Commands.Id="view.toggleBrowser"/>
@@ -382,6 +383,14 @@
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource Brush.Success}"/>
               <TextBlock Text="SoundScrypt" VerticalAlignment="Center" FontWeight="SemiBold"
+                         Foreground="{Binding $parent[Button].Foreground}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="AgentRackBtn" Classes="chip" Click="OnAgentRackClick"
+                  ToolTip.Tip="Open Agent Rack (open-source Eurorack modular studio)">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource Brush.Accent}"/>
+              <TextBlock Text="Agent Rack" VerticalAlignment="Center" FontWeight="SemiBold"
                          Foreground="{Binding $parent[Button].Foreground}"/>
             </StackPanel>
           </Button>

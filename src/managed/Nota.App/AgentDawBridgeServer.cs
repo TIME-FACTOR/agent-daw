@@ -1,25 +1,64 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Local loopback HTTP server (127.0.0.1:18940) serving AGENT DAW's handshake and
-// the bundled SoundScrypt workstation UI (built from MIT Walzer + Rust/WASM engine).
-// [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1]
+// Loopback HTTP + SSE Studio Bridge for AGENT DAW (127.0.0.1:18940).
+// Serves SoundScrypt (/soundscrypt/) and Agent Rack (/agent-rack/), streams live
+// Producer Bot commands via SSE (/v1/events), syncs Agent One skins (/v1/theme),
+// and receives stereo WAV bounces (/v1/bounce).
+// [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using Nota.Infrastructure;
+using Nota.Mcp;
 
 namespace Nota.App;
 
-internal sealed class AgentDawBridgeServer : IDisposable
+public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
 {
     public const int DefaultPort = 18940;
+    private const int MaxBodyBytes = 64 * 1024 * 1024; // 64 MB cap for stereo WAV bounces
+
     private HttpListener? _listener;
     private CancellationTokenSource? _cts;
     private int _port = DefaultPort;
+
+    private readonly ConcurrentDictionary<Guid, SseClient> _sseClients = new();
+    private readonly ConcurrentDictionary<string, TaskCompletionSource<string>> _pendingAcks = new();
+
+    private string _rackStateJson = "{\"connected\":false,\"modules\":[],\"cables\":[]}";
+    private string _soundScryptStateJson = "{\"connected\":false,\"code\":\"\"}";
+    private long _rackLastSeenTicks;
+    private long _soundScryptLastSeenTicks;
+
+    public Func<object>? ThemeSnapshotProvider { get; set; }
+    public Func<int>? McpPortProvider { get; set; }
+    public Action? OnOpenAgentRack { get; set; }
+    public Action? OnOpenSoundScrypt { get; set; }
+
+    public int Port => _port;
+    public bool IsRunning => _listener?.IsListening == true;
+    public string BridgeUrl => $"http://127.0.0.1:{_port}";
+    public string SoundScryptUrl => $"http://127.0.0.1:{_port}/soundscrypt/";
+    public string AgentRackUrl => $"http://127.0.0.1:{_port}/agent-rack/";
+
+    public bool RackWindowConnected =>
+        !_sseClients.IsEmpty && (DateTime.UtcNow.Ticks - Interlocked.Read(ref _rackLastSeenTicks)) < TimeSpan.FromMinutes(15).Ticks;
+
+    public bool SoundScryptWindowConnected =>
+        !_sseClients.IsEmpty && (DateTime.UtcNow.Ticks - Interlocked.Read(ref _soundScryptLastSeenTicks)) < TimeSpan.FromMinutes(15).Ticks;
+
+    private sealed class SseClient(HttpListenerResponse response)
+    {
+        public HttpListenerResponse Response { get; } = response;
+        public SemaphoreSlim WriteLock { get; } = new(1, 1);
+    }
 
     private static readonly Dictionary<string, string> MimeTypes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -32,24 +71,26 @@ internal sealed class AgentDawBridgeServer : IDisposable
         [".svg"] = "image/svg+xml",
         [".ico"] = "image/x-icon",
         [".png"] = "image/png",
+        [".jpg"] = "image/jpeg",
+        [".webp"] = "image/webp",
         [".txt"] = "text/plain; charset=utf-8",
-        [".flac"] = "audio/flac",
+        [".woff2"] = "font/woff2",
         [".wav"] = "audio/wav",
+        [".mp3"] = "audio/mpeg",
+        [".ogg"] = "audio/ogg",
     };
 
-    public bool IsRunning => _listener?.IsListening == true;
-    public string BaseUrl => $"http://127.0.0.1:{_port}";
-    public string SoundScryptUrl => $"{BaseUrl}/soundscrypt/";
-
-    public void Start()
+    public void Start(int preferredPort = DefaultPort)
     {
-        if (_listener is not null) return;
-        for (int candidate = DefaultPort; candidate < DefaultPort + 10; candidate++)
+        if (IsRunning) return;
+
+        for (var offset = 0; offset < 12; offset++)
         {
+            var candidate = preferredPort + offset;
+            var listener = new HttpListener();
+            listener.Prefixes.Add($"http://127.0.0.1:{candidate}/");
             try
             {
-                var listener = new HttpListener();
-                listener.Prefixes.Add($"http://127.0.0.1:{candidate}/");
                 listener.Start();
                 _port = candidate;
                 _listener = listener;
@@ -64,22 +105,137 @@ internal sealed class AgentDawBridgeServer : IDisposable
         }
     }
 
-    private static string ResolveSoundScryptRoot()
+    public void OpenAgentRack() => OnOpenAgentRack?.Invoke();
+    public void OpenSoundScrypt() => OnOpenSoundScrypt?.Invoke();
+
+    public string GetAgentRackStateJson() => _rackStateJson;
+    public string GetSoundScryptStateJson() => _soundScryptStateJson;
+
+    public void BroadcastTheme(object themeSnapshot)
+    {
+        var payload = JsonSerializer.Serialize(themeSnapshot);
+        _ = BroadcastSseAsync("theme", payload);
+    }
+
+    public Task<string> SendAgentRackCommandAsync(string commandJson, bool autoOpen = true, CancellationToken ct = default)
+        => DispatchLiveCommandAsync("rack_command", commandJson, autoOpen, isRack: true, ct);
+
+    public Task<string> SendSoundScryptCommandAsync(string commandJson, bool autoOpen = true, CancellationToken ct = default)
+        => DispatchLiveCommandAsync("soundscrypt_command", commandJson, autoOpen, isRack: false, ct);
+
+    private async Task<string> DispatchLiveCommandAsync(
+        string eventName,
+        string commandJson,
+        bool autoOpen,
+        bool isRack,
+        CancellationToken ct)
+    {
+        if (autoOpen)
+        {
+            if (isRack) OpenAgentRack();
+            else OpenSoundScrypt();
+        }
+
+        // Wait briefly for a freshly opened WebView window to connect to /v1/events
+        var deadline = DateTime.UtcNow.AddSeconds(4);
+        while (_sseClients.IsEmpty && DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
+        {
+            await Task.Delay(120, ct).ConfigureAwait(false);
+        }
+
+        var ackId = Guid.NewGuid().ToString("N");
+        JsonObject cmdObj;
+        try
+        {
+            cmdObj = JsonNode.Parse(commandJson)?.AsObject() ?? new JsonObject();
+        }
+        catch
+        {
+            return "{\"ok\":false,\"error\":\"invalid_command_json\"}";
+        }
+        cmdObj["ackId"] = ackId;
+
+        var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _pendingAcks[ackId] = tcs;
+
+        try
+        {
+            await BroadcastSseAsync(eventName, cmdObj.ToJsonString()).ConfigureAwait(false);
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(25));
+            using var reg = timeoutCts.Token.Register(() => tcs.TrySetCanceled());
+            return await tcs.Task.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return JsonSerializer.Serialize(new
+            {
+                ok = !_sseClients.IsEmpty,
+                dispatched = true,
+                windowConnected = !_sseClients.IsEmpty,
+                note = _sseClients.IsEmpty
+                    ? "Command queued; open the live window in AGENT DAW to watch changes."
+                    : "Command dispatched to live window (animation still completing).",
+            });
+        }
+        finally
+        {
+            _pendingAcks.TryRemove(ackId, out _);
+        }
+    }
+
+    private async Task BroadcastSseAsync(string eventName, string jsonData)
+    {
+        var singleLine = jsonData.Replace("\r", "").Replace("\n", " ");
+        var frame = Encoding.UTF8.GetBytes($"event: {eventName}\ndata: {singleLine}\n\n");
+        foreach (var (id, client) in _sseClients)
+        {
+            try
+            {
+                await client.WriteLock.WaitAsync().ConfigureAwait(false);
+                try
+                {
+                    await client.Response.OutputStream.WriteAsync(frame).ConfigureAwait(false);
+                    await client.Response.OutputStream.FlushAsync().ConfigureAwait(false);
+                }
+                finally
+                {
+                    client.WriteLock.Release();
+                }
+            }
+            catch
+            {
+                if (_sseClients.TryRemove(id, out var dead))
+                {
+                    try { dead.Response.Close(); } catch { }
+                    dead.WriteLock.Dispose();
+                }
+            }
+        }
+    }
+
+    private static string ResolveAssetRoot(string folderName)
     {
         var baseDir = AppContext.BaseDirectory;
-        var direct = Path.Combine(baseDir, "Assets", "SoundScrypt");
+        var direct = Path.Combine(baseDir, "Assets", folderName);
         if (Directory.Exists(direct)) return Path.GetFullPath(direct);
-        var macResources = Path.GetFullPath(Path.Combine(baseDir, "..", "Resources", "Assets", "SoundScrypt"));
+        var macResources = Path.GetFullPath(Path.Combine(baseDir, "..", "Resources", "Assets", folderName));
         if (Directory.Exists(macResources)) return macResources;
         return Path.GetFullPath(direct);
     }
 
-    private static async Task ServeLoopAsync(HttpListener listener, CancellationToken ct)
+    private static bool IsAllowedOrigin(HttpListenerRequest req)
     {
-        var soundScryptRoot = ResolveSoundScryptRoot();
-        var rootPrefix = soundScryptRoot.EndsWith(Path.DirectorySeparatorChar)
-            ? soundScryptRoot
-            : soundScryptRoot + Path.DirectorySeparatorChar;
+        var origin = req.Headers["Origin"];
+        if (string.IsNullOrEmpty(origin)) return true;
+        return origin.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase)
+            || origin.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task ServeLoopAsync(HttpListener listener, CancellationToken ct)
+    {
+        var soundScryptRoot = ResolveAssetRoot("SoundScrypt");
+        var agentRackRoot = ResolveAssetRoot("AgentRack");
 
         while (!ct.IsCancellationRequested && listener.IsListening)
         {
@@ -87,64 +243,299 @@ internal sealed class AgentDawBridgeServer : IDisposable
             try { ctx = await listener.GetContextAsync().ConfigureAwait(false); }
             catch { break; }
 
-            _ = Task.Run(async () =>
+            _ = Task.Run(() => HandleRequestAsync(ctx, soundScryptRoot, agentRackRoot, ct), ct);
+        }
+    }
+
+    private async Task HandleRequestAsync(
+        HttpListenerContext ctx,
+        string soundScryptRoot,
+        string agentRackRoot,
+        CancellationToken ct)
+    {
+        try
+        {
+            if (!IsAllowedOrigin(ctx.Request))
             {
+                await WriteTextAsync(ctx.Response, 403, "application/json; charset=utf-8", "{\"error\":\"forbidden_origin\"}").ConfigureAwait(false);
+                return;
+            }
+
+            var path = ctx.Request.Url?.AbsolutePath ?? "/";
+            var method = ctx.Request.HttpMethod.ToUpperInvariant();
+
+            if (path == "/v1/handshake" && method == "GET")
+            {
+                var body = JsonSerializer.Serialize(new
+                {
+                    app = "agent-daw",
+                    protocolVersion = "2.0.0",
+                    dawVersion = "1.0.0",
+                    bridgeUrl = BridgeUrl,
+                    mcpPort = McpPortProvider?.Invoke() ?? 3900,
+                    features = new[] { "soundscrypt", "agent-rack", "daw-mcp", "producer-live-control" },
+                    rackConnected = RackWindowConnected,
+                    soundScryptConnected = SoundScryptWindowConnected,
+                    theme = ThemeSnapshotProvider?.Invoke(),
+                });
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", body).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/v1/theme" && method == "GET")
+            {
+                var themeObj = ThemeSnapshotProvider?.Invoke() ?? new { id = "agent-one", name = "Agent One", kind = "dark", accent = "#2F63ED" };
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", JsonSerializer.Serialize(themeObj)).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/v1/events" && method == "GET")
+            {
+                await HandleSseAsync(ctx, ct).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/v1/rack/state")
+            {
+                if (method == "GET")
+                {
+                    await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", _rackStateJson).ConfigureAwait(false);
+                    return;
+                }
+                if (method == "POST")
+                {
+                    var raw = await ReadBodyTextAsync(ctx.Request, 4 * 1024 * 1024, ct).ConfigureAwait(false);
+                    HandleStatePost(raw, isRack: true);
+                    await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", "{\"ok\":true}").ConfigureAwait(false);
+                    return;
+                }
+            }
+
+            if (path == "/v1/rack/command" && method == "POST")
+            {
+                var raw = await ReadBodyTextAsync(ctx.Request, 4 * 1024 * 1024, ct).ConfigureAwait(false);
+                var autoOpen = !string.Equals(ctx.Request.QueryString["autoOpen"], "false", StringComparison.OrdinalIgnoreCase);
+                var result = await SendAgentRackCommandAsync(raw, autoOpen, ct).ConfigureAwait(false);
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", result).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/v1/soundscrypt/state")
+            {
+                if (method == "GET")
+                {
+                    await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", _soundScryptStateJson).ConfigureAwait(false);
+                    return;
+                }
+                if (method == "POST")
+                {
+                    var raw = await ReadBodyTextAsync(ctx.Request, 4 * 1024 * 1024, ct).ConfigureAwait(false);
+                    HandleStatePost(raw, isRack: false);
+                    await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", "{\"ok\":true}").ConfigureAwait(false);
+                    return;
+                }
+            }
+
+            if (path == "/v1/soundscrypt/command" && method == "POST")
+            {
+                var raw = await ReadBodyTextAsync(ctx.Request, 4 * 1024 * 1024, ct).ConfigureAwait(false);
+                var autoOpen = !string.Equals(ctx.Request.QueryString["autoOpen"], "false", StringComparison.OrdinalIgnoreCase);
+                var result = await SendSoundScryptCommandAsync(raw, autoOpen, ct).ConfigureAwait(false);
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", result).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/v1/bounce" && method == "POST")
+            {
+                await HandleBounceUploadAsync(ctx, ct).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/soundscrypt")
+            {
+                ctx.Response.StatusCode = 302;
+                ctx.Response.RedirectLocation = "/soundscrypt/";
+                ctx.Response.Close();
+                return;
+            }
+
+            if (path.StartsWith("/soundscrypt/", StringComparison.Ordinal))
+            {
+                await ServeStaticFileAsync(ctx.Response, soundScryptRoot, path["/soundscrypt/".Length..], ct).ConfigureAwait(false);
+                return;
+            }
+
+            if (path == "/agent-rack")
+            {
+                ctx.Response.StatusCode = 302;
+                ctx.Response.RedirectLocation = "/agent-rack/";
+                ctx.Response.Close();
+                return;
+            }
+
+            if (path.StartsWith("/agent-rack/", StringComparison.Ordinal))
+            {
+                await ServeStaticFileAsync(ctx.Response, agentRackRoot, path["/agent-rack/".Length..], ct).ConfigureAwait(false);
+                return;
+            }
+
+            await WriteTextAsync(ctx.Response, 404, "application/json; charset=utf-8", "{\"error\":\"not_found\"}").ConfigureAwait(false);
+        }
+        catch
+        {
+            try { ctx.Response.Close(); } catch { }
+        }
+    }
+
+    private async Task HandleSseAsync(HttpListenerContext ctx, CancellationToken ct)
+    {
+        var id = Guid.NewGuid();
+        var res = ctx.Response;
+        res.StatusCode = 200;
+        res.ContentType = "text/event-stream; charset=utf-8";
+        res.Headers["Cache-Control"] = "no-cache";
+        res.Headers["Connection"] = "keep-alive";
+        res.SendChunked = true;
+
+        var client = new SseClient(res);
+        _sseClients[id] = client;
+        try
+        {
+            var hello = Encoding.UTF8.GetBytes("event: connected\ndata: {\"ok\":true}\n\n");
+            await res.OutputStream.WriteAsync(hello, ct).ConfigureAwait(false);
+            await res.OutputStream.FlushAsync(ct).ConfigureAwait(false);
+
+            while (!ct.IsCancellationRequested && _sseClients.ContainsKey(id))
+            {
+                await Task.Delay(TimeSpan.FromSeconds(15), ct).ConfigureAwait(false);
+                var ping = Encoding.UTF8.GetBytes(": keepalive\n\n");
+                await client.WriteLock.WaitAsync(ct).ConfigureAwait(false);
                 try
                 {
-                    var path = ctx.Request.Url?.AbsolutePath ?? "/";
-                    if (path == "/v1/handshake")
-                    {
-                        var body = JsonSerializer.Serialize(new
-                        {
-                            app = "agent-daw",
-                            protocolVersion = "1.0.0",
-                            dawVersion = "1.0.0",
-                            features = new[] { "soundscrypt" },
-                        });
-                        await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", body).ConfigureAwait(false);
-                        return;
-                    }
-
-                    if (path == "/soundscrypt")
-                    {
-                        ctx.Response.StatusCode = 302;
-                        ctx.Response.RedirectLocation = "/soundscrypt/";
-                        ctx.Response.Close();
-                        return;
-                    }
-
-                    if (path.StartsWith("/soundscrypt/", StringComparison.Ordinal))
-                    {
-                        var relative = Uri.UnescapeDataString(path["/soundscrypt/".Length..]);
-                        if (string.IsNullOrEmpty(relative)) relative = "index.html";
-                        relative = relative.Replace('/', Path.DirectorySeparatorChar);
-                        var fullPath = Path.GetFullPath(Path.Combine(soundScryptRoot, relative));
-                        if (!fullPath.StartsWith(rootPrefix, StringComparison.Ordinal) || !File.Exists(fullPath))
-                        {
-                            await WriteTextAsync(ctx.Response, 404, "text/plain; charset=utf-8", "Not found").ConfigureAwait(false);
-                            return;
-                        }
-
-                        var ext = Path.GetExtension(fullPath);
-                        var mime = MimeTypes.TryGetValue(ext, out var known) ? known : "application/octet-stream";
-                        var bytes = await File.ReadAllBytesAsync(fullPath, ct).ConfigureAwait(false);
-                        ctx.Response.StatusCode = 200;
-                        ctx.Response.ContentType = mime;
-                        ctx.Response.Headers["Cache-Control"] = ext == ".html" ? "no-cache" : "public, max-age=3600";
-                        ctx.Response.ContentLength64 = bytes.Length;
-                        await ctx.Response.OutputStream.WriteAsync(bytes, ct).ConfigureAwait(false);
-                        ctx.Response.Close();
-                        return;
-                    }
-
-                    await WriteTextAsync(ctx.Response, 404, "application/json; charset=utf-8", "{\"error\":\"not_found\"}").ConfigureAwait(false);
+                    await res.OutputStream.WriteAsync(ping, ct).ConfigureAwait(false);
+                    await res.OutputStream.FlushAsync(ct).ConfigureAwait(false);
                 }
-                catch
+                finally
                 {
-                    try { ctx.Response.Close(); } catch { }
+                    client.WriteLock.Release();
                 }
-            }, ct);
+            }
         }
+        catch
+        {
+            // Client disconnected
+        }
+        finally
+        {
+            _sseClients.TryRemove(id, out _);
+            try { res.Close(); } catch { }
+            client.WriteLock.Dispose();
+        }
+    }
+
+    private void HandleStatePost(string raw, bool isRack)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("state", out var stateEl))
+            {
+                var serialized = stateEl.GetRawText();
+                if (isRack)
+                {
+                    _rackStateJson = serialized;
+                    Interlocked.Exchange(ref _rackLastSeenTicks, DateTime.UtcNow.Ticks);
+                }
+                else
+                {
+                    _soundScryptStateJson = serialized;
+                    Interlocked.Exchange(ref _soundScryptLastSeenTicks, DateTime.UtcNow.Ticks);
+                }
+            }
+            if (root.TryGetProperty("ackId", out var ackEl) && ackEl.ValueKind == JsonValueKind.String)
+            {
+                var ackId = ackEl.GetString();
+                if (!string.IsNullOrEmpty(ackId) && _pendingAcks.TryRemove(ackId, out var tcs))
+                {
+                    var ackPayload = root.TryGetProperty("ackResult", out var resEl)
+                        ? resEl.GetRawText()
+                        : "{\"ok\":true}";
+                    tcs.TrySetResult(ackPayload);
+                }
+            }
+        }
+        catch { /* ignore malformed telemetry */ }
+    }
+
+    private async Task HandleBounceUploadAsync(HttpListenerContext ctx, CancellationToken ct)
+    {
+        var rawName = ctx.Request.QueryString["name"] ?? $"agent-rack-bounce-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.wav";
+        var safeName = Path.GetFileName(rawName);
+        foreach (var c in Path.GetInvalidFileNameChars()) safeName = safeName.Replace(c, '-');
+        if (!safeName.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)) safeName += ".wav";
+
+        using var ms = new MemoryStream();
+        var buffer = new byte[65536];
+        int read;
+        long total = 0;
+        while ((read = await ctx.Request.InputStream.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        {
+            total += read;
+            if (total > MaxBodyBytes)
+            {
+                await WriteTextAsync(ctx.Response, 413, "application/json; charset=utf-8", "{\"error\":\"bounce_too_large\"}").ConfigureAwait(false);
+                return;
+            }
+            ms.Write(buffer, 0, read);
+        }
+
+        var bouncesDir = NotaPaths.SubDir("Bounces");
+        Directory.CreateDirectory(bouncesDir);
+        var fullPath = Path.Combine(bouncesDir, safeName);
+        await File.WriteAllBytesAsync(fullPath, ms.ToArray(), ct).ConfigureAwait(false);
+
+        var resp = JsonSerializer.Serialize(new { ok = true, file = safeName, path = fullPath, bytes = total });
+        await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", resp).ConfigureAwait(false);
+    }
+
+    private static async Task ServeStaticFileAsync(HttpListenerResponse res, string rootDir, string rawRelative, CancellationToken ct)
+    {
+        var rootPrefix = rootDir.EndsWith(Path.DirectorySeparatorChar) ? rootDir : rootDir + Path.DirectorySeparatorChar;
+        var relative = Uri.UnescapeDataString(rawRelative);
+        if (string.IsNullOrEmpty(relative)) relative = "index.html";
+        relative = relative.Replace('/', Path.DirectorySeparatorChar);
+        var fullPath = Path.GetFullPath(Path.Combine(rootDir, relative));
+        if (!fullPath.StartsWith(rootPrefix, StringComparison.Ordinal) || !File.Exists(fullPath))
+        {
+            await WriteTextAsync(res, 404, "text/plain; charset=utf-8", "Not found").ConfigureAwait(false);
+            return;
+        }
+
+        var ext = Path.GetExtension(fullPath);
+        var mime = MimeTypes.TryGetValue(ext, out var known) ? known : "application/octet-stream";
+        var bytes = await File.ReadAllBytesAsync(fullPath, ct).ConfigureAwait(false);
+        res.StatusCode = 200;
+        res.ContentType = mime;
+        res.Headers["Cache-Control"] = ext is ".html" or ".js" or ".css" ? "no-cache" : "public, max-age=3600";
+        res.ContentLength64 = bytes.Length;
+        await res.OutputStream.WriteAsync(bytes, ct).ConfigureAwait(false);
+        res.Close();
+    }
+
+    private static async Task<string> ReadBodyTextAsync(HttpListenerRequest req, int maxBytes, CancellationToken ct)
+    {
+        using var ms = new MemoryStream();
+        var buf = new byte[16384];
+        int n;
+        int total = 0;
+        while ((n = await req.InputStream.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+        {
+            total += n;
+            if (total > maxBytes) throw new InvalidOperationException("Request body too large.");
+            ms.Write(buf, 0, n);
+        }
+        return Encoding.UTF8.GetString(ms.ToArray());
     }
 
     private static async Task WriteTextAsync(HttpListenerResponse res, int status, string contentType, string body)
@@ -160,6 +551,12 @@ internal sealed class AgentDawBridgeServer : IDisposable
     public void Dispose()
     {
         try { _cts?.Cancel(); } catch { }
+        foreach (var (_, client) in _sseClients)
+        {
+            try { client.Response.Close(); } catch { }
+            client.WriteLock.Dispose();
+        }
+        _sseClients.Clear();
         try { _listener?.Stop(); _listener?.Close(); } catch { }
         _listener = null;
     }

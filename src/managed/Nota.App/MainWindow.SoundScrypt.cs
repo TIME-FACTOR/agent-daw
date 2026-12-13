@@ -1,33 +1,76 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// SoundScrypt window lifecycle & local loopback server inside AGENT DAW.
+// SoundScrypt & Agent Rack window lifecycles + unified AgentDawBridgeServer inside AGENT DAW.
 // Bandmate is a separate standalone product and is intentionally not inside AGENT DAW.
-// [impl->req~ao-dec-1217~1] [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1]
+// [impl->req~ao-dec-1217~1] [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
 
+using System;
+using Avalonia;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using Nota.Application;
 
 namespace Nota.App;
 
 public partial class MainWindow
 {
-    private readonly AgentDawBridgeServer _agentDawBridge = new();
+    private AgentDawBridgeServer AgentDawBridge => App.Services.GetRequiredService<AgentDawBridgeServer>();
 
     private void InitAgentDawStudio()
     {
-        _agentDawBridge.Start();
+        var bridge = AgentDawBridge;
+        var settings = App.Services.GetRequiredService<ISettingsService>();
+        bridge.ThemeSnapshotProvider = BuildCurrentThemeSnapshot;
+        bridge.McpPortProvider = () => settings.Current.McpPort;
+        bridge.OnOpenAgentRack = () => Dispatcher.UIThread.Post(ShowAgentRack);
+        bridge.OnOpenSoundScrypt = () => Dispatcher.UIThread.Post(ShowSoundScrypt);
+        bridge.Start();
+        NotaThemeService.Changed += OnStudioThemeChanged;
+    }
+
+    private void OnStudioThemeChanged()
+    {
+        try { AgentDawBridge.BroadcastTheme(BuildCurrentThemeSnapshot()); } catch { }
+    }
+
+    private static object BuildCurrentThemeSnapshot()
+    {
+        var isLight = Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Light;
+        var accent = NotaPalette.Accent.Color;
+        var accentHex = $"#{accent.R:X2}{accent.G:X2}{accent.B:X2}";
+        return new
+        {
+            id = NotaThemeService.Choice.Single ?? "agent-one",
+            kind = isLight ? "light" : "dark",
+            accent = accentHex,
+        };
     }
 
     private void DisposeAgentDawStudio()
     {
+        NotaThemeService.Changed -= OnStudioThemeChanged;
         SoundScryptWebView.Close();
-        _agentDawBridge.Dispose();
+        AgentRackWebView.Close();
+        AgentDawBridge.Dispose();
     }
 
     private void OnSoundScryptClick(object? sender, RoutedEventArgs e) => ShowSoundScrypt();
+    private void OnAgentRackClick(object? sender, RoutedEventArgs e) => ShowAgentRack();
 
     internal void ShowSoundScrypt()
     {
-        if (!_agentDawBridge.IsRunning)
-            _agentDawBridge.Start();
-        SoundScryptWebView.Show(_agentDawBridge.SoundScryptUrl);
+        var bridge = AgentDawBridge;
+        if (!bridge.IsRunning)
+            bridge.Start();
+        SoundScryptWebView.Show(bridge.SoundScryptUrl);
+    }
+
+    internal void ShowAgentRack()
+    {
+        var bridge = AgentDawBridge;
+        if (!bridge.IsRunning)
+            bridge.Start();
+        AgentRackWebView.Show(bridge.AgentRackUrl);
     }
 }

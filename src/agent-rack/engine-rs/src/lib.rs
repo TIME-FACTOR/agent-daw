@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Agent Rack WASM Entry Point & DSP Verification / Duress Test Suite
+// [impl->req~ao-dec-1225~1]
+
+pub mod dsp;
+pub mod engine;
+pub mod modules;
+
+use engine::RackEngine;
+
+static mut ENGINE: Option<RackEngine> = None;
+
+#[allow(static_mut_refs)]
+fn engine_mut() -> &'static mut RackEngine {
+    unsafe {
+        if ENGINE.is_none() {
+            ENGINE = Some(RackEngine::new(48_000.0));
+        }
+        ENGINE.as_mut().unwrap()
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn rack_init(sample_rate: f32) {
+    unsafe {
+        ENGINE = Some(RackEngine::new(sample_rate));
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn rack_reset() {
+    engine_mut().clear();
+}
+
+#[no_mangle]
+pub extern "C" fn rack_set_sample_rate(sample_rate: f32) {
+    engine_mut().set_sample_rate(sample_rate);
+}
+
+#[no_mangle]
+pub extern "C" fn rack_add_module(id: u32, kind: u32) -> i32 {
+    engine_mut().add_module(id, kind)
+}
+
+#[no_mangle]
+pub extern "C" fn rack_remove_module(id: u32) -> i32 {
+    if engine_mut().remove_module(id) { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn rack_set_param(id: u32, param_idx: u32, value: f32) -> i32 {
+    if engine_mut().set_param(id, param_idx, value) { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn rack_get_param(id: u32, param_idx: u32) -> f32 {
+    engine_mut().get_param(id, param_idx)
+}
+
+#[no_mangle]
+pub extern "C" fn rack_add_cable(
+    cable_id: u32,
+    src_module_id: u32,
+    src_port: u32,
+    dst_module_id: u32,
+    dst_port: u32,
+) -> i32 {
+    engine_mut().add_cable(cable_id, src_module_id, src_port, dst_module_id, dst_port)
+}
+
+#[no_mangle]
+pub extern "C" fn rack_remove_cable(cable_id: u32) -> i32 {
+    if engine_mut().remove_cable(cable_id) { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn rack_clear_cables() {
+    engine_mut().clear_cables();
+}
+
+#[no_mangle]
+pub extern "C" fn rack_midi_note_on(note: i32, velocity: f32) {
+    engine_mut().midi_note_on(note, velocity);
+}
+
+#[no_mangle]
+pub extern "C" fn rack_midi_note_off(note: i32) {
+    engine_mut().midi_note_off(note);
+}
+
+#[no_mangle]
+pub extern "C" fn rack_process(frames: u32) {
+    engine_mut().process_block(frames as usize);
+}
+
+#[no_mangle]
+pub extern "C" fn rack_out_l_ptr() -> *const f32 {
+    engine_mut().out_l.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn rack_out_r_ptr() -> *const f32 {
+    engine_mut().out_r.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn rack_scope_ptr() -> *const f32 {
+    engine_mut().scope_buf.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn rack_telemetry_ptr() -> *const f32 {
+    engine_mut().telemetry_buf.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn rack_meter_l() -> f32 {
+    engine_mut().master_meter_l
+}
+
+#[no_mangle]
+pub extern "C" fn rack_meter_r() -> f32 {
+    engine_mut().master_meter_r
+}
+
+#[no_mangle]
+pub extern "C" fn rack_limiter_gr() -> f32 {
+    engine_mut().master_limiter_gr
+}
+
+#[no_mangle]
+pub extern "C" fn rack_module_telemetry(id: u32, channel: u32) -> f32 {
+    engine_mut().module_telemetry(id, channel)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::dsp::{euclidean_hit, quantize_voct, voct_to_hz, FREQ_C4};
+    use super::engine::RackEngine;
+    use super::modules::ModuleKind;
+
+    // [utest->req~ao-dec-1225~1]
+    #[test]
+    fn voct_standard_matches_vcv_c4_across_octaves() {
+        assert!((voct_to_hz(0.0) - FREQ_C4).abs() < 0.01);
+        assert!((voct_to_hz(1.0) - FREQ_C4 * 2.0).abs() < 0.02);
+        assert!((voct_to_hz(-1.0) - FREQ_C4 * 0.5).abs() < 0.01);
+        assert!((voct_to_hz(0.75) - 440.0).abs() < 0.05); // A4 = +9 semitones = +0.75V
+    }
+
+    // [utest->req~ao-dec-1225~1]
+    #[test]
+    fn bjorklund_euclidean_distributes_exact_hit_counts() {
+        for &(steps, hits) in &[(16, 5), (16, 7), (8, 3), (12, 5), (16, 0), (16, 16)] {
+            let count = (0..steps).filter(|&s| euclidean_hit(s, steps, hits, 0)).count() as u32;
+            assert_eq!(count, hits, "E({hits},{steps}) must emit exact hit count");
+        }
+    }
+
+    // [utest->req~ao-dec-1225~1]
+    #[test]
+    fn quantizer_snaps_to_minor_pentatonic_degrees() {
+        // Minor pentatonic degrees: 0, 3, 5, 7, 10
+        let allowed = [0, 3, 5, 7, 10];
+        for semi in -24..=24 {
+            let q = quantize_voct(semi as f32 / 12.0, 6, 0);
+            let deg = ((q * 12.0).round() as i32).rem_euclid(12);
+            assert!(allowed.contains(&deg), "quantized degree {deg} not in minor pentatonic");
+        }
+    }
+
+    // [utest->req~ao-dec-1225~1]
+    #[test]
+    fn vco_through_ladder_vcf_vca_audio_out_produces_clean_audible_energy() {
+        let mut eng = RackEngine::new(48_000.0);
+        assert!(eng.add_module(1, ModuleKind::Vco as u32) >= 0);
+        assert!(eng.add_module(2, ModuleKind::VcfLadder as u32) >= 0);
+        assert!(eng.add_module(3, ModuleKind::AudioOut as u32) >= 0);
+
+        // VCO Saw (port 2) -> VCF In (port 0) -> AudioOut L/R (ports 0, 1)
+        assert!(eng.add_cable(1, 1, 2, 2, 0) >= 0);
+        assert!(eng.add_cable(2, 2, 0, 3, 0) >= 0);
+        assert!(eng.add_cable(3, 2, 0, 3, 1) >= 0);
+
+        let mut peak = 0.0_f32;
+        for _ in 0..16 {
+            eng.process_block(128);
+            for i in 0..128 {
+                let l = eng.out_l[i];
+                let r = eng.out_r[i];
+                assert!(l.is_finite() && r.is_finite());
+                assert!(l.abs() <= 1.0 && r.abs() <= 1.0);
+                peak = peak.max(l.abs());
+            }
+        }
+        assert!(peak > 0.25, "Expected strong audible signal, got peak={peak}");
+
+        // Lowering cutoff heavily must reduce high-frequency energy
+        eng.set_param(2, 0, 80.0);
+        eng.set_param(2, 1, 0.0);
+        for _ in 0..16 {
+            eng.process_block(128);
+        }
+        let mut energy_low_cut = 0.0_f32;
+        for i in 0..128 {
+            energy_low_cut += eng.out_l[i] * eng.out_l[i];
+        }
+        eng.set_param(2, 0, 14000.0);
+        for _ in 0..16 {
+            eng.process_block(128);
+        }
+        let mut energy_high_cut = 0.0_f32;
+        for i in 0..128 {
+            energy_high_cut += eng.out_l[i] * eng.out_l[i];
+        }
+        assert!(
+            energy_high_cut > energy_low_cut * 1.4,
+            "Ladder filter cutoff sweep failed: low={energy_low_cut}, high={energy_high_cut}"
+        );
+    }
+
+    // [utest->req~ao-dec-1225~1]
+    #[test]
+    fn duress_extreme_feedback_and_nan_injection_stays_bounded_and_finite() {
+        let mut eng = RackEngine::new(48_000.0);
+        eng.add_module(1, ModuleKind::Clock as u32);
+        eng.add_module(2, ModuleKind::Vco as u32);
+        eng.add_module(3, ModuleKind::Wavetable as u32);
+        eng.add_module(4, ModuleKind::VcfLadder as u32);
+        eng.add_module(5, ModuleKind::Wavefolder as u32);
+        eng.add_module(6, ModuleKind::TapeDelay as u32);
+        eng.add_module(7, ModuleKind::ShimmerVerb as u32);
+        eng.add_module(8, ModuleKind::Drum as u32);
+        eng.add_module(9, ModuleKind::AudioOut as u32);
+
+        // Brutal cross-FM & self-oscillating feedback ring
+        eng.set_param(2, 3, 1.0); // max FM
+        eng.set_param(2, 4, 1.0); // exp FM
+        eng.set_param(4, 1, 1.05); // max ladder self-oscillation
+        eng.set_param(4, 2, 5.0); // max drive
+        eng.set_param(5, 0, 7.0); // max wavefold
+        eng.set_param(6, 2, 0.92); // high delay feedback
+        eng.set_param(7, 1, 0.96); // max reverb decay
+        eng.set_param(7, 3, 0.65); // max shimmer
+        eng.set_param(2, 0, f32::NAN); // attempt NaN injection
+
+        eng.add_cable(1, 2, 2, 3, 3); // VCO -> WT FM
+        eng.add_cable(2, 3, 0, 2, 1); // WT -> VCO FM (feedback loop)
+        eng.add_cable(3, 3, 0, 4, 0); // WT -> VCF
+        eng.add_cable(4, 4, 0, 5, 0); // VCF -> Fold
+        eng.add_cable(5, 5, 0, 6, 0); // Fold -> Delay
+        eng.add_cable(6, 6, 0, 4, 0); // Delay -> VCF (feedback ring!)
+        eng.add_cable(7, 6, 0, 7, 0); // Delay -> Reverb
+        eng.add_cable(8, 6, 1, 7, 1);
+        eng.add_cable(9, 1, 0, 8, 0); // Clock -> Drum kick
+        eng.add_cable(10, 7, 0, 9, 0); // Reverb -> Out L
+        eng.add_cable(11, 7, 1, 9, 1); // Reverb -> Out R
+        eng.add_cable(12, 8, 0, 9, 0); // Drum -> Out L
+
+        // Soak test: ~100,000 samples (2+ seconds of extreme feedback)
+        for block in 0..780 {
+            if block == 200 {
+                eng.remove_cable(6); // hot-unplug mid-stream
+            }
+            if block == 400 {
+                eng.add_cable(6, 6, 0, 4, 0); // hot-replug mid-stream
+            }
+            eng.process_block(128);
+            for i in 0..128 {
+                let l = eng.out_l[i];
+                let r = eng.out_r[i];
+                assert!(l.is_finite() && r.is_finite(), "Non-finite sample at block {block}:{i}");
+                assert!(
+                    l.abs() <= 1.0 && r.abs() <= 1.0,
+                    "Brickwall safety violated at block {block}:{i}: l={l} r={r}"
+                );
+            }
+        }
+    }
+
+    // [utest->req~ao-dec-1225~1]
+    #[test]
+    fn midi_legato_stack_and_adsr_respond_accurately() {
+        let mut eng = RackEngine::new(48_000.0);
+        eng.add_module(1, ModuleKind::MidiCv as u32);
+        eng.add_module(2, ModuleKind::Adsr as u32);
+        eng.add_cable(1, 1, 1, 2, 0); // MIDI Gate -> ADSR Gate
+
+        eng.set_param(2, 0, 0.01); // fast 10ms attack
+        eng.midi_note_on(60, 0.9); // C4
+        for _ in 0..12 {
+            eng.process_block(128);
+        }
+        let env_high = eng.module_telemetry(2, 0);
+        assert!(env_high > 0.4, "ADSR must rise when MIDI note held, got {env_high}");
+
+        // Hold second note C5, release C5 -> should return smoothly to C4 with gate still high
+        eng.midi_note_on(72, 1.0);
+        eng.process_block(128);
+        eng.midi_note_off(72);
+        eng.process_block(128);
+        assert_eq!(eng.module_telemetry(1, 0), 1.0, "Gate stays high while C4 still held");
+
+        eng.midi_note_off(60);
+        for _ in 0..200 {
+            eng.process_block(128);
+        }
+        assert_eq!(eng.module_telemetry(1, 0), 0.0, "Gate drops after final note released");
+        assert!(eng.module_telemetry(2, 0) < 0.05, "ADSR must decay to ~0 after release");
+    }
+}
