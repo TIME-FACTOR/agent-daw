@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Agent Rack — Open-Source Eurorack Modular Studio inside AGENT DAW by Agent One -->
+<!-- [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1] -->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000000" />
+    <title>Agent Rack — AGENT DAW</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="ar-shell">
+      <!-- Top Precision Studio Bar -->
+      <header class="ar-topbar">
+        <div class="ar-brand-group">
+          <div class="ar-logo" title="Agent Rack by Agent One">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="8.5" cy="9.5" r="2.2" fill="currentColor" />
+              <circle cx="15.5" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.6" />
+              <path d="M8.5 11.8 C8.5 16.8, 15.5 16.8, 15.5 11.8" stroke="#42D99B" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="ar-title-stack">
+            <span class="ar-title">AGENT RACK</span>
+            <span class="ar-subtitle">AGENT ONE MODULAR</span>
+          </div>
+
+          <div class="ar-divider"></div>
+
+          <label class="ar-preset-wrap" title="Factory Studio Patches">
+            <span class="ar-micro-label">PATCH</span>
+            <select id="presetSelect" class="ar-select"></select>
+          </label>
+        </div>
+
+        <div class="ar-transport-group">
+          <button id="audioToggleBtn" class="ar-btn ar-btn-primary" title="Start / Pause Real-Time WASM Audio Engine (Space)">
+            <span class="ar-dot" id="audioDot"></span>
+            <span id="audioLabel">Power Audio</span>
+          </button>
+
+          <div class="ar-readout-pill" title="Master Tempo">
+            <span class="ar-micro-label">BPM</span>
+            <span id="bpmReadout" class="ar-mono">126.0</span>
+          </div>
+
+          <button id="recBtn" class="ar-btn ar-btn-rec" title="Record Stereo 48 kHz WAV">
+            <span class="ar-rec-dot"></span>
+            <span id="recLabel">REC</span>
+          </button>
+
+          <div class="ar-meter-cluster" title="Master Output L/R & Real-Time DSP Load">
+            <div class="ar-mini-meters">
+              <div class="ar-meter-track"><div id="topMeterL" class="ar-meter-fill"></div></div>
+              <div class="ar-meter-track"><div id="topMeterR" class="ar-meter-fill"></div></div>
+            </div>
+            <span id="dspReadout" class="ar-mono ar-dsp-text">DSP 0.0%</span>
+          </div>
+        </div>
+
+        <div class="ar-actions-group">
+          <button id="addModuleBtn" class="ar-btn" title="Open Module Library (M)">
+            <span>+ Module</span>
+          </button>
+
+          <label class="ar-slider-pill" title="Patch Cable Opacity">
+            <span class="ar-micro-label">CABLES</span>
+            <input id="cableOpacity" type="range" min="0.2" max="1" step="0.05" value="0.88" />
+          </label>
+
+          <div class="ar-zoom-group">
+            <button id="zoomOutBtn" class="ar-icon-btn" title="Zoom Out">−</button>
+            <button id="zoomFitBtn" class="ar-icon-btn ar-mono" title="Fit Rack">100%</button>
+            <button id="zoomInBtn" class="ar-icon-btn" title="Zoom In">+</button>
+          </div>
+
+          <button id="undoBtn" class="ar-icon-btn" title="Undo (Cmd+Z)">↶</button>
+          <button id="vcvImportBtn" class="ar-btn ar-btn-ghost" title="Import VCV (.vcv / .json) or Agent Rack (.arack) Patch">Import</button>
+          <button id="vcvExportBtn" class="ar-btn ar-btn-ghost" title="Export VCV v2 Compatible JSON Patch">Export .vcv</button>
+          <button id="themeBtn" class="ar-icon-btn" title="Toggle Agent One Dark / Daylight Skin">◐</button>
+
+          <button id="producerStatusBtn" class="ar-producer-pill" title="Producer Bot Live Bridge Status">
+            <span class="ar-producer-dot" id="producerDot"></span>
+            <span id="producerStatusLabel">Producer Ready</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <div class="ar-workspace">
+        <!-- Module Library Drawer -->
+        <aside id="moduleDrawer" class="ar-drawer" aria-hidden="true">
+          <div class="ar-drawer-head">
+            <div>
+              <div class="ar-drawer-title">Module Library</div>
+              <div class="ar-drawer-sub">19 Agent One Eurorack DSP modules · 1V/oct</div>
+            </div>
+            <button id="closeDrawerBtn" class="ar-icon-btn" title="Close (Esc)">✕</button>
+          </div>
+          <div class="ar-drawer-search">
+            <input id="moduleSearch" type="search" placeholder="Filter oscillators, ladder filter, drums, scope…" />
+          </div>
+          <div id="moduleCatalogList" class="ar-drawer-list"></div>
+        </aside>
+
+        <!-- Infinite Pannable / Zoomable Eurorack Viewport -->
+        <main id="viewport" class="ar-viewport">
+          <div id="stage" class="ar-stage">
+            <!-- Hardware 3U Eurorack Rows -->
+            <div id="rackChassis" class="ar-chassis">
+              <section class="ar-row" data-row="0">
+                <div class="ar-rail ar-rail-top"></div>
+                <div class="ar-row-modules" id="rowModules0"></div>
+                <div class="ar-rail ar-rail-bottom"></div>
+              </section>
+              <section class="ar-row" data-row="1">
+                <div class="ar-rail ar-rail-top"></div>
+                <div class="ar-row-modules" id="rowModules1"></div>
+                <div class="ar-rail ar-rail-bottom"></div>
+              </section>
+            </div>
+
+            <!-- Hanging Catenary Patch Cables Layer -->
+            <svg id="cableLayer" class="ar-cable-layer" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="cableShadow" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.52" />
+                </filter>
+                <filter id="cableGlow" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g id="cablesGroup"></g>
+              <g id="dragCableGroup"></g>
+            </svg>
+
+            <!-- Producer Bot Animated Live Presence Cursor -->
+            <div id="botCursor" class="ar-bot-cursor" aria-hidden="true">
+              <div class="ar-bot-ring"></div>
+              <div class="ar-bot-core"></div>
+              <div id="botCursorLabel" class="ar-bot-label">Producer</div>
+            </div>
+          </div>
+
+          <!-- Floating Value Readout Pill (while turning knobs) -->
+          <div id="valueToast" class="ar-value-toast" aria-hidden="true"></div>
+
+          <!-- Cable / Jack Hover Tooltip -->
+          <div id="cableTooltip" class="ar-cable-tooltip" aria-hidden="true"></div>
+
+          <!-- Producer Bot Live Activity Feed HUD -->
+          <aside id="producerHud" class="ar-producer-hud" aria-hidden="true">
+            <div class="ar-hud-head">
+              <div class="ar-hud-title-wrap">
+                <span class="ar-producer-dot active"></span>
+                <span class="ar-hud-title">PRODUCER LIVE SESSION</span>
+              </div>
+              <button id="closeHudBtn" class="ar-icon-btn" title="Hide">−</button>
+            </div>
+            <div id="producerFeed" class="ar-hud-feed">
+              <div class="ar-hud-empty">
+                Ask <strong>Producer</strong> in Agent One to patch modules, sweep filters, build techno or ambient racks, or sync with SoundScrypt &amp; AGENT DAW — you will watch every move live here.
+              </div>
+            </div>
+          </aside>
+        </main>
+      </div>
+
+      <!-- Bottom Precision Status Footer -->
+      <footer class="ar-statusbar">
+        <div class="ar-status-left">
+          <span id="engineStatus" class="ar-mono">Ready · Click Power Audio or press Space</span>
+          <span class="ar-sep">·</span>
+          <span id="patchCounts" class="ar-mono">0 modules · 0 cables</span>
+          <span class="ar-sep">·</span>
+          <span id="midiStatus" class="ar-mono">QWERTY Keys A–K active</span>
+        </div>
+        <div class="ar-status-right">
+          <span class="ar-hint">Drag jack→jack to patch · Right-click cable to unplug · Shift+drag fine knob · Double-click reset</span>
+          <span class="ar-sep">·</span>
+          <span class="ar-license-tag">AGPL-3.0 · Agent One</span>
+        </div>
+      </footer>
+
+      <input id="fileImportInput" type="file" accept=".vcv,.json,.arack,application/json" hidden />
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

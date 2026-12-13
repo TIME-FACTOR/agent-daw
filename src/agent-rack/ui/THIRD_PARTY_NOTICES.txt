@@ -1,0 +1,33 @@
+AGENT RACK — Open-Source License & Third-Party Notices
+======================================================
+
+Agent Rack is part of AGENT DAW by Agent One.
+License: GNU Affero General Public License v3.0 only (AGPL-3.0-only).
+Complete corresponding source code (Rust DSP engine in src/agent-rack/engine-rs/
+and UI in src/agent-rack/ui/) is distributed in https://github.com/TIME-FACTOR/agent-daw.
+
+Upstream Open-Source Foundations & Standards Attribution
+--------------------------------------------------------
+
+1. Nota DAW (AGENT DAW host application)
+   - Upstream: https://github.com/nota-daw/nota
+   - Copyright: Egor Khindikaynen and Nota contributors
+   - License: GNU AGPL-3.0-only
+
+2. VCV Rack & VCV Fundamental (Open-Source Eurorack Voltage Standards & Patch Format Interoperability)
+   - Upstream: https://github.com/VCVRack/Rack and https://github.com/VCVRack/Fundamental
+   - Copyright: Andrew Belt and VCV contributors
+   - Code License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+   - Compliance Note: Agent Rack follows the open-source 1 V/oct pitch, ±5 V audio,
+     0–10 V gate/trigger, Schmitt threshold, 1-sample-delay cable graph, and JSON
+     patch interchange conventions established by VCV Rack under GPL-3.0-or-later,
+     combined cleanly into AGENT DAW under AGPL-3.0-only.
+   - Trademark & Artwork Independence: Agent Rack does NOT use the VCV name, VCV logo,
+     or any VCV Component Library (CC BY-NC 4.0) or VCV Core/Fundamental panel SVG
+     graphics (CC BY-NC-ND 4.0). All Agent Rack faceplates, knobs, jacks, rails,
+     OLED visuals, and icons are 100% original Agent One works licensed under AGPL-3.0-only.
+
+3. Walzer (SoundScrypt sibling workstation inside AGENT DAW)
+   - Upstream: https://github.com/DominikScholz/walzer
+   - Copyright: Dominik Scholz and contributors
+   - License: MIT License (plus bundled CC0 sample notices in Assets/SoundScrypt/THIRD_PARTY_NOTICES.txt)

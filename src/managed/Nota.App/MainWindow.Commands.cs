@@ -77,6 +77,8 @@ public partial class MainWindow
         B("view.assistant", ToggleAssistant);
         B("view.mixerFloat", () => SetMixerFloating(!MixerFloating));
         B("view.connectPhone", ShowConnectPhone);
+        B("view.soundScrypt", ShowSoundScrypt);
+        B("view.agentRack", ShowAgentRack);
         B("view.articulationMaps", ShowArticulationMaps);
         B("view.toggleBrowser", () => OnMenuToggleBrowser(this, e));
         B("view.toggleDetail", () => OnMenuToggleClip(this, e));

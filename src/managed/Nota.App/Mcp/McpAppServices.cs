@@ -102,7 +102,8 @@ public sealed class McpService(
     IAudioExporter exporter, IMidiDeviceService midiDevices, MidiLearnService midiLearn, IDrumKits drumKits,
     ProjectVersionsBridge projectVersions, IProjectHistory projectHistory, IModelStore models, IClipAi clipAi,
     ISampleIndex sampleIndex, Nota.Presentation.TransportViewModel transport, IMosaicPacks mosaicPacks,
-    IProcessCpu processCpu, ICollaborationPort collab, Nota.App.Controllers.ControllerService controllers, Nota.App.Controllers.ControlApplier applier)
+    IProcessCpu processCpu, ICollaborationPort collab, Nota.App.Controllers.ControllerService controllers, Nota.App.Controllers.ControlApplier applier,
+    IAgentStudioAccess agentStudio)
 {
     private readonly NotaMcpServer _server = new();
 
@@ -133,6 +134,7 @@ public sealed class McpService(
         s.AddSingleton(collab); // AGENT DAW local collaboration contract (P0-7)
         s.AddSingleton<IProjectKeyAccess>(new ProjectKeyAccess(transport));
         s.AddSingleton<IThemeAccess>(new ThemeAccess());
+        s.AddSingleton(agentStudio);
     }
 
     /// <summary>Reconcile the server with <see cref="Settings.McpEnabled"/> / <see cref="Settings.McpPort"/>.</summary>

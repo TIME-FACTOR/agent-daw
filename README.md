@@ -25,10 +25,12 @@
 
 ## Why Agent DAW
 
-- **Free, for good.** Open source, no paid edition, no "upgrade to unlock".
-- **Arrange and jam.** A linear **Arrangement** timeline and a clip-launching **Session**
-  grid, with material moving freely between them — plus a **Modular** view for patching
-  modulation by cable.
+- **Free, for good.** Open source (AGPL-3.0-only), no paid edition, no "upgrade to unlock".
+- **Three built-in creative engines in one studio.**
+  - **AGENT DAW** — linear **Arrangement** timeline, **Session** clip-launching grid, **Mixer**, and **Modular** track view.
+  - **SoundScrypt** — live-code drums, synths, chords, and arrangements in JavaScript on a local Rust/WASM audio engine (open from the transport bar or `View ▸ SoundScrypt`).
+  - **Agent Rack** — ultra-lightweight (~308 KB), sample-accurate 19-module Eurorack modular studio on a zero-GC Rust/WASM AudioWorklet engine with physics patch cables, live oscilloscope, Euclidean rhythms, analog ladder filter, shimmer reverb, WAV bounce, and VCV `.vcv` JSON compatibility (open from the transport bar or `View ▸ Agent Rack`).
+- **Live Producer Bot control across all three.** Connect Agent One's Producer Bot to watch modules drop in, patch cables fly across jacks, knobs sweep smoothly, SoundScrypt code stream live, and DAW tracks update in real time.
 - **A full kit out of the box.** ~35 built-in instruments and effects: subtractive,
   wavetable, FM, granular and physical-modelling synths, a drum machine, EQ, compressors,
   reverbs, delays, saturation, arpeggiator, chord and scale tools, racks with macros.
@@ -56,6 +58,10 @@
   <tr>
     <td width="50%"><img src="assets/screenshots/agent-daw-mixer.png" alt="Mixer channel strips"><br><sub><b>Mixer</b> — faders, sends and live meters</sub></td>
     <td width="50%"><img src="assets/screenshots/agent-daw-piano-roll.png" alt="Piano roll in Daylight"><br><sub><b>Piano roll</b> — draw, then arpeggiate, strum or ornament in one click</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/agent-rack-dark.png" alt="Agent Rack Eurorack modular studio in the Agent One dark skin"><br><sub><b>Agent Rack</b> — 19-module Rust/WASM Eurorack studio with physics cables &amp; live phosphor scope</sub></td>
+    <td width="50%"><img src="assets/screenshots/agent-rack-producer-live.png" alt="Producer Bot patching Agent Rack live"><br><sub><b>Producer Live</b> — watch Producer patch cables, sweep knobs &amp; build modular rigs in real time</sub></td>
   </tr>
 </table>
 

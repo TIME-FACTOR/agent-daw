@@ -37,5 +37,8 @@ dist/
 # Nota Remote phone page: Vite output of src/web/remote, rebuilt by the Nota.Remote build
 src/managed/Nota.Remote/wwwroot/
 
+# Agent Rack Rust build cache
+src/agent-rack/engine-rs/target/
+
 .netcoredbg_hist
 

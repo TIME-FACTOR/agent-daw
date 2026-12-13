@@ -94,6 +94,8 @@ public partial class App : Avalonia.Application
         services.AddSingleton<ArrangementRefresh>();
         services.AddSingleton<Nota.Mcp.IArrangementRefresh>(sp => sp.GetRequiredService<ArrangementRefresh>());
         services.AddSingleton<ProjectVersionsBridge>();
+        services.AddSingleton<AgentDawBridgeServer>();
+        services.AddSingleton<Nota.Mcp.IAgentStudioAccess>(sp => sp.GetRequiredService<AgentDawBridgeServer>());
         services.AddSingleton<McpService>();
         services.AddSingleton<RemoteService>();
         // Presentation.
