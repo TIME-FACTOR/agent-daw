@@ -329,7 +329,7 @@ mod tests {
         assert!(eng.module_telemetry(2, 0) < 0.05, "ADSR must decay to ~0 after release");
     }
 
-    // [utest->req~ao-dec-1237~1] [utest->req~ao-dec-1238~1]
+    // [utest->req~ao-dec-1238~1] [utest->req~ao-dec-1239~1]
     #[test]
     fn mulaw_codec_roundtrips_silence_and_peaks_cleanly() {
         use super::eprom::{decode_mulaw, encode_mulaw};
@@ -341,7 +341,7 @@ mod tests {
         assert!(decode_mulaw(neg_b) < -0.75, "-0.85 must decode strongly negative");
     }
 
-    // [utest->req~ao-dec-1237~1] [utest->req~ao-dec-1238~1]
+    // [utest->req~ao-dec-1238~1] [utest->req~ao-dec-1239~1]
     #[test]
     fn eprom_drum_and_rom_wavetable_produce_finite_audio_and_accept_byo_rom_bytes() {
         let mut eng = RackEngine::new(48_000.0);
@@ -384,7 +384,7 @@ mod tests {
         assert_eq!(eng.module_telemetry(3, 3), 4096.0, "A1-ROMWT telemetry reports loaded ROM size");
     }
 
-    // [utest->req~ao-dec-1239~1]
+    // [utest->req~ao-dec-1240~1]
     #[test]
     fn all_46_modules_instantiate_and_process_cleanly_with_audible_voices() {
         // 1. Verify every single ModuleKind 0..63 instantiates cleanly
@@ -478,7 +478,7 @@ mod tests {
         assert!(peak > 0.05, "Full 18-module studio FX/mod chain must pass audible audio, got peak={peak}");
     }
 
-    // [utest->req~ao-dec-1240~1]
+    // [utest->req~ao-dec-1241~1]
     #[test]
     fn all_18_complete_classics_voices_and_vintage_fx_produce_audible_bounded_audio() {
         let classics_voices: &[(ModuleKind, bool)] = &[

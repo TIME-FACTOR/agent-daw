@@ -316,7 +316,7 @@
     await pushState(cmd.ackId, result);
   }
 
-  // [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1]
+  // [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1]
   // Clean-room ITU-T G.711 u-law decoder + global rom(chipId) DSL for SoundScrypt live coding.
   function decodeMuLawByte(b) {
     const u = (~b) & 0xff;

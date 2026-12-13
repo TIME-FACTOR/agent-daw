@@ -3,7 +3,7 @@
 // Supports ITU-T G.711 µ-law, unsigned/signed 8-bit PCM, 12-bit packed PCM,
 // and raw binary wavetable / address-line circuit bending.
 // Zero copyrighted manufacturer ROM binaries are bundled.
-// [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1]
+// [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1]
 
 use crate::dsp::{Rng, TWO_PI};
 

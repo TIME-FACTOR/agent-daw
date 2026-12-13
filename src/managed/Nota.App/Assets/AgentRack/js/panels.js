@@ -91,6 +91,27 @@ function fitScale(layout, faceHeight) {
   return Math.max(0.6, Math.min(1, (faceHeight - fixed - gaps) / knobs));
 }
 
+function buildAutoLayout(spec) {
+  const visible = spec.params.filter((p) => !p.hiddenKnob);
+  const toggles = visible.filter((p) => p.toggle);
+  const knobs = visible.filter((p) => !p.toggle);
+  const width = spec.hp * PANEL_HP_PX;
+  const maxCols = Math.max(2, Math.min(4, Math.floor((width - 14) / 46)));
+  const rows = [];
+  if (knobs.length) {
+    const rowCount = Math.ceil(knobs.length / maxCols);
+    const perRow = Math.ceil(knobs.length / rowCount);
+    const knobSize = perRow <= 2 && rowCount <= 2 ? 42 : perRow <= 3 && rowCount <= 2 ? 36 : 32;
+    for (let i = 0; i < knobs.length; i += perRow) {
+      rows.push(knobs.slice(i, i + perRow).map((p) => [p.id, knobSize]));
+    }
+  }
+  if (toggles.length) {
+    rows.push(toggles.map((p) => [p.id, "toggle"]));
+  }
+  return { rows };
+}
+
 /**
  * Build one module faceplate.
  * ctx: { theme, pushUndo, setModuleParam, showValueToast, hideValueToast, showToast,
@@ -116,7 +137,7 @@ export function buildPanel(mod, spec, ctx) {
     wtBankEl: null,
     refresh: () => {},
   };
-  const layout = LAYOUTS[mod.type] || { rows: [spec.params.filter((p) => !p.hiddenKnob).map((p) => [p.id, 34])] };
+  const layout = LAYOUTS[mod.type] || buildAutoLayout(spec);
   const face = el("div", "face");
   const jacks = el("div", "jacks");
   panel.append(face, jacks);

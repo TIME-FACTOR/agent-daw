@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack Clean-Room Sequencing, Modulation & Utility Powerhouses (Modules 42..45)
-// [impl->req~ao-dec-1239~1]
+// [impl->req~ao-dec-1240~1]
 
 use crate::dsp::{clamp_rail, sanitize, Rng, SchmittTrigger};
 use crate::modules::{ModuleKind, MAX_INPUTS, MAX_OUTPUTS, MAX_PARAMS};

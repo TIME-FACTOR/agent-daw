@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack Clean-Room Pro Filters, Space & Club FX (Modules 31..41)
 // 100% original clean-room AGPL-3.0 DSP math — zero heap allocation in step().
-// [impl->req~ao-dec-1239~1]
+// [impl->req~ao-dec-1240~1]
 
 use crate::dsp::{
     clamp_rail, fast_tanh, sanitize, voct_to_hz, DelayLine, OnePoleLp, SchmittTrigger, TWO_PI,

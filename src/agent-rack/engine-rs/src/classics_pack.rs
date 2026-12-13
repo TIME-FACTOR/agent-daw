@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack Complete Classics Pack (Modules 46..63 -> 64 Total Built-In Modules!)
 // 100% original clean-room AGPL-3.0 DSP math — zero third-party trademarks or copyrighted ROMs.
-// [impl->req~ao-dec-1240~1]
+// [impl->req~ao-dec-1241~1]
 
 use crate::dsp::{
     clamp_rail, fast_tanh, poly_blep, sanitize, voct_to_hz, DelayLine, OnePoleLp, Rng,
