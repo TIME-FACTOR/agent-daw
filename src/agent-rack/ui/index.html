@@ -30,6 +30,13 @@
             <span class="ar-subtitle">AGENT ONE MODULAR</span>
           </div>
 
+          <nav class="ar-rooms" id="arRooms" aria-label="Studio windows" hidden>
+            <button type="button" data-room="daw">AGENT DAW</button>
+            <button type="button" data-room="soundscrypt">SoundScrypt</button>
+            <button type="button" data-room="agent-rack" aria-current="page">Agent Rack</button>
+          </nav>
+          <span class="ar-room-status" id="arRoomStatus" role="status"></span>
+
           <div class="ar-divider"></div>
 
           <label class="ar-preset-wrap" title="Factory Studio Patches">
@@ -195,5 +202,6 @@
     </div>
 
     <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./js/rooms.js"></script>
   </body>
 </html>

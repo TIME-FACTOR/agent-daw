@@ -1328,3 +1328,47 @@ body {
   color: var(--ar-accent-bright);
   letter-spacing: 0.05em;
 }
+
+/* Studio window switcher (shared with SoundScrypt) */
+.ar-rooms {
+  display: flex;
+  gap: 2px;
+  margin-left: 10px;
+  padding: 2px;
+  background: var(--ar-oled-bg);
+  border: 1px solid var(--ar-panel-border);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.ar-rooms[hidden] {
+  display: none;
+}
+.ar-rooms button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ar-text-secondary);
+  font: 500 12px/1 "Exo 2", "Geist", -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 140ms ease-out, background 140ms ease-out;
+}
+.ar-rooms button:hover {
+  color: var(--ar-text-primary);
+}
+.ar-rooms button[aria-current="page"] {
+  background: var(--ar-surface-raised);
+  color: var(--ar-text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+.ar-rooms button:focus-visible {
+  outline: 2px solid var(--ar-accent);
+  outline-offset: 1px;
+}
+.ar-room-status:not(:empty) {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--ar-warning);
+}
