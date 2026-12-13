@@ -348,7 +348,7 @@ public sealed class ChipVaultService
 
         // Starter 3: CC0 PPG/ESQ-1 Style 64-Frame Digital Wave ROM (16 KB)
         var waveBytes = SynthesizeCc0WaveChip(harmonicTilt: 1.0);
-        RegisterStarter(list, "a1-ppg-wave-cc0", "A1-84 PPG/Hybrid Wave ROM (CC0 Starter)",
+        RegisterStarter(list, "a1-ppg-wave-cc0", "A1-84 PGG Hybrid Wave ROM (CC0 Starter)",
             "wave-eprom", "u8", 1, 31250, "Agent One CC0 Virtual Wave EPROM (64 Frames)",
             new ChipBandmateEraHint("1984 Hybrid Digital Wave & Synthwave", "driving 80s synthwave gated drums and pulsing octave bass", "bass_drums_029", new[] { "drums", "bass" }, "Patch LFO to Page Scan in A1-ROMWT for classic glassy digital wave sweeps."),
             waveBytes);
