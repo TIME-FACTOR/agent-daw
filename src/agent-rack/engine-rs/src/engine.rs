@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack Graph Engine — 1-sample-delay cable propagation (VCV Rack v2 semantics),
 // zero heap allocation during process(), bounded pools for duress safety.
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 use crate::dsp::{clamp_rail, fast_tanh, sanitize};
 use crate::eprom::{EpromFormat, MAX_EPROM_BYTES};

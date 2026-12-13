@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack Eurorack Modules (64 studio-grade clean-room DSP processors)
 // Modeled on VCV Rack v2 / Fundamental open-source voltage standards.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1] [impl->req~ao-dec-1240~1]
+// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1237~1] [impl->req~ao-dec-1238~1] [impl->req~ao-dec-1239~1] [impl->req~ao-dec-1240~1]
 
 use crate::classics_pack::ClassicsState;
 use crate::dsp::{

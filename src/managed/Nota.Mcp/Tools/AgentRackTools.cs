@@ -2,7 +2,7 @@
 // Agent Rack MCP Tool Suite — gives Producer Bot full live access to every module, knob,
 // patch cable, sequencer step, preset, transport, MIDI note, and VCV patch in Agent Rack.
 // Every command animates live in the open Agent Rack window so the artist watches Producer work.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 using System.ComponentModel;
 using System.Text.Json;

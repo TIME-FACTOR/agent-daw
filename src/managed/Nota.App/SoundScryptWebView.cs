@@ -7,6 +7,7 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Nota.Application.Localization;
 
 namespace Nota.App;
 
@@ -109,7 +110,7 @@ internal static class SoundScryptWebView
                 if (_window == IntPtr.Zero) return false;
 
                 SendBool(_window, sel_registerName("setReleasedWhenClosed:"), false);
-                Send(_window, sel_registerName("setTitle:"), NSStringFrom("SoundScrypt — AGENT DAW"));
+                Send(_window, sel_registerName("setTitle:"), NSStringFrom(Loc.T("main.soundscrypt_window_title")));
                 Send(_window, sel_registerName("center"));
 
                 // Dark titlebar & window background matching Walzer's --page (#0a0a0b).

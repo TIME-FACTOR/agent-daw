@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+.plate{
+ --legend:#e5e5e3;--sub:#abb0b3;--etch:#999b9c;--edge:#ffffff5e;
+ --metal:linear-gradient(117deg,#424448,#2d3034 55%,#232528);
+ --texture:var(--grain);--relief:#000a;
+ background-image:var(--texture),linear-gradient(#fff1,transparent 23%,#0002),var(--metal);
+ background-size:340px,100% 100%,100% 100%;background-blend-mode:soft-light,normal,normal;
+ color:var(--legend);text-shadow:0 1px var(--relief)
+}
+.plate[data-theme=silver]{
+ --texture:var(--brushed);--legend:#191b1c;--sub:#33373a;--etch:#666562;--edge:white;--relief:#fffc;
+ --metal:linear-gradient(116deg,#d0ceca,#f1efeb 22%,#bcbab8 70%,#dfddda);
+ background-blend-mode:overlay,normal,normal
+}
+.plate[data-theme=signal]{
+ --metal:linear-gradient(120deg,color-mix(in srgb,var(--accent),#191b1c 49%),color-mix(in srgb,var(--accent),#0d0c10 76%))
+}

@@ -3,7 +3,7 @@
 // Connects SoundScrypt to AgentDawBridgeServer SSE (/v1/events) so Producer Bot can
 // read/edit code, control transport, dial Intensity, solo/mute stems, load compositions,
 // and export WAV/JSON while the artist watches live.
-// [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1228~1]
 
 (() => {
   const BANNER_ID = "a1-soundscrypt-producer-banner";
@@ -398,12 +398,17 @@
 
   function connect() {
     if (typeof EventSource === "undefined") return;
-    const es = new EventSource("/v1/events");
+    const es = new EventSource("/v1/events?client=soundscrypt");
     es.onopen = () => pushState();
     es.addEventListener("soundscrypt_command", (ev) => {
       try { handleCommand(JSON.parse(ev.data)); } catch { /* ignore */ }
     });
     setInterval(() => pushState(), 4000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) return;
+      const stopBtn = document.querySelector('button[aria-label="Pause"], button[aria-label="Stop"], button[title*="Pause"], button[title*="Stop"]');
+      if (stopBtn) stopBtn.click();
+    });
   }
 
   if (document.readyState === "loading") {

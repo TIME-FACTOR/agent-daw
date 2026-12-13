@@ -31,3 +31,9 @@ Upstream Open-Source Foundations & Standards Attribution
    - Upstream: https://github.com/DominikScholz/walzer
    - Copyright: Dominik Scholz and contributors
    - License: MIT License (plus bundled CC0 sample notices in Assets/SoundScrypt/THIRD_PARTY_NOTICES.txt)
+
+4. Typefaces bundled with the Agent One hardware kit (kit/fonts/)
+   - Exo 2, Geist, Geist Mono and Michroma, each under the SIL Open Font License 1.1.
+   - The full license text for each face ships beside it: kit/fonts/exo-2-OFL.txt,
+     kit/fonts/geist-OFL.txt, kit/fonts/geist-mono-OFL.txt and kit/fonts/michroma-OFL.txt.
+   - The faces are loaded locally; Agent Rack fetches no fonts from the network.

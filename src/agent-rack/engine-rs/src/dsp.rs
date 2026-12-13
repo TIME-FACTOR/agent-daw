@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack DSP Primitives — modeled on VCV Rack v2 / Fundamental open-source
 // voltage standards (1 V/oct, ±5 V audio, 0–10 V gates/envelopes, Schmitt thresholds).
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 use core::f32::consts::PI;
 

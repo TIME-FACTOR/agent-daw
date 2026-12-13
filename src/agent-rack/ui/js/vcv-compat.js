@@ -2,7 +2,7 @@
 // VCV Rack v2 JSON (.vcv / patch.json) bidirectional compatibility & 16-bit Stereo WAV Encoder
 // Preserves full open-source interoperability with VCV Rack Fundamental/Core patches
 // without using any VCV trademarks or restricted CC-BY-NC/ND graphics.
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 import {
   CABLE_PALETTE,
@@ -86,6 +86,8 @@ export function exportToVcvJson(state) {
         version: "1.0.0",
         pos: [Math.round(m.hpX || 0), Math.round(m.row || 0)],
         params: (m.params || []).map((value, id) => ({ id, value })),
+        // Per-module faceplate finish (Agent Rack only); VCV keeps module extras in `data`.
+        ...(m.finish ? { data: { agentRackFinish: m.finish } } : {}),
       };
     }),
     cables: state.cables.map((c) => ({
@@ -154,7 +156,9 @@ export function importFromPatchJson(raw) {
       }
     }
 
-    modules.push({ id, type, row, hpX, params });
+    const finishRaw = rm.data?.agentRackFinish ?? rm.finish;
+    const finish = typeof finishRaw === "string" && /^[a-z][a-z0-9-]{1,23}$/.test(finishRaw) ? finishRaw : undefined;
+    modules.push({ id, type, row, hpX, params, ...(finish ? { finish } : {}) });
   }
 
   const cables = [];

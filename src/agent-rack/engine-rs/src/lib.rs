@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack WASM Entry Point & DSP Verification / Duress Test Suite
-// [impl->req~ao-dec-1225~1]
+// [impl->req~ao-dec-1227~1]
 
 pub mod classics_pack;
 pub mod dsp;
@@ -159,7 +159,7 @@ mod tests {
     use super::engine::RackEngine;
     use super::modules::ModuleKind;
 
-    // [utest->req~ao-dec-1225~1]
+    // [utest->req~ao-dec-1227~1]
     #[test]
     fn voct_standard_matches_vcv_c4_across_octaves() {
         assert!((voct_to_hz(0.0) - FREQ_C4).abs() < 0.01);
@@ -168,7 +168,7 @@ mod tests {
         assert!((voct_to_hz(0.75) - 440.0).abs() < 0.05); // A4 = +9 semitones = +0.75V
     }
 
-    // [utest->req~ao-dec-1225~1]
+    // [utest->req~ao-dec-1227~1]
     #[test]
     fn bjorklund_euclidean_distributes_exact_hit_counts() {
         for &(steps, hits) in &[(16, 5), (16, 7), (8, 3), (12, 5), (16, 0), (16, 16)] {
@@ -177,7 +177,7 @@ mod tests {
         }
     }
 
-    // [utest->req~ao-dec-1225~1]
+    // [utest->req~ao-dec-1227~1]
     #[test]
     fn quantizer_snaps_to_minor_pentatonic_degrees() {
         // Minor pentatonic degrees: 0, 3, 5, 7, 10
@@ -189,7 +189,7 @@ mod tests {
         }
     }
 
-    // [utest->req~ao-dec-1225~1]
+    // [utest->req~ao-dec-1227~1]
     #[test]
     fn vco_through_ladder_vcf_vca_audio_out_produces_clean_audible_energy() {
         let mut eng = RackEngine::new(48_000.0);
@@ -239,7 +239,7 @@ mod tests {
         );
     }
 
-    // [utest->req~ao-dec-1225~1]
+    // [utest->req~ao-dec-1227~1]
     #[test]
     fn duress_extreme_feedback_and_nan_injection_stays_bounded_and_finite() {
         let mut eng = RackEngine::new(48_000.0);
@@ -298,7 +298,7 @@ mod tests {
         }
     }
 
-    // [utest->req~ao-dec-1225~1]
+    // [utest->req~ao-dec-1227~1]
     #[test]
     fn midi_legato_stack_and_adsr_respond_accurately() {
         let mut eng = RackEngine::new(48_000.0);

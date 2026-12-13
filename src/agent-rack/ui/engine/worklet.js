@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Agent Rack AudioWorkletProcessor — hosts agent-rack-engine.wasm on the dedicated audio thread.
-// [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 class AgentRackWorkletProcessor extends AudioWorkletProcessor {
   constructor(options) {

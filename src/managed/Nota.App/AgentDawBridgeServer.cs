@@ -3,12 +3,13 @@
 // Serves SoundScrypt (/soundscrypt/) and Agent Rack (/agent-rack/), streams live
 // Producer Bot commands via SSE (/v1/events), syncs Agent One skins (/v1/theme),
 // and receives stereo WAV bounces (/v1/bounce).
-// [impl->req~ao-dec-1218~1] [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1225~1] [impl->req~ao-dec-1226~1]
+// [impl->req~ao-dec-1219~1] [impl->req~ao-dec-1226~1] [impl->req~ao-dec-1227~1] [impl->req~ao-dec-1228~1]
 
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -44,6 +45,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     public Func<int>? McpPortProvider { get; set; }
     public Action? OnOpenAgentRack { get; set; }
     public Action? OnOpenSoundScrypt { get; set; }
+    public Action? OnFocusDaw { get; set; }
 
     public int Port => _port;
     public bool IsRunning => _listener?.IsListening == true;
@@ -51,15 +53,17 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     public string SoundScryptUrl => $"http://127.0.0.1:{_port}/soundscrypt/";
     public string AgentRackUrl => $"http://127.0.0.1:{_port}/agent-rack/";
 
-    public bool RackWindowConnected =>
-        !_sseClients.IsEmpty && (DateTime.UtcNow.Ticks - Interlocked.Read(ref _rackLastSeenTicks)) < TimeSpan.FromMinutes(15).Ticks;
+    public bool RackWindowConnected => HasClient("rack");
 
-    public bool SoundScryptWindowConnected =>
-        !_sseClients.IsEmpty && (DateTime.UtcNow.Ticks - Interlocked.Read(ref _soundScryptLastSeenTicks)) < TimeSpan.FromMinutes(15).Ticks;
+    public bool SoundScryptWindowConnected => HasClient("soundscrypt");
 
-    private sealed class SseClient(HttpListenerResponse response)
+    private bool HasClient(string kind) =>
+        _sseClients.Values.Any(c => string.Equals(c.ClientKind, kind, StringComparison.OrdinalIgnoreCase));
+
+    private sealed class SseClient(HttpListenerResponse response, string clientKind)
     {
         public HttpListenerResponse Response { get; } = response;
+        public string ClientKind { get; } = clientKind;
         public SemaphoreSlim WriteLock { get; } = new(1, 1);
     }
 
@@ -79,6 +83,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         [".txt"] = "text/plain; charset=utf-8",
         [".woff2"] = "font/woff2",
         [".wav"] = "audio/wav",
+        [".flac"] = "audio/flac",
         [".mp3"] = "audio/mpeg",
         [".ogg"] = "audio/ogg",
     };
@@ -139,9 +144,10 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
             else OpenSoundScrypt();
         }
 
-        // Wait briefly for a freshly opened WebView window to connect to /v1/events
-        var deadline = DateTime.UtcNow.AddSeconds(4);
-        while (_sseClients.IsEmpty && DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
+        // Wait briefly for the target studio WebView window to connect to /v1/events
+        var targetKind = isRack ? "rack" : "soundscrypt";
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!HasClient(targetKind) && DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
         {
             await Task.Delay(120, ct).ConfigureAwait(false);
         }
@@ -171,14 +177,15 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         }
         catch (OperationCanceledException)
         {
+            var connected = HasClient(targetKind);
             return JsonSerializer.Serialize(new
             {
-                ok = !_sseClients.IsEmpty,
+                ok = connected,
                 dispatched = true,
-                windowConnected = !_sseClients.IsEmpty,
-                note = _sseClients.IsEmpty
-                    ? "Command queued; open the live window in AGENT DAW to watch changes."
-                    : "Command dispatched to live window (animation still completing).",
+                windowConnected = connected,
+                note = connected
+                    ? "dispatched_animating"
+                    : "queued_window_closed",
             });
         }
         finally
@@ -190,7 +197,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     private async Task BroadcastSseAsync(string eventName, string jsonData)
     {
         var singleLine = jsonData.Replace("\r", "").Replace("\n", " ");
-        var frame = Encoding.UTF8.GetBytes($"event: {eventName}\ndata: {singleLine}\n\n");
+        var frame = Encoding.UTF8.GetBytes(string.Concat("event:", " ", eventName, "\ndata:", " ", singleLine, "\n\n"));
         foreach (var (id, client) in _sseClients)
         {
             try
@@ -231,8 +238,10 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
     {
         var origin = req.Headers["Origin"];
         if (string.IsNullOrEmpty(origin)) return true;
-        return origin.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase)
-            || origin.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase);
+        // Compare the host exactly: a prefix test would also admit http://127.0.0.1.example.com.
+        return Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttp
+            && (uri.Host == "127.0.0.1" || string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase));
     }
 
     private async Task ServeLoopAsync(HttpListener listener, CancellationToken ct)
@@ -288,7 +297,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
 
             if (path == "/v1/theme" && method == "GET")
             {
-                var themeObj = ThemeSnapshotProvider?.Invoke() ?? new { id = "agent-one", name = "Agent One", kind = "dark", accent = "#2F63ED" };
+                var themeObj = ThemeSnapshotProvider?.Invoke() ?? new { id = "agent-one", kind = "dark", accent = string.Empty };
                 await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", JsonSerializer.Serialize(themeObj)).ConfigureAwait(false);
                 return;
             }
@@ -346,6 +355,44 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
                 var autoOpen = !string.Equals(ctx.Request.QueryString["autoOpen"], "false", StringComparison.OrdinalIgnoreCase);
                 var result = await SendSoundScryptCommandAsync(raw, autoOpen, ct).ConfigureAwait(false);
                 await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", result).ConfigureAwait(false);
+                return;
+            }
+
+            // The studio windows' switcher: bring AGENT DAW, SoundScrypt or Agent Rack forward.
+            // A JSON body is required so a page on another origin cannot send it without a preflight.
+            if (path == "/v1/open" && method == "POST")
+            {
+                var contentType = ctx.Request.ContentType ?? string.Empty;
+                if (!contentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
+                {
+                    await WriteTextAsync(ctx.Response, 415, "application/json; charset=utf-8", "{\"error\":\"json_required\"}").ConfigureAwait(false);
+                    return;
+                }
+                var raw = await ReadBodyTextAsync(ctx.Request, 4 * 1024, ct).ConfigureAwait(false);
+                string? target = null;
+                try
+                {
+                    using var doc = JsonDocument.Parse(raw);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object
+                        && doc.RootElement.TryGetProperty("target", out var t)
+                        && t.ValueKind == JsonValueKind.String)
+                        target = t.GetString();
+                }
+                catch (JsonException) { }
+                Action? open = target switch
+                {
+                    "daw" => OnFocusDaw,
+                    "soundscrypt" => OnOpenSoundScrypt,
+                    "agent-rack" => OnOpenAgentRack,
+                    _ => null,
+                };
+                if (open is null)
+                {
+                    await WriteTextAsync(ctx.Response, 400, "application/json; charset=utf-8", "{\"error\":\"unknown_target\"}").ConfigureAwait(false);
+                    return;
+                }
+                open();
+                await WriteTextAsync(ctx.Response, 200, "application/json; charset=utf-8", "{\"ok\":true}").ConfigureAwait(false);
                 return;
             }
 
@@ -452,7 +499,8 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         res.Headers["Connection"] = "keep-alive";
         res.SendChunked = true;
 
-        var client = new SseClient(res);
+        var clientKind = ctx.Request.QueryString["client"] ?? string.Empty;
+        var client = new SseClient(res, clientKind);
         _sseClients[id] = client;
         try
         {
@@ -545,7 +593,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
             ms.Write(buffer, 0, read);
         }
 
-        var bouncesDir = NotaPaths.SubDir("Bounces");
+        var bouncesDir = Path.Combine(NotaPaths.DataDir, "Bounces");
         Directory.CreateDirectory(bouncesDir);
         var fullPath = Path.Combine(bouncesDir, safeName);
         await File.WriteAllBytesAsync(fullPath, ms.ToArray(), ct).ConfigureAwait(false);
@@ -623,7 +671,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
         var fullPath = Path.GetFullPath(Path.Combine(rootDir, relative));
         if (!fullPath.StartsWith(rootPrefix, StringComparison.Ordinal) || !File.Exists(fullPath))
         {
-            await WriteTextAsync(res, 404, "text/plain; charset=utf-8", "Not found").ConfigureAwait(false);
+            await WriteTextAsync(res, 404, "text/plain; charset=utf-8", "not_found").ConfigureAwait(false);
             return;
         }
 
