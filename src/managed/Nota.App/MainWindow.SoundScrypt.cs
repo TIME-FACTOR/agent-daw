@@ -16,12 +16,14 @@ namespace Nota.App;
 public partial class MainWindow
 {
     private AgentDawBridgeServer AgentDawBridge => App.Services.GetRequiredService<AgentDawBridgeServer>();
+    private volatile object _cachedThemeSnapshot = new { id = "agent-one", kind = "dark", accent = string.Empty };
 
     private void InitAgentDawStudio()
     {
         var bridge = AgentDawBridge;
         var settings = App.Services.GetRequiredService<ISettingsService>();
-        bridge.ThemeSnapshotProvider = BuildCurrentThemeSnapshot;
+        _cachedThemeSnapshot = BuildCurrentThemeSnapshot();
+        bridge.ThemeSnapshotProvider = () => _cachedThemeSnapshot;
         bridge.McpPortProvider = () => settings.Current.McpPort;
         bridge.OnOpenAgentRack = () => Dispatcher.UIThread.Post(ShowAgentRack);
         bridge.OnOpenSoundScrypt = () => Dispatcher.UIThread.Post(ShowSoundScrypt);
@@ -31,7 +33,18 @@ public partial class MainWindow
 
     private void OnStudioThemeChanged()
     {
-        try { AgentDawBridge.BroadcastTheme(BuildCurrentThemeSnapshot()); } catch { }
+        void Refresh()
+        {
+            try
+            {
+                var snap = BuildCurrentThemeSnapshot();
+                _cachedThemeSnapshot = snap;
+                AgentDawBridge.BroadcastTheme(snap);
+            }
+            catch { }
+        }
+        if (Dispatcher.UIThread.CheckAccess()) Refresh();
+        else Dispatcher.UIThread.Post(Refresh);
     }
 
     private static object BuildCurrentThemeSnapshot()
