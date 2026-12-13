@@ -1,6 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent One hardware kit: original faceplate, control, cable and display artwork for Agent Rack.
+// Agent One hardware kit: original faceplate, material, control, cable and display artwork for Agent Rack.
 import {colors} from './jack.js'
+import {context2d} from './surface.js'
+import {getFinish} from './finishes.js'
+
+function signalColor(jack){
+  const id=jack.closest('.plate')?.dataset.theme,signal=jack.dataset.signal
+  return (id&&id!=='obsidian'&&getFinish(id).signalColors[signal])||colors[signal]
+}
+// Keep the same hit paths and drag behaviour in canvas-less webviews.
+const svg=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
+function vectorCord(layer,path,color){
+  const cord=svg('path')
+  cord.setAttribute('d','M'+path.map(p=>p.x+','+p.y).join(' L'))
+  cord.setAttribute('stroke',color);cord.setAttribute('stroke-width',8)
+  cord.setAttribute('fill','none');cord.setAttribute('stroke-linecap','round')
+  layer.append(cord)
+  for(const p of [path[0],path.at(-1)]){
+    const tip=svg('circle')
+    tip.setAttribute('cx',p.x);tip.setAttribute('cy',p.y);tip.setAttribute('r',7)
+    tip.setAttribute('fill',color);tip.setAttribute('stroke','#aaa')
+    tip.setAttribute('stroke-width',2);layer.append(tip)
+  }
+}
 import {el} from './panel.js'
 const mix=(hex,f)=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*Math.min(f,1)+(f>1?(255-parseInt(hex.slice(i,i+2),16))*(f-1):0))).join(',')+')'
 function plug(c,p,t,color){
@@ -87,16 +109,27 @@ export class CableLayer{
     this.rack=rack
     this.onChange=onChange
     this.cables=[]
-    this.layers=['fixed','moving'].map(cls=>{
-      const canvas=el('canvas','cord '+cls)
-      rack.append(canvas)
-      return canvas.getContext('2d')
-    })
+    this.canvases=['fixed','moving'].map(cls=>el('canvas','cord '+cls))
+    this.layers=this.canvases.map(context2d)
+    if(this.layers.some(c=>!c)){
+      this.layers=[null,null]
+      this.canvases=['fixed','moving'].map(cls=>{
+        const layer=svg('svg')
+        layer.setAttribute('class','cord '+cls)
+        return layer
+      })
+    }
+    this.canvases.forEach(node=>node.setAttribute('aria-hidden','true'))
+    rack.append(...this.canvases)
     this.opacity=opacity
-    this.observer=new ResizeObserver(()=>this.render())
-    this.observer.observe(rack)
+    this.observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>this.render())
+    this.observer?.observe(rack)
     this.events=new AbortController()
     const listen=(type,fn)=>rack.addEventListener(type,fn,{signal:this.events.signal})
+    listen('finishchange',()=>{
+      cancelAnimationFrame(this.recolor)
+      this.recolor=requestAnimationFrame(()=>this.render())
+    })
     listen('pointerdown',e=>{
       const jack=e.target.closest('.jack')
       if(!jack||e.button!==0)return
@@ -119,7 +152,7 @@ export class CableLayer{
   }
   set opacity(v){
     this.alpha=Math.min(1,Math.max(0,v))
-    this.layers.forEach(c=>c.canvas.style.opacity=this.alpha)
+    this.canvases.forEach(node=>node.style.opacity=this.alpha)
   }
   get opacity(){return this.alpha}
   local({clientX,clientY}){
@@ -140,7 +173,7 @@ export class CableLayer{
     const [from,to]=a.dataset.direction==='output'?[a,b]:[b,a]
     this.finish()
     this.cables=this.cables.filter(l=>l.to!==to)
-    const link={from,to,color:colors[to.dataset.signal]}
+    const link={from,to,color:signalColor(to)}
     this.cables.push(link)
     if(animate)this.falling=link
     this.render()
@@ -165,7 +198,7 @@ export class CableLayer{
   }
   startDrag(jack,event){
     this.finish();this.render()
-    this.drag={jack,a:this.center(jack),color:colors[jack.dataset.signal]}
+    this.drag={jack,a:this.center(jack),color:signalColor(jack)}
     this.targets=[...this.rack.querySelectorAll('.jack')].filter(j=>this.compatible(jack,j)).map(j=>({jack:j,...this.center(j)}))
     if(event)this.update(event)
   }
@@ -190,16 +223,25 @@ export class CableLayer{
     this.drag=null;this.finish()
     if(jack)return this.add(start,jack,true)
   }
-  clearMoving(){const c=this.layers[1];c.clearRect(0,0,c.canvas.width,c.canvas.height)}
+  clearMoving(){
+    const c=this.layers[1]
+    if(c)c.clearRect(0,0,c.canvas.width,c.canvas.height)
+    else this.canvases[1].replaceChildren()
+  }
   paintMoving(a,b,color,sag=0){
     this.clearMoving()
-    draw(this.layers[1],a,b,color,this.height,sag)
+    if(this.layers[1])draw(this.layers[1],a,b,color,this.height,sag)
+    else vectorCord(this.canvases[1],points(a,b,this.height,sag),color)
   }
   render(){
     const {clientWidth:w,clientHeight:h}=this.rack
     this.height=h
-    const d=Math.min(2,Math.max(1,window.devicePixelRatio*this.rack.getBoundingClientRect().width/this.rack.offsetWidth))
+    const d=Math.min(+this.rack.dataset.cableResolution||2,Math.max(1,window.devicePixelRatio*this.rack.getBoundingClientRect().width/(this.rack.offsetWidth||1)))
+    if(!this.layers[0])for(const layer of this.canvases){
+      layer.setAttribute('width',w);layer.setAttribute('height',h)
+    }
     for(const c of this.layers){
+      if(!c)continue
       const cv=c.canvas
       if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){
         cv.width=Math.round(w*d);cv.height=Math.round(h*d)
@@ -207,15 +249,29 @@ export class CableLayer{
       }
     }
     const c=this.layers[0]
-    c.clearRect(0,0,w,h)
+    if(c)c.clearRect(0,0,w,h)
+    else this.canvases[0].replaceChildren()
     const patched=new Set()
     for(const l of this.cables){
+      if(!l.from.offsetWidth||!l.to.offsetWidth){l.path=[];continue}
+      l.color=signalColor(l.to)
       l.a=this.center(l.from);l.b=this.center(l.to)
       patched.add(l.from);patched.add(l.to)
-      l.path=points(l.a,l.b,h)
-      if(l!==this.falling)draw(c,l.a,l.b,l.color,h)
+      // Hosts can trim slack on closely spaced parallel leads. The same
+      // centreline is used by the hit test and both renderers.
+      const slack=Number.isFinite(l.slack)?l.slack:0
+      l.path=points(l.a,l.b,h,slack)
+      if(l!==this.falling){
+        if(c)draw(c,l.a,l.b,l.color,h,slack)
+        else vectorCord(this.canvases[0],l.path,l.color)
+      }
     }
     this.rack.querySelectorAll('.jack').forEach(j=>j.classList.toggle('patched',patched.has(j)))
   }
-  destroy(){this.finish();this.observer.disconnect();this.events.abort();this.layers.forEach(c=>c.canvas.remove())}
+  destroy(){
+    this.finish()
+    cancelAnimationFrame(this.recolor)
+    this.observer?.disconnect();this.events.abort()
+    this.canvases.forEach(node=>node.remove())
+  }
 }

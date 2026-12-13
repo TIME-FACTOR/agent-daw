@@ -1,4 +1,4 @@
-import{K as e,U as t,n}from"./audio-CCaE_1CW.js";import{C as r,D as i,S as a,T as o,_ as s,c,d as l,g as u,i as d,l as f,n as p,o as m,r as h,s as g,t as _,u as v,w as y,x as ee}from"./theory-CEYXH60J.js";import{n as b,t as te}from"./index-DWR8ZaPk.js";var x=[[`Parts`,`global`,`
+import{K as e,U as t,n}from"./audio-CCaE_1CW.js";import{C as r,D as i,S as a,T as o,_ as s,c,d as l,g as u,i as d,l as f,n as p,o as m,r as h,s as g,t as _,u as v,w as y,x as ee}from"./theory-CEYXH60J.js";import{n as b,t as te}from"./index-DKEo_9d_.js";var x=[[`Parts`,`global`,`
 note | ("c3 e3 [g3 c4]") | A part of pitches: note names (c4 is middle C, f#3, bb2) or MIDI numbers, one round of the string per bar; .sound() names what plays them.
 sound | ("kick ~ snare ~") | A part of sounds by name, one per step: drums and other samples that need no pitch; "hh:3" is variant 3 of a set.
 degree | ("0 2 4") | A part of scale degrees, 0 the root; .scale("C4:minor") names the scale (C4:major without it).

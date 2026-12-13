@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Agent One hardware kit: original faceplate, control, cable and display artwork for Agent Rack.
+// Agent One hardware kit: original faceplate, material, control, cable and display artwork for Agent Rack.
 import {el} from './panel.js'
 export function createLED(color='#8ffa91',lit=false){
   const led=el('i','lens')

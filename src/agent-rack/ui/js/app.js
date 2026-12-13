@@ -1509,7 +1509,38 @@ function applyAgentOneTheme(th) {
     document.documentElement.style.setProperty("--ar-accent", th.accent);
     document.documentElement.style.setProperty("--ui-accent", th.accent);
   }
-  if (!state.faceplateChosen) setFaceplate(kind === "light" ? "silver" : "obsidian");
+  // AGENT DAW themes named after a finish (Walnut Atelier, Verdigris …) dress the rack in the same
+  // material, unless the artist picked the rack's finish here.
+  const matching = FINISHES.find((f) => f.id === th.id);
+  if (!state.faceplateChosen) setFaceplate(matching ? matching.id : kind === "light" ? "silver" : "obsidian");
+}
+
+// One swatch per finish in the header, coloured from the finish's own plate, legend and edge.
+function buildFinishSwatches() {
+  const css = FINISHES.map((f) => {
+    const look = f.id === "signal"
+      ? "conic-gradient(#2f63ed 0 25%, #42d99b 0 50%, #ffb34d 0 75%, #a78bfa 0)"
+      : `radial-gradient(circle at 32% 28%, ${f.edge.slice(0, 7)}aa, transparent 46%), linear-gradient(135deg, ${f.base}, color-mix(in srgb, ${f.base} 62%, #000))`;
+    return `.ar-finish [data-finish="${f.id}"], .finish-swatch[data-finish="${f.id}"] { background: ${look}; }`;
+  }).join("\n");
+  let tag = document.getElementById("finishSwatchStyles");
+  if (!tag) {
+    tag = document.createElement("style");
+    tag.id = "finishSwatchStyles";
+    document.head.append(tag);
+  }
+  tag.textContent = css;
+  if (!dom.finishSwatches) return;
+  dom.finishSwatches.replaceChildren(...FINISHES.map((f) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.dataset.finish = f.id;
+    b.setAttribute("aria-label", `${f.name} finish`);
+    b.title = f.name;
+    b.setAttribute("aria-checked", String(f.id === state.faceplate));
+    return b;
+  }));
 }
 
 const finishName = (id) => FINISHES.find((f) => f.id === id)?.name || id;
@@ -1601,7 +1632,7 @@ document.addEventListener("keydown", (e) => {
 function readStoredFinish() {
   try {
     const v = localStorage.getItem("agentRack.faceplate");
-    return ["obsidian", "silver", "signal"].includes(v) ? v : null;
+    return FINISHES.some((f) => f.id === v) ? v : null;
   } catch {
     return null;
   }
@@ -1846,6 +1877,7 @@ function init() {
     applyAgentOneTheme({ kind: next });
   });
 
+  buildFinishSwatches();
   dom.finishSwatches?.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-finish]");
     if (b) setFaceplate(b.dataset.finish, { remember: true });
