@@ -12,9 +12,8 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Nota.Infrastructure;
 
-namespace Nota.App;
+namespace Nota.Infrastructure;
 
 public sealed record ChipBandmateEraHint(
     string EraLabel,
@@ -286,7 +285,7 @@ public sealed class ChipVaultService
             var clock = is12Bit ? 26040 : MatchesAny(low, "linn", "dmx") ? 28000 : 25000;
             var family = MatchesAny(low, "dmx") ? "Oberheim DMX (8-bit µ-Law EPROM)"
                 : MatchesAny(low, "linn", "lm1", "lm2") ? "LinnDrum / LM-1 (8-bit µ-Law EPROM)"
-                : MatchesAny(low, "sp12", "sp-12") ? "E-mu SP-12 (12-bit 26 kHz EPROM)"
+                : MatchesAny(low, "sp12", "sp-12") ? "E-mu SP-12 (12-bit 26\u202FkHz EPROM)"
                 : MatchesAny(low, "drumtraks") ? "Sequential Drumtraks (8-bit EPROM)"
                 : "Vintage Drum Machine EPROM";
             return new ChipVaultEntry(
@@ -343,7 +342,7 @@ public sealed class ChipVaultService
         var spBytes = SynthesizeCc0DrumChip(seed: 0x5912_B00B, punch: 1.25);
         RegisterStarter(list, "a1-sp12-grit-cc0", "A1-85 12-Bit Dusty Drum Chip (CC0 Starter)",
             "drum-eprom", "mulaw8", 0, 22050, "Agent One CC0 Virtual EPROM (12-Bit Grit)",
-            new ChipBandmateEraHint("1985 Golden-Era Boom Bap & Soul", "dusty jazz Rhodes chords and warm upright bassline, no drums", "bass_drums_other_009", new[] { "bass", "other" }, "Slow A1-EPROM clock below 14 kHz for authentic pitched-down SP aliasing."),
+            new ChipBandmateEraHint("1985 Golden-Era Boom Bap & Soul", "dusty jazz Rhodes chords and warm upright bassline, no drums", "bass_drums_other_009", new[] { "bass", "other" }, "Slow A1-EPROM clock below 14\u202FkHz for authentic pitched-down SP aliasing."),
             spBytes);
 
         // Starter 3: CC0 PPG/ESQ-1 Style 64-Frame Digital Wave ROM (16 KB)
