@@ -1518,9 +1518,12 @@ function applyAgentOneTheme(th) {
 // One swatch per finish in the header, coloured from the finish's own plate, legend and edge.
 function buildFinishSwatches() {
   const css = FINISHES.map((f) => {
+    // A drawn finish (HUD) shows a tiny ring gauge on its plate colour instead of a material.
     const look = f.id === "signal"
       ? "conic-gradient(#2f63ed 0 25%, #42d99b 0 50%, #ffb34d 0 75%, #a78bfa 0)"
-      : `radial-gradient(circle at 32% 28%, ${f.edge.slice(0, 7)}aa, transparent 46%), linear-gradient(135deg, ${f.base}, color-mix(in srgb, ${f.base} 62%, #000))`;
+      : f.flat
+        ? `radial-gradient(circle, transparent 36%, ${f.accent} 38% 52%, transparent 54%), ${f.base}`
+        : `radial-gradient(circle at 32% 28%, ${f.edge.slice(0, 7)}aa, transparent 46%), linear-gradient(135deg, ${f.base}, color-mix(in srgb, ${f.base} 62%, #000))`;
     return `.ar-finish [data-finish="${f.id}"], .finish-swatch[data-finish="${f.id}"] { background: ${look}; }`;
   }).join("\n");
   let tag = document.getElementById("finishSwatchStyles");

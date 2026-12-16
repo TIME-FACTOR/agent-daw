@@ -125,6 +125,27 @@ export const FINISHES = [
     phosphor:'#73CFB0', display:'#030A08', accent:'#7BD3B0',
     ...chrome('#030706','#0B1412','#14211F','#060D0C','#283E37','#BEF3DD','#9BC7B8','#80A69A','#061811',.86,
       '#416CC8','#45B78C','#CC9849','#957ACB','#4A9FBD','#CF6372')
+  },
+  // HUD (AO-DEC-1288): a drawn instrument face, not a material. Hairline engraving, corner
+  // ticks, ring-gauge dials, ring jacks, square lamps and hairline windows. flat: no plate
+  // map and no knob cap are rendered for it.
+  {
+    id:'hud', name:'HUD', kind:'dark', flat:true,
+    plate:'Drawn instrument face, hairline engraving on matte black', base:'#08090B', legend:'#F7F9FC', sub:'#B4BAC5',
+    etch:'#8E939B', edge:'#353B45', relief:'#00000000',
+    knob:'none', jack:'none', indicator:'#F7F9FC',
+    phosphor:'#8CAFFF', display:'#000000', accent:'#2F63ED',
+    ...chrome('#000000','#08090B','#171A1F','#0F1115','#353B45','#F7F9FC','#B4BAC5','#8E939B','#FFFFFF',.5,
+      '#2F63ED','#42D99B','#FFB34D','#A78BFA','#38BDF8','#FF6678')
+  },
+  {
+    id:'hud-daylight', name:'HUD Daylight', kind:'light', flat:true,
+    plate:'Drawn instrument face, hairline engraving on paper white', base:'#F5F5F5', legend:'#1C1C1C', sub:'#555555',
+    etch:'#6B6B6B', edge:'#D0D0D0', relief:'#00000000',
+    knob:'none', jack:'none', indicator:'#1C1C1C',
+    phosphor:'#8CAFFF', display:'#0F1115', accent:'#0B62C4',
+    ...chrome('#FCFCFC','#F5F5F5','#FFFFFF','#EBEBEB','#D0D0D0','#1C1C1C','#555555','#6B6B6B','#FFFFFF',.5,
+      '#2F63ED','#149C6C','#DA871D','#8254D5','#138CCF','#DE4058')
   }
 ]
 

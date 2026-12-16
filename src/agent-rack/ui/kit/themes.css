@@ -66,6 +66,21 @@
  --cap:var(--cap-lume-black,var(--plain-cap));--indicator:#9BFFDC;--alloy:var(--gunmetal);
  --texture:var(--map-lume,none);--glass:#030A08;--phosphor:#73CFB0;--ui-accent:#7BD3B0;
 }
+/* HUD (AO-DEC-1288): drawn, not a material. Its look is the block at the end of this file. */
+.plate[data-theme=hud]{
+ --base:#08090B;--legend:#F7F9FC;--sub:#B4BAC5;--etch:#8E939B;--edge:#353B45;--relief:#00000000;
+ --cap:none;--indicator:#F7F9FC;--alloy:none;
+ --texture:none;--glass:#000000;--phosphor:#8CAFFF;--ui-accent:#2F63ED;
+ --hud-hair:#353B45;--hud-line:#5A626F;--hud-tick:#8CAFFFCC;--hud-arc:#2F63ED;--hud-track:#F7F9FC29;
+ --hud-inlay:#000000;--hud-hole:#000000;--hud-key:#171A1F;--hud-key-black:#000000;--hud-press:#2F63ED33
+}
+.plate[data-theme=hud-daylight]{
+ --base:#F5F5F5;--legend:#1C1C1C;--sub:#555555;--etch:#6B6B6B;--edge:#D0D0D0;--relief:#00000000;
+ --cap:none;--indicator:#1C1C1C;--alloy:none;
+ --texture:none;--glass:#0F1115;--phosphor:#8CAFFF;--ui-accent:#0B62C4;
+ --hud-hair:#D0D0D0;--hud-line:#9A9A9A;--hud-tick:#0B5CB8CC;--hud-arc:#0B62C4;--hud-track:#1C1C1C24;
+ --hud-inlay:#EBEBEB;--hud-hole:#1C1C1C;--hud-key:#FFFFFF;--hud-key-black:#1C1C1C;--hud-press:#0B62C426
+}
 
 /* Surface treatments */
 
@@ -317,3 +332,92 @@
  width:20px;flex:1;background:linear-gradient(to top,currentColor var(--level),#ffffff15 var(--level));
  mask-image:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px)
 }
+
+/* HUD finish (AO-DEC-1288, ao-pp1j.11): a heads-up instrument face drawn in hairlines. Flat plate,
+   corner ticks, ring-gauge dials (track arc, value arc in the accent, tick scale, pointer), ring
+   jacks, square lamps, hairline windows. Wide display type for the module code, monospace labels.
+   Hit areas and button travel are the same as every other finish. */
+.plate[data-theme^=hud]{
+ --tick:linear-gradient(var(--hud-tick),var(--hud-tick));
+ background-color:var(--base);
+ background-image:var(--tick),var(--tick),var(--tick),var(--tick),var(--tick),var(--tick),var(--tick),var(--tick);
+ background-repeat:no-repeat;
+ background-size:10px 1px,1px 10px,10px 1px,1px 10px,10px 1px,1px 10px,10px 1px,1px 10px;
+ background-position:left 7px top 7px,left 7px top 7px,right 7px top 7px,right 7px top 7px,
+   left 7px bottom 7px,left 7px bottom 7px,right 7px bottom 7px,right 7px bottom 7px;
+ background-blend-mode:normal;
+ border-radius:2px;color:var(--legend);text-shadow:none;
+ box-shadow:inset 0 0 0 1px var(--hud-hair),0 0 0 1px #0000004d
+}
+.plate[data-theme^=hud] .screw{display:none}
+.plate[data-theme^=hud] .module-name b{font:400 13px/1 Michroma,Exo,sans-serif;letter-spacing:.02em}
+.plate[data-theme^=hud] .module-name span{font:500 9px Mono,monospace;letter-spacing:.12em;color:var(--etch)}
+@container (width < 190px){.plate[data-theme^=hud] .module-name b{font-size:11.5px;letter-spacing:0}}
+@container (width < 117px){.plate[data-theme^=hud] .module-name b{font-size:9px;letter-spacing:-.02em}}
+.plate[data-theme^=hud] .stripe{width:3px;height:14px;border-radius:0;box-shadow:none}
+.plate[data-theme^=hud] .engraving{font:500 7.5px Mono,monospace;letter-spacing:.32em;color:var(--etch);text-shadow:none}
+.plate[data-theme^=hud] .legend{font:500 9.5px/13px Mono,monospace;letter-spacing:.06em;color:var(--etch)}
+.plate[data-theme^=hud] .jack .legend{font-size:8.5px;letter-spacing:.03em;line-height:11px}
+.plate[data-theme^=hud] .value{font:500 10.5px/14px Mono,monospace;color:var(--sub)}
+.plate[data-theme^=hud] .steps .legend{color:var(--etch)}
+
+/* Dials: the ring gauge. The dial sets --arc0..--arc1 (0..1 of its travel) to its value. */
+.plate[data-theme^=hud] .knob .cap{display:none}
+.plate[data-theme^=hud] .dial:before{
+ inset:0;border-radius:50%;box-shadow:none;
+ background:conic-gradient(from -135deg,var(--hud-track) calc(var(--arc0,0) * 270deg),var(--hud-arc) 0 calc(var(--arc1,0) * 270deg),var(--hud-track) 0 270deg,transparent 0);
+ -webkit-mask:radial-gradient(closest-side,transparent calc(100% - max(2px,var(--d) * .075)),#000 calc(100% - max(2px,var(--d) * .075) + .5px));
+ mask:radial-gradient(closest-side,transparent calc(100% - max(2px,var(--d) * .075)),#000 calc(100% - max(2px,var(--d) * .075) + .5px))
+}
+.plate[data-theme^=hud] .marks{inset:-20%;background:var(--sub);opacity:.6;filter:none}
+.plate[data-theme^=hud] .hand{inset:0}
+.plate[data-theme^=hud] .knob .hand:before{
+ top:calc(max(2px,var(--d) * .075) + 2px);height:31%;width:1.5px;border-radius:0;
+ background:var(--legend);box-shadow:none
+}
+.plate[data-theme^=hud] .knob .dial:is(:hover,:focus-visible) .hand:before{background:var(--hud-arc);box-shadow:none}
+
+/* Jacks: thin rings around a dark hole. A patched or compatible jack keeps its signal ring. */
+.plate[data-theme^=hud] .nut{background:transparent}
+.plate[data-theme^=hud] .jack:not(.patched):not(.compatible) .nut{box-shadow:inset 0 0 0 1px var(--hud-line)}
+.plate[data-theme^=hud] .patched .nut,.plate[data-theme^=hud] .compatible .nut{box-shadow:inset 0 0 0 1px var(--hud-line),0 0 0 1.5px var(--signal)}
+.plate[data-theme^=hud] .nut:before{display:none}
+.plate[data-theme^=hud] .thread{inset:5.5px;background:none;border:1.5px solid var(--sub);box-shadow:none}
+.plate[data-theme^=hud] .thread:after{inset:2px;background:var(--hud-hole);box-shadow:none}
+.plate[data-theme^=hud] .bank{border-top:1px solid var(--hud-hair);box-shadow:none;border-radius:0}
+.plate[data-theme^=hud] .bank.outputs{background:var(--hud-inlay);box-shadow:inset 0 0 0 1px var(--hud-hair);color:var(--legend);text-shadow:none}
+
+/* Lamps: square, outlined when dark, solid when lit. */
+.plate[data-theme^=hud] .lens:not(.lit){border-radius:1px;background:transparent;box-shadow:inset 0 0 0 1px var(--hud-line)}
+.plate[data-theme^=hud] .lens.lit{border-radius:1px;background:var(--light);box-shadow:0 0 6px color-mix(in srgb,var(--light),transparent 55%)}
+.plate[data-theme^=hud] .step-col.playing .step-led{border-radius:1px;background:var(--phosphor);box-shadow:0 0 6px color-mix(in srgb,var(--phosphor),transparent 55%)}
+
+/* Toggles: a hairline square and a flat lever (down off, up on). */
+.plate[data-theme^=hud] .socket{background:none;border-radius:2px;box-shadow:inset 0 0 0 1px var(--hud-line)}
+.plate[data-theme^=hud] .bat{top:50%;left:calc(50% - 2px);width:4px;height:42%;border-radius:0;background:var(--legend);filter:none;transform-origin:50% 0}
+.plate[data-theme^=hud] .bat:after{display:none}
+.plate[data-theme^=hud] [aria-checked=true] .bat{background:var(--hud-arc)}
+
+/* Keys and pads: hairline outlines; pressed fills with the accent. */
+.plate[data-theme^=hud] .plunger{background:transparent;color:var(--legend);text-shadow:none;border-radius:2px;box-shadow:inset 0 0 0 1px var(--hud-line)}
+.plate[data-theme^=hud] .plunger:is(:active,.active){background:var(--hud-press);box-shadow:inset 0 0 0 1px var(--hud-arc)}
+.plate[data-theme^=hud] .mode-pad{background:transparent;border-radius:0;color:var(--legend);text-shadow:none;font-family:Mono,monospace;box-shadow:inset 0 0 0 1px var(--hud-hair)}
+.plate[data-theme^=hud] .mode-pad[data-mode="0"]{color:var(--etch)}
+.plate[data-theme^=hud] .piano{border-radius:0;box-shadow:none;outline:1px solid var(--hud-hair);outline-offset:-1px}
+.plate[data-theme^=hud] .key.white{background:var(--hud-key);border-right:1px solid var(--hud-hair);color:var(--etch);font-family:Mono,monospace}
+.plate[data-theme^=hud] .key.black{background:var(--hud-key-black);border-radius:0;box-shadow:inset 0 0 0 1px var(--hud-line)}
+.plate[data-theme^=hud] .key.active{filter:none;background:var(--hud-arc)}
+.plate[data-theme^=hud] .seq8 .steps,.plate[data-theme^=hud].seq8 .steps{border-bottom-color:var(--hud-hair);box-shadow:none}
+
+/* Windows: a hairline frame with its own corner ticks; the readouts draw flat (no bloom). */
+.plate[data-theme^=hud] .well{border:1px solid var(--hud-hair);border-radius:2px;box-shadow:none;background:var(--glass)}
+.plate[data-theme^=hud] .well:after{
+ inset:3px;border-radius:0;box-shadow:none;opacity:1;
+ background:var(--tick),var(--tick),var(--tick),var(--tick),var(--tick),var(--tick),var(--tick),var(--tick);
+ background-repeat:no-repeat;
+ background-size:6px 1px,1px 6px,6px 1px,1px 6px,6px 1px,1px 6px,6px 1px,1px 6px;
+ background-position:left top,left top,right top,right top,left bottom,left bottom,right bottom,right bottom
+}
+.plate[data-theme^=hud] .quant-cell.in-scale{color:var(--phosphor);text-shadow:none}
+.plate[data-theme^=hud] .bank-tag{color:var(--phosphor);text-shadow:none}
+

@@ -57,6 +57,8 @@ internal static class NotaThemes
         "agent-one", "daylight", "midnight", "atelier", "foundry", "lagoon", "graphite", "linen", "dusk", "meadow", "catppuccin", "catppuccin-latte", "nord", "dracula", "rose-pine", "tokyo-night", "gruvbox", "everforest", "nineties-terminal", "desktop-1995", "synthwave-sunset", "newspaper", "bubblegum", "starry-night", "vhs", "neon-arcade", "blueprint", "mixing-desk", "tape-machine", "vinyl", "modular", "darkroom", "gallery", "risograph", "sumi-ink", "pop-patchwork", "crimson-poster", "studio-dark", "studio-light", "ember-graphite", "ember-paper",
         // Agent One finishes (AO-DEC-1237): the same materials Agent Rack, Bandmate and SoundScrypt wear.
         "walnut", "ash", "brass", "verdigris", "enamel", "carbon", "aurora", "washi", "terracotta", "lume",
+        // The HUD finish (AO-DEC-1288): the drawn instrument face Agent Rack wears, dark and daylight.
+        "hud", "hud-daylight",
     };
 
     /// <summary>Tokens a theme carries that are not palette slots: the shadow colours (their

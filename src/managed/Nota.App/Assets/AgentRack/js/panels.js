@@ -12,9 +12,10 @@ import { createDisplay } from "../kit/displays.js";
 import { FINISHES as KIT_FINISHES } from "../kit/finishes.js";
 
 export const PANEL_HP_PX = 20;
-// Faceplate finishes a module or the whole rack can wear: the kit's 13 material systems
-// (kit/finishes.js; themes.css and the lazy material maps draw each).
-export const FINISHES = KIT_FINISHES.map(({ id, name, kind, base, legend, edge }) => ({ id, name, kind, base, legend, edge }));
+// Faceplate finishes a module or the whole rack can wear: the kit's 13 material systems and the
+// drawn HUD pair (kit/finishes.js; themes.css and the lazy material maps draw each).
+// [impl->req~ao-dec-1288~1]
+export const FINISHES = KIT_FINISHES.map(({ id, name, kind, base, legend, edge, accent, flat }) => ({ id, name, kind, base, legend, edge, accent, flat: !!flat }));
 const JACK_ROW = 46;
 const JACK_CELL = 32;
 

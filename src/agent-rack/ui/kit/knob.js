@@ -57,6 +57,11 @@ export function createKnob({size='m',value=0,min=0,max=1,label='',accent='#2f63e
     current=n
     const shown=format?format(n):choices?.[n-min]??Number(n.toFixed(2))
     hand.style.transform='rotate('+((fraction(n)-.5)*270)+'deg)'
+    // The ring-gauge finish (HUD) draws its value arc between these: from the start of the
+    // travel, or from the centre on a dial with a centre detent.
+    const turn=fraction(n),from=centre?.5:0
+    wrap.style.setProperty('--arc0',Math.min(from,turn).toFixed(4))
+    wrap.style.setProperty('--arc1',Math.max(from,turn).toFixed(4))
     readout.textContent=shown
     dial.setAttribute('aria-valuenow',Number(n.toFixed(6)))
     dial.setAttribute('aria-valuetext',shown)

@@ -83,7 +83,8 @@ export function createDisplay(kind,initial=[]){
     function text(msg,x,y,color,size=10,align='left'){
       c.textAlign=align;c.font='550 '+size+'px Mono';c.fillStyle=color;c.fillText(msg,x,y)
     }
-    function glow(color,blur=6){c.shadowColor=color;c.shadowBlur=blur*factor*(finish?.id==='lume'?.6:1)}
+    // A drawn finish (HUD) keeps its traces flat: no bloom.
+    function glow(color,blur=6){c.shadowColor=color;c.shadowBlur=finish?.flat?0:blur*factor*(finish?.id==='lume'?.6:1)}
     function line(points,color,width=1.2,fill=false){
       c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y))
       c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round'
