@@ -97,5 +97,7 @@ function material(id,cap){
 export function prepareCap(materialId='black-aluminium'){return material(materialId,true)}
 export function prepareFinish(id){
   const f=getFinish(id),map=f.id==='signal'?'obsidian':f.id
+  // A drawn finish (HUD) has no material: nothing to render.
+  if(f.flat)return Promise.resolve(['none','none'])
   return Promise.all([prepareCap(f.knob),material(map,false)])
 }
