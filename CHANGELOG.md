@@ -22,8 +22,12 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-21
+
 ### Added
 
+- **SoundScrypt**, **Agent Rack** (64 modules, 28 patches) and **Chip Vault** inside Agent DAW, with
+  looks per rack and per module and matching themes.
 - **SoundScrypt opens on sound.** Eight new songs, a beat wheel that shows one bar with a ring per
   part, "What if" buttons that write one word into a part and let you hear it, a seven-step first
   beat, a browser for every sound that ships and for your own files, and a guide whose examples play.
