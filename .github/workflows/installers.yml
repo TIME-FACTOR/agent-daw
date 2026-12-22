@@ -4,8 +4,6 @@ name: Installers
 # it and asks it for its version. Run it by hand, or it runs when a release is published.
 
 on:
-  push:
-    branches: [release/install-and-signing]
   release:
     types: [published]
   workflow_dispatch:
@@ -33,7 +31,7 @@ jobs:
           - { name: macOS Apple Silicon, runner: macos-26, file: 'Agent-DAW-*-arm64.dmg' }
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ inputs.version || github.event.release.tag_name || '1.1.0' }}
+      VERSION: ${{ inputs.version || github.event.release.tag_name }}
     defaults:
       run:
         shell: bash

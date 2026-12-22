@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Agent DAW's interface languages: rebrand a checkout of TIME-FACTOR/agent-daw-translations.
+"""Agent DAW's interface languages: rebrand a checkout of artistagentone/agent-daw-translations.
 
 That repository is a fork of nota-translations (AGPL-3.0), kept so Agent DAW downloads its
 languages from its own server. This script brings its language files in line with Agent DAW's
@@ -13,7 +13,7 @@ Localization/Brand.cs):
   - a translation whose English does not name the product is left alone, so "nota" meaning a
     musical note is never touched.
 
-It also points the repository's tools at TIME-FACTOR/agent-daw. Idempotent: run it again after
+It also points the repository's tools at artistagentone/agent-daw. Idempotent: run it again after
 merging new translations from upstream.
 usage: python3 scripts/agentdaw/translations.py <agent-daw-translations checkout>
 """
@@ -124,7 +124,7 @@ def main():
     # The tools pull the English references from Agent DAW's repository.
     sync = os.path.join(repo, "tools", "sync_references.py")
     s = open(sync, encoding="utf-8").read()
-    s = s.replace('os.environ.get("NOTA_REPO", "nota-daw/nota")', 'os.environ.get("NOTA_REPO", "TIME-FACTOR/agent-daw")')
+    s = s.replace('os.environ.get("NOTA_REPO", "nota-daw/nota")', 'os.environ.get("NOTA_REPO", "artistagentone/agent-daw")')
     open(sync, "w", encoding="utf-8").write(s)
 
 

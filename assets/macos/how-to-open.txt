@@ -9,7 +9,7 @@ macOS asks you to confirm once, because Agent DAW is not yet signed with an Appl
 
 From then on it opens like any other app.
 
-More help: https://github.com/TIME-FACTOR/agent-daw#opening-agent-daw-on-macos
+More help: https://github.com/artistagentone/agent-daw#opening-agent-daw-on-macos
 
 
 AGENT DAW : première ouverture sur un Mac

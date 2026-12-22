@@ -10,8 +10,8 @@
 - **На GitHub** — каждый релиз со своими заметками и загрузками.
 - **В исходниках** — полная история в `CHANGELOG.md`.
 
-- [Releases](https://github.com/TIME-FACTOR/agent-daw/releases) — Все версии с заметками и загрузками
-- [CHANGELOG.md](https://github.com/TIME-FACTOR/agent-daw/blob/develop/CHANGELOG.md) — Полная история, новые сверху
+- [Releases](https://github.com/artistagentone/agent-daw/releases) — Все версии с заметками и загрузками
+- [CHANGELOG.md](https://github.com/artistagentone/agent-daw/blob/develop/CHANGELOG.md) — Полная история, новые сверху
 
 Это руководство описывает Agent DAW **0.50.1**. На каждой странице указано, с какой версией она сверена.
 

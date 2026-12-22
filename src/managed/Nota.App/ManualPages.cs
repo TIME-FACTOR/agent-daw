@@ -7,7 +7,7 @@ namespace Nota.App;
 
 internal static class ManualPages
 {
-    public const string BaseUrl = "https://github.com/TIME-FACTOR/agent-daw/blob/develop/docs/manual/";
+    public const string BaseUrl = "https://github.com/artistagentone/agent-daw/blob/develop/docs/manual/";
 
     /// <summary>The start window's tutorial.</summary>
     public const string FirstTrack = "start-here/first-track";

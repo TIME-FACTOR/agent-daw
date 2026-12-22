@@ -58,7 +58,7 @@
 
 > [!NOTE]
 > Не помогло? Спросите в [Discord](https://discord.gg/apf4Q2JKWk) или
-> [создайте issue](https://github.com/TIME-FACTOR/agent-daw) — каждое обращение читают.
+> [создайте issue](https://github.com/artistagentone/agent-daw) — каждое обращение читают.
 
 <a id="нет-звука"></a>
 

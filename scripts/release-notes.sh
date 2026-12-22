@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 
 version="${1:?usage: $0 <version> <github|post-en|post-ru>}"
 target="${2:?usage: $0 <version> <github|post-en|post-ru>}"
-release_url="https://github.com/TIME-FACTOR/agent-daw/releases/tag/v${version}"
+release_url="https://github.com/artistagentone/agent-daw/releases/tag/v${version}"
 
 # The note file's body: drop the comment lines (the SPDX header and the part markers)
 # and leading/trailing blank lines. "body <lang> summary" also drops the full list —
@@ -50,7 +50,7 @@ case "$target" in
     if [ -f "$(dirname "$0")/../assets/macos/signed-releases" ]; then
       first_launch="**First launch:** on **Windows**, click **More info → Run anyway** in SmartScreen."
     else
-      first_launch="**First launch:** Agent DAW isn't signed with a paid certificate yet. On **macOS**, if it says Apple could not verify Agent DAW, open **System Settings → Privacy & Security** and click **Open Anyway** — [step-by-step guide](https://github.com/TIME-FACTOR/agent-daw#opening-agent-daw-on-macos). On **Windows**, click **More info → Run anyway** in SmartScreen."
+      first_launch="**First launch:** Agent DAW isn't signed with a paid certificate yet. On **macOS**, if it says Apple could not verify Agent DAW, open **System Settings → Privacy & Security** and click **Open Anyway** — [step-by-step guide](https://github.com/artistagentone/agent-daw#opening-agent-daw-on-macos). On **Windows**, click **More info → Run anyway** in SmartScreen."
     fi
     cat <<EOF
 🎛 **Agent DAW ${version} is out**

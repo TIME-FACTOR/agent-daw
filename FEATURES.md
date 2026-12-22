@@ -37,7 +37,7 @@ Contents
 - **Linux**: PulseAudio/ALSA (via miniaudio), ALSA MIDI (RtMidi), **VST3** hosting.
   Distributed as a portable **AppImage** (`Agent-DAW-<version>-<arch>`) that runs on any distro
   with glibc ≥ 2.28 (RHEL/Alma/Rocky 8+, Debian 10+, Ubuntu 18.10+). On **NixOS** (or any
-  Linux with Nix) `nix run github:TIME-FACTOR/agent-daw` builds and runs a Nix package from the
+  Linux with Nix) `nix run github:artistagentone/agent-daw` builds and runs a Nix package from the
   flake (x86_64 / aarch64), and `nix develop` / `devenv shell` give a development shell with
   the build tools. Settings live in
   `~/.config/agent-daw` (or `$XDG_CONFIG_HOME/agent-daw`; an older `~/.config/nota` moves there). Without a working xdg-desktop-portal file
@@ -1446,7 +1446,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   are saved as the scan goes; plugins that failed are skipped until they change or a Rescan;
   each scan writes `logs/plugin-scan.log`.
 - **Downloads** (Settings → Downloads, formerly Get Plug-ins) — open-source VST3 plugins
-  from the [Agent DAW plugin registry](https://github.com/TIME-FACTOR/agent-daw-downloads)
+  from the [Agent DAW plugin registry](https://github.com/artistagentone/agent-daw-downloads)
   (Surge XT, Dexed, Dragonfly Reverb, CHOW Tape Model, Stochas …), installed, updated and
   removed with a click (checksum-verified; archives only, installers never run). Instant
   search and filters with counts, macOS / Windows / Linux icons per plugin (hover for the
@@ -1853,7 +1853,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   the MCP server on/off, a port field, and "Copy config" (copies a ready-made client JSON
   config to the clipboard).
 - **Language**: the interface language. Agent DAW ships in **English**; every other
-  language is downloaded from [agent-daw-translations](https://github.com/TIME-FACTOR/agent-daw-translations).
+  language is downloaded from [agent-daw-translations](https://github.com/artistagentone/agent-daw-translations).
   The drop-down lists English, the installed languages and those available for download, each
   in its own name with how complete it is for this version; choosing one downloads it
   (checked against its published size and checksum) and keeps it for offline use. **Update**

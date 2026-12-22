@@ -2,7 +2,7 @@
 """Agent DAW's plug-in and sample lists, built from the authors' own GitHub pages.
 
 Agent DAW reads two lists: the free plug-ins it can install (Settings > Downloads > Plug-ins)
-and the free sample packs (> Samples). They are served from TIME-FACTOR/agent-daw-downloads,
+and the free sample packs (> Samples). They are served from artistagentone/agent-daw-downloads,
 never from the Nota project's servers. Every download in them is the author's own release file
 on GitHub; this script checks each one against what GitHub reports for that file:
 

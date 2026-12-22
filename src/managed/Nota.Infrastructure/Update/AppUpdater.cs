@@ -27,8 +27,8 @@ namespace Nota.Infrastructure;
 
 public sealed partial class AppUpdater : IAppUpdater
 {
-    public const string ReleasesPage = "https://github.com/TIME-FACTOR/agent-daw/releases";
-    private const string LatestApi = "https://api.github.com/repos/TIME-FACTOR/agent-daw/releases/latest";
+    public const string ReleasesPage = "https://github.com/artistagentone/agent-daw/releases";
+    private const string LatestApi = "https://api.github.com/repos/artistagentone/agent-daw/releases/latest";
 
     /// <summary>How the prepared build gets installed.</summary>
     public enum InstallKind { MacBundle, WindowsInstaller, AppImage }

@@ -46,7 +46,7 @@ Each scan writes `plugin-scan.log` in the `logs` folder of Agent DAW's data fold
 
 It has one line per plug-in loaded: whether it worked, how many plug-ins were inside and how long it
 took. A plug-in that doesn't show up, or a scan that takes much longer than expected, is usually
-easy to find there — attach the file when you [report a problem](https://github.com/TIME-FACTOR/agent-daw).
+easy to find there — attach the file when you [report a problem](https://github.com/artistagentone/agent-daw).
 
 <a id="where-nota-looks"></a>
 

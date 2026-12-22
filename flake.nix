@@ -116,7 +116,7 @@
 
           meta = with pkgs.lib; {
             description = "Agent DAW, the desktop DAW by Agent One";
-            homepage = "https://github.com/TIME-FACTOR/agent-daw";
+            homepage = "https://github.com/artistagentone/agent-daw";
             license = licenses.agpl3Only;
             platforms = [ "x86_64-linux" "aarch64-linux" ];
             mainProgram = "agent-daw";
@@ -169,7 +169,7 @@
       {
         packages.default = notaPackage;
 
-        # `nix run github:TIME-FACTOR/agent-daw`: the package above, built once and cached (#596).
+        # `nix run github:artistagentone/agent-daw`: the package above, built once and cached (#596).
         apps.default = flake-utils.lib.mkApp {
           drv = notaPackage;
         };
