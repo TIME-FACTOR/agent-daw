@@ -114,9 +114,8 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
 </plist>
 PLIST
 
-echo "==> Ad-hoc signing…"
-codesign --force --deep --sign - "${APP}" >/dev/null 2>&1 || \
-  echo "   (codesign warning ignored)"
+echo "==> Signing…"
+scripts/sign-mac.sh app "${APP}"
 
 # 4) Build the .dmg -----------------------------------------------------------
 echo "==> Building ${DMG}…"
@@ -165,6 +164,7 @@ quiet "${DMGBUILD_VENV}/bin/dmgbuild" -s scripts/dmg-settings.py \
   -D icon="${CONTENTS}/Resources/${APP_NAME}.icns" \
   "${APP_NAME} ${VERSION}" "${DMG}"
 rm -rf "${BG_TMP}"
+scripts/sign-mac.sh dmg "${DMG}"
 
 echo "==> Verifying:"
 echo -n "   apphost: "; lipo -archs "${CONTENTS}/MacOS/${EXE_NAME}"

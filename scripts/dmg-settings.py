@@ -36,3 +36,11 @@ icon_locations = {
     app_name: (165, 190),
     "Applications": (495, 190),
 }
+
+# Until releases are notarized (docs/signing.md), the steps to get past macOS's first-launch
+# check travel inside the installer window, between the two icons.
+if not os.path.exists("assets/macos/signed-releases"):
+    note = "First launch - read me.txt"
+    files.append(("assets/macos/how-to-open.txt", note))
+    icon_size = 96
+    icon_locations[note] = (330, 260)

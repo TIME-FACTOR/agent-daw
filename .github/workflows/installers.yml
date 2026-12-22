@@ -1,0 +1,73 @@
+name: Installers
+
+# Installs a published release on a clean Windows, Linux and Apple Silicon machine, starts
+# it and asks it for its version. Run it by hand, or it runs when a release is published.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release to check (without the v)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, runner: windows-2022, file: 'Agent-DAW-Setup-*-x64.exe' }
+          - { name: Windows ARM, runner: windows-11-arm, file: 'Agent-DAW-Setup-*-arm64.exe' }
+          - { name: Linux x64, runner: ubuntu-latest, file: 'Agent-DAW-*-x86_64.AppImage' }
+          - { name: Linux ARM, runner: ubuntu-24.04-arm, file: 'Agent-DAW-*-aarch64.AppImage' }
+          - { name: macOS Apple Silicon, runner: macos-26, file: 'Agent-DAW-*-arm64.dmg' }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version || github.event.release.tag_name }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download the installer
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"; echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern '${{ matrix.file }}'
+          ls -l
+
+      - name: Install and start
+        run: |
+          set -euo pipefail
+          file="$(ls Agent-DAW-*)"
+          case "$RUNNER_OS" in
+            Windows)
+              MSYS_NO_PATHCONV=1 "./$file" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="$(cygpath -w "$PWD/installed")"
+              ./installed/Nota.App.exe > app.log 2>&1 & ;;
+            Linux)
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq xvfb libasound2t64 libfontconfig1 libx11-6 libice6 libsm6 >/dev/null
+              chmod +x "$file"
+              APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a "./$file" > app.log 2>&1 & ;;
+            macOS)
+              hdiutil attach -nobrowse -mountpoint "$PWD/volume" "$file" >/dev/null
+              cp -R "volume/Agent DAW.app" .
+              "./Agent DAW.app/Contents/MacOS/Nota.App" > app.log 2>&1 & ;;
+          esac
+          for _ in $(seq 60); do
+            if answer="$(curl -sf http://127.0.0.1:18940/v1/handshake)"; then break; fi
+            sleep 2
+          done
+          echo "${answer:-no answer}"
+          grep -q "\"dawVersion\":\"$VERSION\"" <<<"${answer:-}"
+
+      - name: App output
+        if: always()
+        run: cat app.log 2>/dev/null || true

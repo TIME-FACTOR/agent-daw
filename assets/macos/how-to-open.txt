@@ -1,0 +1,20 @@
+AGENT DAW: opening it the first time on a Mac
+
+macOS asks you to confirm once, because Agent DAW is not yet signed with an Apple developer certificate.
+
+1. Drag Agent DAW into Applications.
+2. Open it from Applications. When macOS says it could not verify Agent DAW, click Done (not "Move to Trash").
+3. Open System Settings > Privacy & Security and scroll down to Security.
+4. Next to "Agent DAW was blocked", click Open Anyway, confirm with your password or Touch ID, then click Open Anyway once more.
+
+From then on it opens like any other app.
+
+More help: https://github.com/TIME-FACTOR/agent-daw#opening-agent-daw-on-macos
+
+
+AGENT DAW : première ouverture sur un Mac
+
+1. Faites glisser Agent DAW dans Applications.
+2. Ouvrez-le depuis Applications. Quand macOS dit qu'il ne peut pas vérifier Agent DAW, cliquez sur Terminé (pas « Placer dans la corbeille »).
+3. Ouvrez Réglages Système > Confidentialité et sécurité, puis descendez jusqu'à Sécurité.
+4. À côté de « Agent DAW a été bloqué », cliquez sur Ouvrir quand même, confirmez avec votre mot de passe ou Touch ID, puis cliquez encore sur Ouvrir quand même.
