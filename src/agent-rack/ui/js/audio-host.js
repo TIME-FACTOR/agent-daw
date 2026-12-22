@@ -37,7 +37,7 @@ export class AgentRackAudioHost {
     }
 
     if (!this.node) {
-      this.onStatus?.("Loading DSP engine…");
+      this.onStatus?.("Starting the sound…");
       if (!this.wasmBytes) {
         const res = await fetch("./engine/agent-rack-engine.wasm", { cache: "no-cache" });
         if (!res.ok) throw new Error(`Failed to fetch DSP WASM (${res.status})`);
@@ -61,6 +61,7 @@ export class AgentRackAudioHost {
     this.running = this.ctx.state === "running";
     if (this.ready && this.pendingGraph) {
       this.syncGraph(this.pendingGraph);
+      this.onStatus?.("Playing");
     }
     this.initWebMidi();
     return this.running;
@@ -71,7 +72,7 @@ export class AgentRackAudioHost {
       await this.ctx.suspend();
     }
     this.running = false;
-    this.onStatus?.("Audio paused");
+    this.onStatus?.("Paused");
   }
 
   handleWorkletMessage(msg) {
@@ -79,14 +80,14 @@ export class AgentRackAudioHost {
     if (msg.type === "ready") {
       this.ready = true;
       this.sampleRate = msg.sampleRate || this.sampleRate;
-      this.onStatus?.(`Engine live · ${(this.sampleRate / 1000).toFixed(1)} kHz`);
+      this.onStatus?.("Playing");
       if (this.pendingGraph) {
         this.syncGraph(this.pendingGraph);
       }
       return;
     }
     if (msg.type === "error") {
-      this.onStatus?.(`DSP error: ${msg.message}`);
+      this.onStatus?.(`The sound stopped: ${msg.message}`);
       return;
     }
     if (msg.type === "telemetry") {

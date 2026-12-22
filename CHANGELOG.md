@@ -22,6 +22,34 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ## [Unreleased]
 
+### Added
+
+- **SoundScrypt opens on sound.** Eight new songs, a beat wheel that shows one bar with a ring per
+  part, "What if" buttons that write one word into a part and let you hear it, a seven-step first
+  beat, a browser for every sound that ships and for your own files, and a guide whose examples play.
+- **Producer works in the open in SoundScrypt.** Its steps are listed above the code, its words light
+  up, and it is told whether a song compiles and which sounds did not load. New MCP tools:
+  `soundscrypt_reference`, `soundscrypt_add_part`, `soundscrypt_what_if`, `soundscrypt_send_to_daw`.
+- **`rom("chip-id", "0 ~ 1 ~")`** plays a Chip Vault chip's slices in a SoundScrypt song.
+- **Agent Rack** has a patch browser, a guide with what each cable color carries, and a line that
+  says when nothing reaches the output.
+
+### Changed
+
+- **Agent Rack starts in the HUD look**, dark with blue indicators, or HUD Daylight in a light theme.
+  The looks moved from the bar into View, by name. A look you already picked stays.
+
+### Fixed
+
+- **SoundScrypt took up to five seconds to sound after Play** and did not say why. A song's engine is
+  now built when the song opens.
+- **SoundScrypt and Agent Rack fell silent when another window covered them.** They play on, and stop
+  when their window is closed.
+
+### Removed
+
+- The GitHub and Credits items in SoundScrypt's bar. The open-source notices are linked in the guide.
+
 ## [1.0.0] — 2026-11-28
 
 Agent DAW's first release, built on Nota 0.61.1 (its changes are listed under 0.61.1 below).

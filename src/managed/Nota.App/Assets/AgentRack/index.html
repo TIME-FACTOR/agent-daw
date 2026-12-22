@@ -12,6 +12,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./kit/rack.css" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./shell.css" />
   </head>
   <body>
     <div id="app" class="ar-shell">
@@ -32,71 +33,49 @@
           </nav>
           <span class="ar-room-status" id="arRoomStatus" role="status"></span>
 
-          <div class="ar-divider"></div>
-
-          <label class="ar-preset-wrap" title="Factory Studio Patches">
-            <span class="ar-micro-label">PATCH</span>
-            <select id="presetSelect" class="ar-select"></select>
-          </label>
         </div>
 
         <div class="ar-transport-group">
-          <button id="audioToggleBtn" class="ar-btn ar-btn-primary" title="Start / Pause Real-Time WASM Audio Engine (Space)">
-            <span class="ar-dot" id="audioDot"></span>
-            <span id="audioLabel">Power Audio</span>
+          <button id="audioToggleBtn" class="ar-play" aria-pressed="false" aria-label="Play the patch" title="Play (Space)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4.5 2.5 13 8l-8.5 5.5Z"/><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>
+            <span id="audioLabel" class="ar-sr">Play</span>
           </button>
-
-          <div class="ar-readout-pill" title="Master Tempo">
-            <span class="ar-micro-label">BPM</span>
-            <span id="bpmReadout" class="ar-mono">126.0</span>
-          </div>
-
-          <button id="recBtn" class="ar-btn ar-btn-rec" title="Record Stereo 48 kHz WAV">
-            <span class="ar-rec-dot"></span>
-            <span id="recLabel">REC</span>
+          <button id="patchBtn" class="ar-patch" aria-haspopup="dialog" title="Patches (P)">
+            <span id="patchName">Patches</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>
           </button>
-
-          <div class="ar-meter-cluster" title="Master Output L/R & Real-Time DSP Load">
-            <div class="ar-mini-meters">
-              <div class="ar-meter-track"><div id="topMeterL" class="ar-meter-fill"></div></div>
-              <div class="ar-meter-track"><div id="topMeterR" class="ar-meter-fill"></div></div>
-            </div>
-            <span id="dspReadout" class="ar-mono ar-dsp-text">DSP 0.0%</span>
+          <div class="ar-readout"><span id="bpmReadout">126.0</span><small>BPM</small></div>
+          <div class="ar-mini-meters" role="img" aria-label="Output level">
+            <div class="ar-meter-track"><div id="topMeterL" class="ar-meter-fill"></div></div>
+            <div class="ar-meter-track"><div id="topMeterR" class="ar-meter-fill"></div></div>
           </div>
+          <button id="recBtn" class="ar-head-btn ar-btn-rec" title="Record what you hear as a 48 kHz WAV">
+            <span class="ar-rec-dot"></span><span id="recLabel">Record</span>
+          </button>
         </div>
 
         <div class="ar-actions-group">
-          <button id="addModuleBtn" class="ar-btn" title="Open Module Library (M)">
-            <span>+ Module</span>
-          </button>
-
-          <button id="chipVaultBtn" class="ar-btn ar-btn-ghost" title="Import Local BYO-ROM EPROM (.bin / .rom / .zip) into Chip Vault & Load into A1-EPROM / A1-ROMWT">
-            <span>Chip Vault</span>
-          </button>
-
-          <label class="ar-slider-pill" title="Patch Cable Opacity">
-            <input id="cableOpacity" aria-label="Patch cable opacity" type="range" min="0.2" max="1" step="0.05" value="0.88" />
-          </label>
-
-          <div class="ar-zoom-group">
-            <button id="zoomOutBtn" class="ar-icon-btn" title="Zoom Out">−</button>
-            <button id="zoomFitBtn" class="ar-icon-btn ar-mono" title="Fit Rack">100%</button>
-            <button id="zoomInBtn" class="ar-icon-btn" title="Zoom In">+</button>
-          </div>
-
-          <button id="undoBtn" class="ar-icon-btn" title="Undo (Cmd+Z)">↶</button>
-          <button id="vcvImportBtn" class="ar-btn ar-btn-ghost" title="Import VCV (.vcv / .json) or Agent Rack (.arack) Patch">Import</button>
-          <button id="vcvExportBtn" class="ar-btn ar-btn-ghost" title="Export VCV v2 Compatible JSON Patch">Export .vcv</button>
-          <div class="ar-finish" id="finishSwatches" role="radiogroup" aria-label="Faceplate finish" title="Faceplate finish">
-            <button type="button" role="radio" data-finish="obsidian" aria-label="Obsidian finish" title="Obsidian"></button>
-            <button type="button" role="radio" data-finish="silver" aria-label="Raw Silver finish" title="Raw Silver"></button>
-            <button type="button" role="radio" data-finish="signal" aria-label="Signal finish" title="Signal"></button>
-          </div>
-          <button id="themeBtn" class="ar-icon-btn" title="Toggle Agent One Dark / Daylight Skin">◐</button>
-
-          <button id="producerStatusBtn" class="ar-producer-pill" title="Producer Bot Live Bridge Status">
-            <span class="ar-producer-dot" id="producerDot"></span>
-            <span id="producerStatusLabel">Producer Ready</span>
+          <button id="addModuleBtn" class="ar-head-btn" title="Module library (M)">Add module</button>
+          <details class="ar-menu" id="fileMenu">
+            <summary class="ar-head-btn">File</summary>
+            <div class="ar-menu-panel">
+              <button id="vcvImportBtn" type="button"><strong>Open a patch</strong><span>VCV or Agent Rack file</span></button>
+              <button id="vcvExportBtn" type="button"><strong>Save the patch</strong><span>Opens in VCV Rack 2 too</span></button>
+              <button id="chipVaultBtn" type="button"><strong>Load a chip</strong><span>Your own EPROM file, kept on this computer</span></button>
+            </div>
+          </details>
+          <details class="ar-menu" id="viewMenu">
+            <summary class="ar-head-btn">View</summary>
+            <div class="ar-menu-panel ar-view-panel">
+              <h3>Look</h3>
+              <div class="ar-looks" id="finishSwatches" role="radiogroup" aria-label="Look of the rack"></div>
+              <label class="ar-row-control"><span>Cables</span><input id="cableOpacity" aria-label="Cable visibility" type="range" min="0.2" max="1" step="0.05" value="0.88" /></label>
+              <button id="themeBtn" class="ar-row-button" type="button">Switch between dark and daylight</button>
+            </div>
+          </details>
+          <button id="guideBtn" class="ar-head-btn" type="button" aria-haspopup="dialog">Guide</button>
+          <button id="producerStatusBtn" class="ar-head-btn ar-producer-btn" title="What Producer did here">
+            <span class="ar-producer-dot" id="producerDot"></span><span id="producerStatusLabel">Producer</span>
           </button>
         </div>
       </header>
@@ -108,7 +87,7 @@
           <div class="ar-drawer-head">
             <div>
               <div class="ar-drawer-title">Module Library</div>
-              <div class="ar-drawer-sub">64 Agent One Eurorack DSP modules · 1V/oct · Classics &amp; EPROM</div>
+              <div class="ar-drawer-sub">64 modules. Press one to add it.</div>
             </div>
             <button id="closeDrawerBtn" class="ar-icon-btn" title="Close (Esc)">✕</button>
           </div>
@@ -161,6 +140,14 @@
             </div>
           </div>
 
+          <!-- Zoom and undo stay with the rack, not in the bar -->
+          <div class="ar-float" role="group" aria-label="Rack view">
+            <button id="undoBtn" title="Undo (Cmd+Z)" aria-label="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2.5 6.5 6 10M3 6.5h6.5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
+            <button id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="zoomFitBtn" title="Fit the rack to the window">100%</button>
+            <button id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+
           <!-- Floating Value Readout Pill (while turning knobs) -->
           <div id="valueToast" class="ar-value-toast" aria-hidden="true"></div>
 
@@ -172,34 +159,77 @@
             <div class="ar-hud-head">
               <div class="ar-hud-title-wrap">
                 <span class="ar-producer-dot active"></span>
-                <span class="ar-hud-title">PRODUCER LIVE SESSION</span>
+                <span class="ar-hud-title">Producer</span>
               </div>
               <button id="closeHudBtn" class="ar-icon-btn" title="Hide">−</button>
             </div>
             <div id="producerFeed" class="ar-hud-feed">
               <div class="ar-hud-empty">
-                Ask <strong>Producer</strong> in Agent One to patch modules, sweep filters, build techno or ambient racks, or sync with SoundScrypt &amp; AGENT DAW — you will watch every move live here.
+                Nothing yet. Ask <strong>Producer</strong> in Agent One to build or change a patch; each step shows here as it happens.
               </div>
             </div>
           </aside>
         </main>
       </div>
 
-      <!-- Bottom Precision Status Footer -->
       <footer class="ar-statusbar">
-        <div class="ar-status-left">
-          <span id="engineStatus" class="ar-mono">Ready · Click Power Audio or press Space</span>
-          <span class="ar-sep">·</span>
-          <span id="patchCounts" class="ar-mono">0 modules · 0 cables</span>
-          <span class="ar-sep">·</span>
-          <span id="midiStatus" class="ar-mono">QWERTY Keys A–K active</span>
-        </div>
-        <div class="ar-status-right">
-          <span class="ar-hint">Drag jack→jack to patch · Right-click cable to unplug · Shift+drag fine knob · Double-click reset</span>
-          <span class="ar-sep">·</span>
-          <span class="ar-license-tag">AGPL-3.0 · Agent One</span>
-        </div>
+        <span id="engineStatus" role="status">Press Play to hear this patch</span>
+        <span id="midiStatus">Play notes with A to K</span>
+        <span id="patchCounts">0 modules, 0 cables</span>
+        <span id="dspReadout" title="How much of the audio time this patch uses">Load 0%</span>
       </footer>
+
+      <dialog id="patchSheet" class="ar-sheet" aria-labelledby="patchSheetTitle">
+        <div class="ar-sheet-head"><h2 id="patchSheetTitle">Press one. Then turn something.</h2><button class="ar-close" data-close aria-label="Close patches">✕</button></div>
+        <div class="ar-sheet-body" id="patchList"></div>
+      </dialog>
+      <dialog id="guideSheet" class="ar-sheet ar-guide" aria-labelledby="guideTitle">
+        <div class="ar-sheet-head"><h2 id="guideTitle">Guide</h2><button class="ar-close" data-close aria-label="Close guide">✕</button></div>
+        <div class="ar-sheet-body">
+          <section>
+            <h3>What this is</h3>
+            <p>A modular synthesizer: small machines in a rack, joined by cables. Each does one job. A cable carries what one machine makes into the next, and the sound comes out of A1-OUT.</p>
+            <ol>
+              <li><strong>Press Play.</strong> You hear the patch that is open.</li>
+              <li><strong>Turn one knob</strong> while it plays: drag up or down. Try CUTOFF on A1-VCF. Double-click puts a knob back.</li>
+              <li><strong>Pull a cable:</strong> right-click it. Hear what it was carrying. Undo brings it back.</li>
+              <li><strong>Plug one in:</strong> drag from any socket to another. Anything can go anywhere, and nothing can break.</li>
+              <li><strong>Start from nothing:</strong> choose the Template in Patches, then Add module.</li>
+            </ol>
+          </section>
+          <section>
+            <h3>What the cable colors carry</h3>
+            <ul class="ar-legend" id="cableLegend"></ul>
+          </section>
+          <section>
+            <h3>Work with Producer</h3>
+            <p>Producer, the bot in Agent One, can build and change patches here while you watch: every module, cable and turn is shown as it happens and listed under Producer. Copy one of these into your chat with it:</p>
+            <ul class="ar-asks">
+              <li><button type="button" data-ask="Open Agent Rack and build a slow, dark techno patch. Tell me what each module does as you add it.">Build a slow, dark techno patch and tell me what each module does.<span>Copy</span></button></li>
+              <li><button type="button" data-ask="In Agent Rack, make the open patch breathe: move the filter slowly.">Make the open patch breathe: move the filter slowly.<span>Copy</span></button></li>
+              <li><button type="button" data-ask="Explain the Agent Rack patch that is open, cable by cable.">Explain the patch that is open, cable by cable.<span>Copy</span></button></li>
+            </ul>
+          </section>
+          <section>
+            <h3>Keys</h3>
+            <dl>
+              <div><dt>Space</dt><dd>Play or pause</dd></div>
+              <div><dt>A to K, W E T Y U</dt><dd>Play notes; a MIDI keyboard works too</dd></div>
+              <div><dt>Shift + drag</dt><dd>Turn a knob finely</dd></div>
+              <div><dt>P, M</dt><dd>Patches, module library</dd></div>
+              <div><dt>⌘ Z</dt><dd>Undo</dd></div>
+            </dl>
+          </section>
+          <section>
+            <h3>No sound?</h3>
+            <ol>
+              <li>Look at the two level lines beside the tempo. If they move, the rack is playing: check your Mac’s volume and its output in System Settings, Sound. The rack follows the Mac’s output, not the device chosen inside AGENT DAW.</li>
+              <li>If they stay still, check that RUN on A1-CLK is up, MUTE on A1-OUT is off, and a cable reaches IN L or IN R on A1-OUT.</li>
+            </ol>
+          </section>
+          <footer><a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">Open-source notices and source code</a></footer>
+        </div>
+      </dialog>
 
       <input id="fileImportInput" type="file" accept=".vcv,.json,.arack,application/json" hidden />
       <input id="chipImportInput" type="file" accept=".bin,.rom,.zip,.epm,.syx,.raw,application/octet-stream,application/zip" hidden />
