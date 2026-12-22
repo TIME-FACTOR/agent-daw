@@ -2,7 +2,7 @@
 # Agent DAW — full feature list
 
 A consolidated list of what Agent DAW (a cross-platform DAW) can do, as of version
-**1.0.0**, built on Nota 0.61.1 (plus changes in development on `develop`). This document describes what is
+**1.1.0**, built on Nota 0.61.1 (plus changes in development on `develop`). This document describes what is
 implemented in the code, not what is planned. Sources: `CHANGELOG.md`, `README.md`,
 `ARCHITECTURE.md`.
 
@@ -886,6 +886,19 @@ own window — see
     `controller_sent` with `NOTA_CONTROLLER_TEST=1`).
 
 ---
+
+## SoundScrypt, Agent Rack and Chip Vault
+
+Two instruments in windows of their own, opened from the transport bar, the View menu or the palette.
+They play on behind other windows and stop when their window is closed.
+
+- **SoundScrypt**: music written in words. Eight songs, a beat wheel, What-if moves that write one
+  method into a part, a seven-step first beat, bundled sounds and your own samples (up to 30 s each),
+  a guide with playable examples, WAV export and a bounce into Agent DAW.
+- **Agent Rack**: 64 modules, 28 patches, `.vcv` patch files, computer-keyboard and MIDI playing,
+  recording into Bounces, a look for the rack or for a single module.
+- **Chip Vault**: five original chips and your own `.bin`, `.rom` or `.zip` files, kept on the
+  computer; played by `A1-EPROM` and `A1-ROMWT` in the rack and by `rom()` in SoundScrypt.
 
 ## Built-in devices
 

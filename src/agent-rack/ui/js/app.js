@@ -38,7 +38,7 @@ const SCALE_MASKS = [
 const QWERTY_NOTES = {
   KeyA: 60, KeyW: 61, KeyS: 62, KeyE: 63, KeyD: 64, KeyF: 65,
   KeyT: 66, KeyG: 67, KeyY: 68, KeyH: 69, KeyU: 70, KeyJ: 71,
-  KeyK: 72, KeyO: 73, KeyL: 74, KeyP: 75, Semicolon: 76,
+  KeyK: 72, KeyO: 73, KeyL: 74, Semicolon: 76,
 };
 
 const state = {
@@ -51,8 +51,9 @@ const state = {
   zoom: 1,
   cableOpacity: 0.88,
   theme: "dark",
-  // Faceplate finish (Obsidian, Raw Silver, Signal). Until the user picks one it follows the theme.
-  faceplate: readStoredFinish() || "obsidian",
+  // The rack's look. Until the artist picks one it is the HUD: dark with blue indicators, or its
+  // daylight twin when Agent One is light. [impl->req~ao-dec-1290~1]
+  faceplate: readStoredFinish() || "hud",
   faceplateChosen: !!readStoredFinish(),
   hoveredCableId: null,
   undoStack: [],
@@ -72,7 +73,12 @@ const state = {
 };
 
 const dom = {
-  presetSelect: document.getElementById("presetSelect"),
+  patchBtn: document.getElementById("patchBtn"),
+  patchName: document.getElementById("patchName"),
+  patchSheet: document.getElementById("patchSheet"),
+  patchList: document.getElementById("patchList"),
+  guideBtn: document.getElementById("guideBtn"),
+  guideSheet: document.getElementById("guideSheet"),
   audioToggleBtn: document.getElementById("audioToggleBtn"),
   audioLabel: document.getElementById("audioLabel"),
   bpmReadout: document.getElementById("bpmReadout"),
@@ -134,15 +140,16 @@ const audio = new AgentRackAudioHost({
   onMidiStatus: (devices) => {
     dom.midiStatus.textContent =
       devices.length > 0
-        ? `MIDI: ${devices[0]} + QWERTY A–K`
-        : "QWERTY Keys A–K active";
+        ? `Play notes with ${devices[0]} or A to K`
+        : "Play notes with A to K";
   },
   onTelemetry: (tel) => {
     state.telemetry = tel;
+    watchForSilence(tel);
   },
   onRecordingComplete: async (wavBlob, durationSec) => {
     dom.recBtn.classList.remove("recording");
-    dom.recLabel.textContent = "REC";
+    dom.recLabel.textContent = "Record";
     const filename = `agent-rack-${slugify(state.patchName)}-${Date.now()}.wav`;
 
     // Try sending bounce to AGENT DAW bridge first, also offer direct download
@@ -245,7 +252,6 @@ function loadPreset(presetId, { saveUndo = true } = {}) {
   state.modules = p.modules;
   state.cables = p.cables;
   recomputeIds();
-  dom.presetSelect.value = p.id;
   renderAll();
   audio.syncGraph(state);
   scheduleStateSync();
@@ -904,7 +910,7 @@ function animationLoop() {
   const t = state.telemetry;
   dom.topMeterL.style.width = `${Math.min(100, t.meterL * 105).toFixed(1)}%`;
   dom.topMeterR.style.width = `${Math.min(100, t.meterR * 105).toFixed(1)}%`;
-  dom.dspReadout.textContent = `DSP ${(t.dspLoad * 100).toFixed(1)}%`;
+  dom.dspReadout.textContent = `Load ${Math.round(t.dspLoad * 100)}%`;
   if (t.recording) {
     dom.recLabel.textContent = `${t.recSeconds.toFixed(1)}s`;
   }
@@ -1093,7 +1099,7 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function setProducerWorking(active, label = "Producer Ready") {
+function setProducerWorking(active, label = "Producer") {
   state.producerBusy = active;
   dom.producerStatusBtn.classList.toggle("working", active);
   dom.producerDot.classList.toggle("active", active || state.bridgeConnected);
@@ -1389,7 +1395,7 @@ async function executeProducerCommand(cmd) {
     await pushStateNow(cmd.ackId, { ok: false, error });
     return { ok: false, error };
   } finally {
-    setProducerWorking(false, state.bridgeConnected ? "Producer Live" : "Producer Ready");
+    setProducerWorking(false, "Producer");
   }
 }
 
@@ -1468,7 +1474,7 @@ function connectBridgeEvents() {
     const es = new EventSource("/v1/events?client=rack");
     es.onopen = () => {
       state.bridgeConnected = true;
-      setProducerWorking(false, "Producer Live");
+      setProducerWorking(false);
       pushStateNow();
     };
     es.addEventListener("rack_command", (ev) => {
@@ -1485,7 +1491,7 @@ function connectBridgeEvents() {
     });
     es.onerror = () => {
       state.bridgeConnected = false;
-      dom.producerStatusLabel.textContent = "Standalone";
+      dom.producerStatusLabel.textContent = "Producer";
     };
   } catch {
     // Running outside bridge
@@ -1512,7 +1518,7 @@ function applyAgentOneTheme(th) {
   // AGENT DAW themes named after a finish (Walnut Atelier, Verdigris …) dress the rack in the same
   // material, unless the artist picked the rack's finish here.
   const matching = FINISHES.find((f) => f.id === th.id);
-  if (!state.faceplateChosen) setFaceplate(matching ? matching.id : kind === "light" ? "silver" : "obsidian");
+  if (!state.faceplateChosen) setFaceplate(matching ? matching.id : kind === "light" ? "hud-daylight" : "hud");
 }
 
 // One swatch per finish in the header, coloured from the finish's own plate, legend and edge.
@@ -1524,7 +1530,7 @@ function buildFinishSwatches() {
       : f.flat
         ? `radial-gradient(circle, transparent 36%, ${f.accent} 38% 52%, transparent 54%), ${f.base}`
         : `radial-gradient(circle at 32% 28%, ${f.edge.slice(0, 7)}aa, transparent 46%), linear-gradient(135deg, ${f.base}, color-mix(in srgb, ${f.base} 62%, #000))`;
-    return `.ar-finish [data-finish="${f.id}"], .finish-swatch[data-finish="${f.id}"] { background: ${look}; }`;
+    return `.finish-swatch[data-finish="${f.id}"] { background: ${look}; }`;
   }).join("\n");
   let tag = document.getElementById("finishSwatchStyles");
   if (!tag) {
@@ -1534,14 +1540,16 @@ function buildFinishSwatches() {
   }
   tag.textContent = css;
   if (!dom.finishSwatches) return;
-  dom.finishSwatches.replaceChildren(...FINISHES.map((f) => {
+  // HUD first: it is the rack's own look.
+  const looks = [...FINISHES].sort((a, b) => Number(!!b.flat) - Number(!!a.flat));
+  dom.finishSwatches.replaceChildren(...looks.map((f) => {
     const b = document.createElement("button");
     b.type = "button";
     b.setAttribute("role", "radio");
     b.dataset.finish = f.id;
-    b.setAttribute("aria-label", `${f.name} finish`);
-    b.title = f.name;
     b.setAttribute("aria-checked", String(f.id === state.faceplate));
+    b.innerHTML = `<i class="finish-swatch" data-finish="${f.id}" aria-hidden="true"></i><span></span>`;
+    b.lastChild.textContent = f.name;
     return b;
   }));
 }
@@ -1673,25 +1681,43 @@ async function toggleAudio(forceOn = null) {
   if (wantOn) {
     try {
       await audio.ensureStarted(state);
-      dom.audioToggleBtn.classList.add("live");
-      dom.audioLabel.textContent = "Audio Live";
     } catch (err) {
-      dom.engineStatus.textContent = `Audio blocked: ${err.message}`;
+      dom.engineStatus.textContent = `The sound could not start: ${err.message}`;
     }
   } else {
     await audio.suspend();
-    dom.audioToggleBtn.classList.remove("live");
-    dom.audioLabel.textContent = "Power Audio";
   }
+  const live = audio.running;
+  dom.audioToggleBtn.classList.toggle("live", live);
+  dom.audioToggleBtn.setAttribute("aria-pressed", String(live));
+  dom.audioToggleBtn.setAttribute("aria-label", live ? "Pause the patch" : "Play the patch");
+  dom.audioLabel.textContent = live ? "Pause" : "Play";
+  lastHeard = performance.now();
   scheduleStateSync();
 }
 
-// Suspend real-time AudioWorklet cleanly when the macOS NSWindow is closed or minimized
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && audio.running) {
-    void toggleAudio(false);
+// The rack keeps playing behind other windows: an artist plays it while working in AGENT DAW.
+// Closing the window stops it; the host says so, as a closed and a covered window look alike here.
+window.addEventListener("studio-window-closed", () => void toggleAudio(false));
+
+// A rack that runs without a sound says so instead of leaving the artist to guess.
+let lastHeard = 0;
+let saidQuiet = false;
+function watchForSilence(t) {
+  const now = performance.now();
+  if (!audio.running || t.meterL > 0.002 || t.meterR > 0.002) {
+    lastHeard = now;
+    if (saidQuiet) {
+      saidQuiet = false;
+      dom.engineStatus.textContent = "Playing";
+    }
+    return;
   }
-});
+  if (!saidQuiet && now - lastHeard > 6000) {
+    saidQuiet = true;
+    dom.engineStatus.textContent = "Nothing reaches A1-OUT. Check its cables, its MUTE and RUN on A1-CLK.";
+  }
+}
 
 function setZoom(z) {
   state.zoom = Math.max(0.55, Math.min(1.5, z));
@@ -1755,7 +1781,9 @@ function populateCatalog(filter = "") {
 }
 
 function updateStatusCounts() {
-  dom.patchCounts.textContent = `${state.modules.length} modules · ${state.cables.length} cables`;
+  dom.patchCounts.textContent = `${state.modules.length} modules, ${state.cables.length} cables`;
+  dom.patchName.textContent = state.patchName;
+  dom.patchList?.querySelectorAll("[data-patch]").forEach((b) => b.classList.toggle("open", b.dataset.patch === state.patchId));
 }
 
 let toastTimer = null;
@@ -1793,19 +1821,85 @@ function hideCableTooltip() {
   dom.cableTooltip.classList.remove("show");
 }
 
+// ==================== PATCHES, GUIDE, MENUS ====================
+/** The patch as it sits in the rack: every module at its width, in the color of its nameplate. */
+function patchStrip(p) {
+  return p.modules
+    .map((m) => `<i style="flex:${MODULE_SPECS[m.type].hp};background:${MODULE_SPECS[m.type].accent}"></i>`)
+    .join("");
+}
+
+function buildPatchList() {
+  dom.patchList.replaceChildren(
+    ...FACTORY_PRESETS.map((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ar-patch-card";
+      b.dataset.patch = p.id;
+      b.innerHTML = `<span class="ar-patch-strip" aria-hidden="true">${patchStrip(p)}</span><small></small><strong></strong><span class="ar-patch-text"></span>`;
+      b.querySelector("small").textContent = `${p.category} · ${p.bpm}`;
+      b.querySelector("strong").textContent = p.name;
+      b.querySelector(".ar-patch-text").textContent = p.description || "";
+      b.addEventListener("click", () => {
+        dom.patchSheet.close();
+        loadPreset(p.id);
+        requestAnimationFrame(() => fitRackToViewport());
+        void toggleAudio(true);
+      });
+      return b;
+    })
+  );
+}
+
+function buildSheets() {
+  const carries = [
+    ["audio", "Sound", "What you hear, on its way to A1-OUT."],
+    ["pitch", "Pitch", "Which note to play."],
+    ["gate", "Clock and gates", "When to play it."],
+    ["cv", "Movement", "A slow or fast change, such as an envelope on a filter."],
+    ["aux", "The other side", "The right half of a stereo sound."],
+    ["accent", "Accents and triggers", "A push on one hit."],
+  ];
+  document.getElementById("cableLegend").innerHTML = carries
+    .map(([id, name, text]) => `<li><i style="background:${SIGNAL_COLORS[id]}"></i><div><strong>${name}</strong><p>${text}</p></div></li>`)
+    .join("");
+  const open = (sheet) => {
+    document.querySelectorAll(".ar-menu[open]").forEach((m) => (m.open = false));
+    if (!document.querySelector("dialog[open]")) sheet.showModal();
+  };
+  dom.patchBtn.addEventListener("click", () => open(dom.patchSheet));
+  dom.guideBtn.addEventListener("click", () => open(dom.guideSheet));
+  for (const sheet of [dom.patchSheet, dom.guideSheet])
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet || e.target.closest("[data-close]")) sheet.close();
+    });
+  // One menu at a time; a press elsewhere or Escape closes it.
+  document.addEventListener("pointerdown", (e) => {
+    document.querySelectorAll(".ar-menu[open]").forEach((m) => {
+      if (!m.contains(e.target)) m.open = false;
+    });
+  });
+  document.getElementById("fileMenu").addEventListener("click", (e) => {
+    if (e.target.closest("button")) e.currentTarget.open = false;
+  });
+  dom.guideSheet.addEventListener("click", (e) => {
+    const ask = e.target.closest("[data-ask]");
+    if (!ask) return;
+    const said = ask.querySelector("span");
+    navigator.clipboard.writeText(ask.dataset.ask).then(
+      () => (said.textContent = "Copied"),
+      () => (said.textContent = "Select and copy")
+    );
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.querySelectorAll(".ar-menu[open]").forEach((m) => (m.open = false));
+  });
+}
+
 // ==================== INITIALIZATION ====================
 function init() {
-  // Populate presets
-  for (const p of FACTORY_PRESETS) {
-    const opt = document.createElement("option");
-    opt.value = p.id;
-    opt.textContent = `${p.name} · ${p.category}`;
-    dom.presetSelect.appendChild(opt);
-  }
-  dom.presetSelect.addEventListener("change", () => {
-    loadPreset(dom.presetSelect.value);
-    showToast(`Loaded "${state.patchName}"`);
-  });
+  buildPatchList();
+  buildSheets();
 
   populateCatalog();
 
@@ -1925,7 +2019,7 @@ function init() {
 
   // Keyboard shortcuts + Live QWERTY MIDI playing
   window.addEventListener("keydown", async (e) => {
-    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.target.tagName === "INPUT" || document.querySelector("dialog[open]")) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       undo();
@@ -1934,6 +2028,10 @@ function init() {
     if (e.code === "Space") {
       e.preventDefault();
       toggleAudio();
+      return;
+    }
+    if (e.key.toLowerCase() === "p" && !e.metaKey && !e.ctrlKey && e.code === "KeyP") {
+      dom.patchBtn.click();
       return;
     }
     if (e.key.toLowerCase() === "m") {

@@ -282,7 +282,7 @@ public sealed class AgentDawBridgeServer : IAgentStudioAccess, IDisposable
                 {
                     app = "agent-daw",
                     protocolVersion = "2.0.0",
-                    dawVersion = "1.0.0",
+                    dawVersion = AppInfo.Version,
                     bridgeUrl = BridgeUrl,
                     mcpPort = McpPortProvider?.Invoke() ?? 3900,
                     features = new[] { "soundscrypt", "agent-rack", "daw-mcp", "producer-live-control", "chip-vault" },

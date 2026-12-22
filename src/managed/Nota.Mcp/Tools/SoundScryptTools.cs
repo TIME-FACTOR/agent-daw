@@ -25,12 +25,33 @@ public sealed class SoundScryptTools(IAgentStudioAccess studio)
         return JsonSerializer.Serialize(new { ok = true, url = $"{studio.BridgeUrl}/soundscrypt/" });
     }
 
+    [McpServerTool(Name = "soundscrypt_reference"), Description(
+        "The SoundScrypt language in short, with every song, sound, chip and What-if move by name. Read it before writing code.")]
+    public Task<string> Reference(CancellationToken ct = default) =>
+        studio.SendSoundScryptCommandAsync(JsonSerializer.Serialize(new { action = "reference" }), autoOpen: true, ct);
+
+    [McpServerTool(Name = "soundscrypt_add_part"), Description(
+        "Add one part to the open song without touching the rest, e.g. name 'hats', code 'sound(\"hh*8\").gain(1.4)'. " +
+        "say is one plain sentence the artist reads above the code. The answer reports whether the song compiles.")]
+    public Task<string> AddPart(string name, string code, string say, CancellationToken ct = default) =>
+        studio.SendSoundScryptCommandAsync(JsonSerializer.Serialize(new { action = "add_part", name, code, say }), autoOpen: true, ct);
+
+    [McpServerTool(Name = "soundscrypt_what_if"), Description(
+        "Press one of the artist's What-if moves on a part (faster, slower, echo, darker, ...; soundscrypt_get_state lists each part's moves). on=false takes it off.")]
+    public Task<string> WhatIf(string track, string move, bool on = true, CancellationToken ct = default) =>
+        studio.SendSoundScryptCommandAsync(JsonSerializer.Serialize(new { action = "what_if", track, move, on }), autoOpen: true, ct);
+
+    [McpServerTool(Name = "soundscrypt_send_to_daw"), Description(
+        "Render the open loop at its present Intensity and put the WAV in AGENT DAW's Bounces.")]
+    public Task<string> SendToDaw(CancellationToken ct = default) =>
+        studio.SendSoundScryptCommandAsync(JsonSerializer.Serialize(new { action = "send_to_daw" }), autoOpen: true, ct);
+
     [McpServerTool(Name = "soundscrypt_set_code"), Description(
         "Write or update the live JavaScript song code inside SoundScrypt while the artist watches line-by-line. " +
-        "Set autoPlay=true to start/restart playback immediately after updating.")]
-    public Task<string> SetCode(string code, bool autoPlay = true, bool animate = true, CancellationToken ct = default)
+        "say is one plain sentence the artist reads above the code. The answer reports whether the code compiles, with the error if not.")]
+    public Task<string> SetCode(string code, string say = "Writing the song", bool autoPlay = true, bool animate = true, CancellationToken ct = default)
     {
-        var json = JsonSerializer.Serialize(new { action = "set_code", code, autoPlay, animate });
+        var json = JsonSerializer.Serialize(new { action = "set_code", code, say, autoPlay, animate });
         return studio.SendSoundScryptCommandAsync(json, autoOpen: true, ct);
     }
 
@@ -54,7 +75,7 @@ public sealed class SoundScryptTools(IAgentStudioAccess studio)
     }
 
     [McpServerTool(Name = "soundscrypt_load_composition"), Description(
-        "Open SoundScrypt's built-in Compositions drawer and load a composition matching name.")]
+        "Open one of SoundScrypt's songs by title or style, e.g. 'Rooftop' or 'techno'.")]
     public Task<string> LoadComposition(string name, CancellationToken ct = default)
     {
         var json = JsonSerializer.Serialize(new { action = "load_composition", name });
