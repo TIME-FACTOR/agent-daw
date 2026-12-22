@@ -256,7 +256,7 @@ internal static class AgentDawHardeningTests
             .Where(p => !File.Exists(Path.Combine(root!, "docs", "manual", Nota.App.ManualPages.File(p)))).ToList();
         r.Add((missing.Count == 0, missing.Count == 0 ? "manual: every page the app links to exists in docs/manual"
             : "manual pages missing: " + string.Join(", ", missing)));
-        r.Add((Nota.App.ManualPages.BaseUrl.StartsWith("https://github.com/TIME-FACTOR/agent-daw/", StringComparison.Ordinal),
+        r.Add((Nota.App.ManualPages.BaseUrl.StartsWith("https://github.com/artistagentone/agent-daw/", StringComparison.Ordinal),
             "manual: Help → Documentation opens the Agent DAW manual"));
         var fr = new[] { "", Nota.App.ManualPages.FirstTrack }.Where(p => !File.Exists(Path.Combine(root!, "docs", "manual", "fr", Nota.App.ManualPages.File(p)))
                                                                          || !File.Exists(Path.Combine(root!, "docs", "manual", "ru", Nota.App.ManualPages.File(p)))).ToList();
@@ -268,7 +268,7 @@ internal static class AgentDawHardeningTests
             r.Add((!System.Text.RegularExpressions.Regex.IsMatch(text, @"\bNota\b"), "manual index: the Assistant quotes the manual in Agent DAW's words (no \"Nota\")"));
         }
     }
-    // Every address the app downloads from is Agent DAW's own (TIME-FACTOR) or the author's of
+    // Every address the app downloads from is Agent DAW's own (artistagentone) or the author's of
     // what it fetches; none is the Nota project's.
     private static void Downloads(List<(bool, string)> r)
     {
@@ -287,10 +287,10 @@ internal static class AgentDawHardeningTests
         var upstream = urls.Where(u => u.Contains("nota-daw", StringComparison.OrdinalIgnoreCase)).ToList();
         r.Add((upstream.Count == 0 && urls.Count >= 12,
             $"downloads: none of the {urls.Count} download addresses is the Nota project's" + (upstream.Count > 0 ? $" ({string.Join(", ", upstream)})" : "")));
-        r.Add((PluginStore.DefaultIndexUrl.StartsWith("https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-downloads/", StringComparison.Ordinal)
-               && SampleStore.DefaultIndexUrl.StartsWith("https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-downloads/", StringComparison.Ordinal)
-               && LanguageCatalog.DefaultBase == "https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-translations"
-               && ModelCatalog.RuntimeFor("osx-arm64")!.Asset.Url.StartsWith("https://github.com/TIME-FACTOR/agent-daw-downloads/releases/", StringComparison.Ordinal),
+        r.Add((PluginStore.DefaultIndexUrl.StartsWith("https://raw.githubusercontent.com/artistagentone/agent-daw-downloads/", StringComparison.Ordinal)
+               && SampleStore.DefaultIndexUrl.StartsWith("https://raw.githubusercontent.com/artistagentone/agent-daw-downloads/", StringComparison.Ordinal)
+               && LanguageCatalog.DefaultBase == "https://raw.githubusercontent.com/artistagentone/agent-daw-translations"
+               && ModelCatalog.RuntimeFor("osx-arm64")!.Asset.Url.StartsWith("https://github.com/artistagentone/agent-daw-downloads/releases/", StringComparison.Ordinal),
             "downloads: plug-in and sample lists, languages and the AI runtime come from Agent DAW's own repositories"));
     }
     // Help → Report a problem and report_problem: a report for Agent One's Support, never sent from here.

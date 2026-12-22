@@ -52,7 +52,7 @@ longtemps, `plugin-scan.log` nomme les plug-ins en cours de chargement : voir
 
 > [!NOTE]
 > Toujours bloqué ? Demandez sur [Discord](https://discord.gg/apf4Q2JKWk) ou
-> [ouvrez une issue](https://github.com/TIME-FACTOR/agent-daw) : chaque rapport est lu.
+> [ouvrez une issue](https://github.com/artistagentone/agent-daw) : chaque rapport est lu.
 
 <a id="linux-ouvrir--enregistrer-ne-fait-rien-ou-les-fichiers-ne-se-déposent-pas"></a>
 

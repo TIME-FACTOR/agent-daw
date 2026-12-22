@@ -46,7 +46,7 @@ Chaque analyse écrit `plugin-scan.log` dans le dossier `logs` du dossier de don
 
 Il contient une ligne par plug-in chargé : s’il a fonctionné, combien de plug-ins il contenait et combien de temps il a
 pris. Un plug-in qui n’apparaît pas, ou une analyse qui prend bien plus longtemps que prévu, se repère en général
-facilement là : joignez le fichier quand vous [signalez un problème](https://github.com/TIME-FACTOR/agent-daw).
+facilement là : joignez le fichier quand vous [signalez un problème](https://github.com/artistagentone/agent-daw).
 
 <a id="où-nota-cherche"></a>
 

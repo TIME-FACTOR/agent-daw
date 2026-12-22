@@ -3,7 +3,7 @@
 # Installer Agent DAW
 
 Agent DAW est gratuit et open source. Chaque version est compilée à partir du code sur GitHub et publiée
-sur la [page des versions](https://github.com/TIME-FACTOR/agent-daw/releases/latest).
+sur la [page des versions](https://github.com/artistagentone/agent-daw/releases/latest).
 
 <a id="choisir-le-bon-fichier"></a>
 

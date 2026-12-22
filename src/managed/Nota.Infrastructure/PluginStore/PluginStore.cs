@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
 //
 // Get Plug-ins: installs open-source VST3 plugins listed in Agent DAW's plug-in list
-// (github.com/TIME-FACTOR/agent-daw-downloads, plugins.json, built by scripts/agentdaw/registry.py
+// (github.com/artistagentone/agent-daw-downloads, plugins.json, built by scripts/agentdaw/registry.py
 // from each author's own GitHub releases; the format is the Nota plugin registry's). The registry is one static index.json on
 // GitHub Pages; assets download straight from each plugin's GitHub release and must match
 // the size + sha256 pinned in the index before anything is unpacked (RegistryClient).
@@ -22,7 +22,7 @@ namespace Nota.Infrastructure;
 
 public sealed class PluginStore : IPluginStore
 {
-    public const string DefaultIndexUrl = "https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-downloads/main/plugins.json";
+    public const string DefaultIndexUrl = "https://raw.githubusercontent.com/artistagentone/agent-daw-downloads/main/plugins.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private readonly string _root;

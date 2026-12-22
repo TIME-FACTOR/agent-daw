@@ -3,7 +3,7 @@
 # Установка Agent DAW
 
 Agent DAW бесплатна и с открытым кодом. Каждый релиз собирается из кода на GitHub и выкладывается
-на [странице релизов](https://github.com/TIME-FACTOR/agent-daw/releases/latest).
+на [странице релизов](https://github.com/artistagentone/agent-daw/releases/latest).
 
 <a id="какой-файл-скачать"></a>
 

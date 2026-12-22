@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TIME-FACTOR/agent-daw/releases/latest"><img src="https://img.shields.io/badge/Download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-2F63ED?style=for-the-badge" alt="Download for macOS, Windows and Linux"></a>
+  <a href="https://github.com/artistagentone/agent-daw/releases/latest"><img src="https://img.shields.io/badge/Download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-2F63ED?style=for-the-badge" alt="Download for macOS, Windows and Linux"></a>
 </p>
 
 <p align="center">
@@ -98,7 +98,7 @@ A quick digest — see [`FEATURES.md`](FEATURES.md) for the full, categorised li
 ## Install
 
 Download the file for your system from the
-**[latest release](https://github.com/TIME-FACTOR/agent-daw/releases/latest)**:
+**[latest release](https://github.com/artistagentone/agent-daw/releases/latest)**:
 
 | System | File | Notes |
 |---|---|---|
@@ -108,7 +108,7 @@ Download the file for your system from the
 | **Windows 11** on ARM | `Agent-DAW-Setup-<version>-arm64.exe` | |
 | **Linux**, most PCs | `Agent-DAW-<version>-x86_64.AppImage` | |
 | **Linux** on ARM | `Agent-DAW-<version>-aarch64.AppImage` | |
-| **NixOS** (or Nix on Linux) | `nix run github:TIME-FACTOR/agent-daw` | builds once, then cached |
+| **NixOS** (or Nix on Linux) | `nix run github:artistagentone/agent-daw` | builds once, then cached |
 
 ### First launch
 
@@ -179,7 +179,7 @@ Development here is spec-driven: non-trivial changes start as a written spec in
 ## For plugin developers
 
 The open-source VST3 plugins Agent DAW installs from **Settings → Downloads** are listed in
-**[TIME-FACTOR/agent-daw-downloads](https://github.com/TIME-FACTOR/agent-daw-downloads)**
+**[artistagentone/agent-daw-downloads](https://github.com/artistagentone/agent-daw-downloads)**
 (`plugins.json`). Each entry is the author's own GitHub release, checked by
 [`scripts/agentdaw/registry.py`](scripts/agentdaw/registry.py) against what GitHub reports for
 the file. To add yours, open a pull request there with your plugin's entry.
@@ -191,7 +191,7 @@ plugin hosting runs through JUCE, isolated in its own module so the engine core 
 JUCE-free.
 
 ```bash
-git clone https://github.com/TIME-FACTOR/agent-daw.git
+git clone https://github.com/artistagentone/agent-daw.git
 cd nota
 scripts/build.sh            # Build on macOS.
 scripts/build-linux.sh      # Build on Linux (on NixOS: `nix develop` first).

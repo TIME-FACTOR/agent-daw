@@ -9,8 +9,8 @@ Agent DAW gets a new release every week or so. Each one lists its changes three 
 - **On GitHub** — every release, with its notes and downloads.
 - **In the source** — the full history in `CHANGELOG.md`.
 
-- [Releases](https://github.com/TIME-FACTOR/agent-daw/releases) — Every version with its notes and downloads
-- [CHANGELOG.md](https://github.com/TIME-FACTOR/agent-daw/blob/develop/CHANGELOG.md) — The full history, newest first
+- [Releases](https://github.com/artistagentone/agent-daw/releases) — Every version with its notes and downloads
+- [CHANGELOG.md](https://github.com/artistagentone/agent-daw/blob/develop/CHANGELOG.md) — The full history, newest first
 
 This manual describes Agent DAW **0.50.1**. Each page notes the version it was last checked against.
 

@@ -30,7 +30,7 @@
 
 > [!NOTE]
 > Still stuck? Ask in [Discord](https://discord.gg/apf4Q2JKWk) or
-> [open an issue](https://github.com/TIME-FACTOR/agent-daw) — every report gets read.
+> [open an issue](https://github.com/artistagentone/agent-daw) — every report gets read.
 
 <a id="crackles-dropouts-high-cpu"></a>
 

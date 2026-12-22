@@ -96,8 +96,8 @@ releases it is built on.
 
 - **Agent DAW's own download servers**: the plug-in and sample lists, the interface languages
   and the AI runtime and stem model now come from Agent DAW's repositories
-  ([agent-daw-downloads](https://github.com/TIME-FACTOR/agent-daw-downloads),
-  [agent-daw-translations](https://github.com/TIME-FACTOR/agent-daw-translations)), never from
+  ([agent-daw-downloads](https://github.com/artistagentone/agent-daw-downloads),
+  [agent-daw-translations](https://github.com/artistagentone/agent-daw-translations)), never from
   the Nota project's. Plug-ins, samples and the other models still download from their authors.
   Every download in the lists was checked against the author's GitHub release.
 - The translations say Agent DAW, and their completeness is measured against Agent DAW's English.
@@ -426,7 +426,7 @@ releases it is built on.
 ## [0.60.4] — 2026-11-19
 
 ### Added
-- **Agent DAW on NixOS** (#596, from #621 by @Rudi-Regentonne): `nix run github:TIME-FACTOR/agent-daw`
+- **Agent DAW on NixOS** (#596, from #621 by @Rudi-Regentonne): `nix run github:artistagentone/agent-daw`
   builds a Nix package of Agent DAW from the flake and starts it (x86_64 and aarch64 Linux), with
   every dependency pinned so the build needs no network. In a checkout, `nix develop` or
   `devenv shell` opens a shell with the build tools, and `nix run .#dev` builds and runs the

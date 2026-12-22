@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
 //
 // Get Samples: installs free sample packs listed in Agent DAW's sample list
-// (github.com/TIME-FACTOR/agent-daw-downloads, samples.json; the Nota sample registry's format) into the user's Samples folder, so the browser's
+// (github.com/artistagentone/agent-daw-downloads, samples.json; the Nota sample registry's format) into the user's Samples folder, so the browser's
 // Files tab lists them. Packs download straight from where their authors publish them and must
 // match the size + sha256 pinned in the index before anything is unpacked (RegistryClient).
 //
@@ -25,7 +25,7 @@ namespace Nota.Infrastructure;
 
 public sealed class SampleStore : ISampleStore
 {
-    public const string DefaultIndexUrl = "https://raw.githubusercontent.com/TIME-FACTOR/agent-daw-downloads/main/samples.json";
+    public const string DefaultIndexUrl = "https://raw.githubusercontent.com/artistagentone/agent-daw-downloads/main/samples.json";
     public const string MarkerFile = ".nota-pack";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 

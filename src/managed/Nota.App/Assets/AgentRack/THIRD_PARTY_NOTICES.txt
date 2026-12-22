@@ -4,7 +4,7 @@ AGENT RACK — Open-Source License & Third-Party Notices
 Agent Rack is part of AGENT DAW by Agent One.
 License: GNU Affero General Public License v3.0 only (AGPL-3.0-only).
 Complete corresponding source code (Rust DSP engine in src/agent-rack/engine-rs/
-and UI in src/agent-rack/ui/) is distributed in https://github.com/TIME-FACTOR/agent-daw.
+and UI in src/agent-rack/ui/) is distributed in https://github.com/artistagentone/agent-daw.
 
 Upstream Open-Source Foundations & Standards Attribution
 --------------------------------------------------------

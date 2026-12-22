@@ -7,7 +7,7 @@ Assistant panel. This script:
 
   1. rebrands its text (titles, headings, section Markdown) for Agent DAW — ids, slugs, Show me
      steps and anchors are left exactly as they are, so search and Show me keep working;
-  2. points its project links (releases, changelog, issues) at TIME-FACTOR/agent-daw;
+  2. points its project links (releases, changelog, issues) at artistagentone/agent-daw;
   3. writes docs/manual from it: <page>.md for English, ru/<page>.md and fr/<page>.md for the
      translations, at the addresses the app opens (NotaDocs, the Assistant's quote links), with an
      explicit anchor per section so the index's slugs resolve on GitHub;
@@ -32,7 +32,7 @@ import manual  # noqa: E402
 INDEX = os.path.join(ROOT, "assets", "manual", "manual-index.json.gz")
 OUT = os.path.join(ROOT, "docs", "manual")
 TRANSLATIONS = ("ru", "fr")
-REPO = "https://github.com/TIME-FACTOR/agent-daw"
+REPO = "https://github.com/artistagentone/agent-daw"
 URLS = [
     ("https://github.com/nota-daw/nota/releases/latest", REPO + "/releases/latest"),
     ("https://github.com/nota-daw/nota/releases", REPO + "/releases"),
