@@ -11,11 +11,10 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
-using Nota.Application.Localization;
 
 namespace Nota.App;
 
-internal sealed class StudioWebWindow(string titleKey, double width, double height)
+internal sealed class StudioWebWindow(Func<string> title, double width, double height)
 {
     private const string ObjC = "/usr/lib/libobjc.dylib";
     private const string WebKitFramework = "/System/Library/Frameworks/WebKit.framework/WebKit";
@@ -123,7 +122,7 @@ internal sealed class StudioWebWindow(string titleKey, double width, double heig
         if (_window == IntPtr.Zero) return false;
 
         SendBool(_window, sel_registerName("setReleasedWhenClosed:"), false);
-        Send(_window, sel_registerName("setTitle:"), NSStringFrom(Loc.T(titleKey)));
+        Send(_window, sel_registerName("setTitle:"), NSStringFrom(title()));
         Send(_window, sel_registerName("center"));
 
         // Dark title bar and window background, so nothing flashes before the page draws.
@@ -164,15 +163,15 @@ internal sealed class StudioWebWindow(string titleKey, double width, double heig
                 return;
             _closeWatch?.Stop();
             _closeWatch = null;
-            Tell("studio-window-closed");
+            TellClosed();
         });
         _closeWatch.Start();
     }
 
-    private void Tell(string eventName) => SendTwo(
+    private void TellClosed() => SendTwo(
         _webView,
         sel_registerName("evaluateJavaScript:completionHandler:"),
-        NSStringFrom($"window.dispatchEvent(new Event('{eventName}'))"),
+        NSStringFrom("dispatchEvent(new(Event)('studio-window-closed'))"),
         IntPtr.Zero);
 
     public void Close()
